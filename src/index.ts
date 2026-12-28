@@ -27,9 +27,12 @@ export type {
   GridDensity,
   GroupHeaderContext,
   RowReorderEvent,
+  ColumnManagerOptions,
+  DataGridExportOptions,
+  SelectAllScope,
 } from './core/grid.types';
-export type { ColumnAlign, DataGridColumnMeta } from './core/column-meta';
-export { defaultLabels } from './core/grid.defaults';
+export type { ColumnAlign, DataGridColumnMeta, ExcelColumnOptions, ExcelFooterFormula } from './core/column-meta';
+export { createDefaultLabels, defaultLabels } from './core/grid.defaults';
 export type { DataGridLabels } from './core/grid.defaults';
 
 // Filtering
@@ -50,6 +53,7 @@ export type {
   FilterVariant,
   NullFilterOperator,
   NumberFilterOperator,
+  RelativeDateFilterOperator,
   SetFilterOperator,
   TextFilterOperator,
 } from './features/filtering/filter.types';
@@ -74,6 +78,7 @@ export {
   removeFilterNode,
   updateFilterNode,
 } from './features/filtering/filter.model';
+export { getRelativeDateRange } from './features/filtering/relativeDates';
 export { FilterBuilder } from './components/filters/FilterBuilder';
 export type { FilterBuilderProps } from './components/filters/FilterBuilder';
 
@@ -96,9 +101,28 @@ export {
   DateTimeEditor,
   MultiSelectEditor,
   NumberEditor,
+  PercentEditor,
   SelectEditor,
+  TextareaEditor,
   TextEditor,
 } from './components/editors/editors';
+
+// Cell selection, row actions, context menu, column groups
+export type { CellRange } from './features/cell-selection/useCellSelection';
+export type { RowAction } from './features/row-actions/RowActionsMenu';
+export type {
+  ContextMenuAction,
+  ContextMenuBuiltIns,
+  ContextMenuContext,
+  ContextMenuItem,
+} from './features/context-menu/contextMenu.types';
+export type { CollapsedColumnGroups } from './features/column-groups/columnGroups';
+export { FullscreenButton } from './features/fullscreen/FullscreenButton';
+
+// Links & formatting
+export { LinkCell, createLinkColumn } from './features/links/LinkCell';
+export type { LinkCellProps, LinkColumnOptions } from './features/links/LinkCell';
+export { formatCurrency, formatDate, formatNumber, formatPercent } from './utils/formatters';
 
 // Persistence
 export { clearPersistedState, loadPersistedState, savePersistedState } from './features/persistence/persistence';

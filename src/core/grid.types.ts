@@ -21,6 +21,10 @@ import type { PersistStateOptions } from '../features/persistence/persistence';
 import type { DataGridLabels } from './grid.defaults';
 import type { CsvExportOptions, CsvExportResult } from '../export/csv';
 import type { ExcelExportOptions, ExcelExportResult } from '../export/excel';
+import type { CellRange } from '../features/cell-selection/useCellSelection';
+import type { CollapsedColumnGroups } from '../features/column-groups/columnGroups';
+import type { ContextMenuContext, ContextMenuItem } from '../features/context-menu/contextMenu.types';
+import type { RowAction } from '../features/row-actions/RowActionsMenu';
 import type { ClipboardCopyOptions, ClipboardCopyResult } from '../export/clipboard';
 
 export type GridDensity = 'compact' | 'standard' | 'comfortable';
@@ -35,6 +39,7 @@ export type DataGridStylesNames =
   | 'header'
   | 'headerRow'
   | 'headerCell'
+  | 'filterRow'
   | 'body'
   | 'row'
   | 'cell'
@@ -74,6 +79,32 @@ export interface ColumnLayout {
   visibility: VisibilityState;
   sizing: ColumnSizingState;
   pinning: ColumnPinningState;
+}
+
+/** Which rows the header checkbox selects. */
+export type SelectAllScope = 'page' | 'filtered' | 'all';
+
+/** How the "Columns" control is presented. */
+export interface ColumnManagerOptions {
+  /** `popover` (default) opens under the button; `panel` docks beside the rows. */
+  variant?: 'popover' | 'panel';
+  /** Side the panel docks to. Default `'right'`. */
+  position?: 'left' | 'right';
+  /** Show a search box. Defaults to `true` for the panel. */
+  searchable?: boolean;
+  /** Heading. Defaults to `labels.columns`. */
+  title?: ReactNode;
+  /** Panel width. Default `280`. */
+  width?: number | string;
+  defaultOpened?: boolean;
+}
+
+/** Defaults for the exports started from the toolbar and the context menu. */
+export interface DataGridExportOptions<TData extends RowData> {
+  /** File name; the extension is added. Default `'export'`. */
+  filename?: string;
+  csv?: Omit<CsvExportOptions<TData>, 'rows'>;
+  excel?: Omit<ExcelExportOptions<TData>, 'rows'>;
 }
 
 export interface RowReorderEvent<TData> {
@@ -136,6 +167,16 @@ export interface DataGridApi<TData extends RowData> {
   exportExcel: (options?: ExcelExportOptions<TData>) => Promise<ExcelExportResult>;
   /** Copies rows as tab-separated text (pastes into Excel / Google Sheets as cells). */
   copyToClipboard: (options?: ClipboardCopyOptions<TData>) => Promise<ClipboardCopyResult>;
+  /** Selected cell ranges (`enableCellSelection`). */
+  getSelectedCells: () => CellRange[];
+  clearCellSelection: () => void;
+  /** Copies the selected cells as tab-separated text. Resolves to the number of copied rows. */
+  copySelectedCells: () => Promise<number>;
+  /** Collapses or expands a column group with `meta.collapsible`. */
+  setColumnGroupCollapsed: (groupId: string, collapsed: boolean) => void;
+  /** Collapses or expands every collapsible column group. */
+  setAllColumnGroupsCollapsed: (collapsed: boolean) => void;
+  setFullscreen: (fullscreen: boolean) => void;
   /** Expands every group, tree node and detail panel. */
   expandAll: () => void;
   collapseAll: () => void;
@@ -163,6 +204,16 @@ export interface DataGridFeatureProps {
   enableDensityToggle?: boolean;
   enableToolbar?: boolean;
   enableKeyboardNavigation?: boolean;
+  /** Select ranges of cells with the mouse or Shift+arrows, and copy them with Ctrl/⌘+C. */
+  enableCellSelection?: boolean;
+  /** Keyboard navigation moves a whole-row cursor instead of a cell cursor. Suits read-only lists that open a record. Turns cell selection off. */
+  enableRowNavigation?: boolean;
+  /** Right-click menu on body cells. Customise it with `contextMenuItems`. */
+  enableContextMenu?: boolean;
+  /** Filter inputs below the header. Needs `enableFiltering`. */
+  enableFilterRow?: boolean;
+  /** Toolbar button that expands the grid to the whole browser window. */
+  enableFullscreen?: boolean;
 }
 
 export interface DataGridProps<TData extends RowData> extends DataGridFeatureProps {
@@ -245,6 +296,16 @@ export interface DataGridProps<TData extends RowData> extends DataGridFeaturePro
   rowCount?: number;
   pageSizeOptions?: number[];
 
+  /* ---------- Infinite scroll ---------- */
+  /** Called when the end of the rows comes into view. Append the next rows to `data`. Needs `height` or `maxHeight`; ignored with pagination. */
+  onLoadMore?: () => void;
+  /** Whether more rows can be loaded. Default `true`. */
+  hasMore?: boolean;
+  /** A further page is being fetched: shows a loader below the rows and holds back `onLoadMore`. */
+  loadingMore?: boolean;
+  /** Distance from the bottom, in px, at which `onLoadMore` is called. Default `200`. */
+  loadMoreThreshold?: number;
+
   /* ---------- Selection ---------- */
   enableRowSelection?: boolean | ((row: Row<TData>) => boolean);
   selectionMode?: 'single' | 'multiple';
@@ -253,9 +314,28 @@ export interface DataGridProps<TData extends RowData> extends DataGridFeaturePro
   onRowSelectionChange?: (selection: RowSelectionState) => void;
   /** Toggle selection when a row is clicked (in addition to the checkbox). */
   selectOnRowClick?: boolean;
+  /** Show the checkbox column. Default `true`. */
+  showSelectionColumn?: boolean;
+  /** Show the "select all" checkbox in the header. Default `true`. */
+  showSelectAll?: boolean;
+  /** Rows the "select all" checkbox applies to. Defaults to the page with pagination, otherwise every filtered row. */
+  selectAllScope?: SelectAllScope;
   renderBulkActions?: (ctx: BulkActionsContext<TData>) => ReactNode;
 
+  /** Called when the cell range selection changes (`enableCellSelection`). */
+  onCellSelectionChange?: (ranges: CellRange[]) => void;
+
+  /* ---------- Active row ---------- */
+  /** Id of the row that is open elsewhere, e.g. in a side pane. It is highlighted and scrolled into view. */
+  activeRowId?: string | null;
+  /** Called when a row is clicked, opened with Enter, or reached with ↑/↓ while another row is active (`enableRowNavigation`). */
+  onActiveRowChange?: (rowId: string, row: Row<TData>) => void;
+
   /* ---------- Columns ---------- */
+  columnManager?: ColumnManagerOptions;
+  collapsedColumnGroups?: CollapsedColumnGroups;
+  defaultCollapsedColumnGroups?: CollapsedColumnGroups;
+  onCollapsedColumnGroupsChange?: (collapsed: CollapsedColumnGroups) => void;
   columnVisibility?: VisibilityState;
   defaultColumnVisibility?: VisibilityState;
   onColumnVisibilityChange?: (state: VisibilityState) => void;
@@ -300,6 +380,8 @@ export interface DataGridProps<TData extends RowData> extends DataGridFeaturePro
   validateRow?: RowValidator<TData>;
   /** Show edited values immediately and roll back if `onRowUpdate` fails. Default `true`. */
   optimisticUpdates?: boolean;
+  /** After Enter saves a cell, move to the cell below instead of staying. Default `false`. */
+  moveDownOnEnter?: boolean;
   onEditError?: (error: unknown, row: TData) => void;
 
   /* ---------- Drag & drop ---------- */
@@ -326,6 +408,16 @@ export interface DataGridProps<TData extends RowData> extends DataGridFeaturePro
    * (pass `null` to hide a side), a function renders the whole bar.
    */
   statusBar?: DataGridStatusBar;
+  /** Show removable chips for the active filters in the toolbar. Default `true`. */
+  showFilterChips?: boolean;
+  /** Entries of the "⋯" menu at the end of each row. */
+  rowActions?: RowAction<TData>[];
+  /** Replaces the entries of the context menu. `builtIn` and `defaultItems` help to extend the default menu. */
+  contextMenuItems?: (ctx: ContextMenuContext<TData>) => ContextMenuItem[];
+  onFullscreenChange?: (fullscreen: boolean) => void;
+  exportOptions?: DataGridExportOptions<TData>;
+  /** BCP 47 tag for numbers and dates in cells, footers and labels, e.g. `'en-IN'`. Defaults to the browser's locale. */
+  locale?: string;
   getRowClassName?: (row: Row<TData>) => string | undefined;
   getRowStyle?: (row: Row<TData>) => CSSProperties | undefined;
   onRowClick?: (row: Row<TData>, event: MouseEvent<HTMLDivElement>) => void;

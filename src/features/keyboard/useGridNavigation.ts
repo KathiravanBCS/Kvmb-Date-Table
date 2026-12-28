@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import type { Row, RowData, Table } from '@tanstack/react-table';
 import type { GridEditing } from '../editing/useGridEditing';
+import type { CellSelection } from '../cell-selection/useCellSelection';
 import { resolveEditorKind } from '../editing/editing.utils';
 
 export interface FocusPosition {
@@ -23,6 +24,15 @@ export interface UseGridNavigationOptions<TData extends RowData> {
   /** Rows per "page" for PageUp/PageDown. */
   pageRows: number;
   editTrigger: 'doubleClick' | 'click' | 'manual';
+  cellSelection: CellSelection;
+  /** The keyboard moves between rows instead of cells. */
+  rowNavigation: boolean;
+  /** The row cursor moved with the keyboard. */
+  onRowCursorMove?: (row: Row<TData>) => void;
+  /** Enter on the row cursor. Leave undefined to keep the default Enter behaviour. */
+  onRowOpen?: (row: Row<TData>) => void;
+  /** Ctrl/⌘+C. Leave undefined to keep the browser's copy. */
+  onCopy?: (row: Row<TData>) => void;
 }
 
 const NAV_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown']);
@@ -186,8 +196,22 @@ export function useGridNavigation<TData extends RowData>(options: UseGridNavigat
             break;
         }
         if (event.key === 'ArrowDown' && event.altKey) return; // header menu shortcut
+        if (opts.rowNavigation && row >= 0) {
+          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') return; // scrolls horizontally
+          if (event.key === 'Home') next = { row: 0, col };
+          if (event.key === 'End') next = { row: lastRow, col };
+        }
         event.preventDefault();
-        if (next) moveTo(next);
+        if (!next) return;
+        moveTo(next);
+        if (opts.cellSelection.enabled) {
+          if (next.row < 0) opts.cellSelection.clear();
+          else if (event.shiftKey && row >= 0) {
+            if (!opts.cellSelection.rects.length) opts.cellSelection.start({ row, col });
+            opts.cellSelection.extend(next);
+          } else opts.cellSelection.start(next);
+        }
+        if (opts.rowNavigation && next.row >= 0 && next.row !== row) opts.onRowCursorMove?.(rows[next.row]);
         return;
       }
 
@@ -195,6 +219,25 @@ export function useGridNavigation<TData extends RowData>(options: UseGridNavigat
       const gridRow = rows[row];
       const columnId = columnIds[col];
       if (!gridRow) return;
+
+      if (event.key === 'Escape' && opts.cellSelection.rects.length) {
+        event.preventDefault();
+        opts.cellSelection.clear();
+        return;
+      }
+
+      // Leave Ctrl/⌘+C to the browser while text is selected.
+      if (ctrl && (event.key === 'c' || event.key === 'C') && opts.onCopy && !window.getSelection()?.toString()) {
+        event.preventDefault();
+        opts.onCopy(gridRow);
+        return;
+      }
+
+      if (opts.rowNavigation && event.key === 'Enter' && opts.onRowOpen && target === cell && !gridRow.getIsGrouped()) {
+        event.preventDefault();
+        opts.onRowOpen(gridRow);
+        return;
+      }
 
       if (event.key === 'Enter' || event.key === 'F2') {
         // Tree nodes and detail panels toggle with Enter unless the cell is editable.
@@ -230,6 +273,12 @@ export function useGridNavigation<TData extends RowData>(options: UseGridNavigat
           event.preventDefault();
           gridRow.toggleSelected(opts.multiSelect ? undefined : true);
         }
+        return;
+      }
+
+      if (ctrl && (event.key === 'a' || event.key === 'A') && opts.cellSelection.enabled) {
+        event.preventDefault();
+        opts.cellSelection.selectAll();
         return;
       }
 

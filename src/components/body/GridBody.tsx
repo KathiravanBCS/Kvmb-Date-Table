@@ -15,11 +15,15 @@ export interface GridBodyProps<TData extends RowData> {
   layoutKey: string;
   fill: boolean;
   focused: { row: number; col: number };
+  /** Selected columns of a row, see `GridRowProps.selectedCells`. */
+  getSelectedCells: (rowIndex: number) => string;
+  activeRowId?: string | null;
   striped: boolean;
   wrap: boolean;
   editing: GridEditing<TData>;
   editVersion: number;
   labels: DataGridLabels;
+  locale?: string;
   handlers: RowHandlers<TData>;
   classNames: { body: string; row: string; cell: string; groupRow: string };
   styles: { body?: CSSProperties; row?: CSSProperties; cell?: CSSProperties };
@@ -53,6 +57,8 @@ function useRowProps<TData extends RowData>(props: GridBodyProps<TData>) {
       selected: row.getIsSelected(),
       expanded: row.getIsExpanded(),
       focusedCol: props.focused.row === index ? props.focused.col : -1,
+      selectedCells: props.getSelectedCells(index),
+      active: props.activeRowId !== null && props.activeRowId !== undefined && row.id === props.activeRowId,
       striped: props.striped && index % 2 === 1,
       wrap: props.wrap,
       activeEditColumn: isActive ? editing.active!.columnId : undefined,
@@ -61,6 +67,7 @@ function useRowProps<TData extends RowData>(props: GridBodyProps<TData>) {
       editVersion: props.editVersion,
       editing,
       labels: props.labels,
+      locale: props.locale,
       handlers: props.handlers,
       classNames: props.classNames,
       styles: props.rowStyles,

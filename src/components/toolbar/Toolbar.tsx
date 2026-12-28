@@ -4,6 +4,7 @@ import { useDataGridContext } from '../../core/DataGridProvider';
 import { GlobalSearch } from './GlobalSearch';
 import { FilterBuilderButton } from './FilterBuilderButton';
 import { ColumnManager } from './ColumnManager';
+import { FullscreenButton } from '../../features/fullscreen/FullscreenButton';
 import { DensityMenu, ExportMenu, GroupingBar, SelectionBar } from './ToolbarMenus';
 import { FilterChips } from './FilterChips';
 
@@ -39,9 +40,10 @@ export function DataGridToolbar<TData extends RowData>({ className, style }: Dat
           {features.export && <ExportMenu<TData> />}
           {features.densityToggle && <DensityMenu<TData> />}
           {features.hiding && <ColumnManager<TData> />}
+          {features.fullscreen && <FullscreenButton<TData> />}
         </Group>
       </Group>
-      <FilterChips<TData> />
+      {(props.showFilterChips ?? true) && <FilterChips<TData> />}
       <GroupingBar<TData> />
       {features.selection && <SelectionBar<TData> />}
     </div>

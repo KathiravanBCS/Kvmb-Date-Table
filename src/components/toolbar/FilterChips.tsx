@@ -33,7 +33,12 @@ export function FilterChips<TData extends RowData>({ includeSearch = true }: Fil
         )}
         {conditions.map((condition, index) => {
           const column = table.getColumn(condition.field);
-          const text = describeCondition(condition, registry, column ? getColumnLabel(column) : condition.field);
+          const text = describeCondition(
+            condition,
+            registry,
+            column ? getColumnLabel(column) : condition.field,
+            column?.columnDef.meta?.filterVariant === 'percent' ? '%' : '',
+          );
           return (
             <Group key={condition.id} gap={6} role="listitem" wrap="nowrap">
               {index > 0 && !nested && <span className="mdg-filter-logic">{filterModel.logic.toUpperCase()}</span>}

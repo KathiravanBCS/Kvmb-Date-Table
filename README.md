@@ -16,16 +16,16 @@ It takes its look from your `MantineProvider` theme (light/dark mode, primary co
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Rendering          | Generic `TData`, custom cells/headers/footers, nested accessors, column groups, empty/loading/error/skeleton states, truncation or wrapping, conditional row/cell styling, sticky header, three densities |
 | Sorting            | Multi-column, custom `sortingFn`, controlled/uncontrolled, server-side, screen-reader announcements                                                                                                    |
-| Filtering          | Global search (debounced), per-column quick filters, a visual **AND/OR filter builder with nested groups**, filter chips, saved presets, custom operators, a serializable JSON model, server-side mode  |
+| Filtering          | Global search (debounced), per-column quick filters, a visual **AND/OR filter builder with nested groups**, filter chips, saved presets, custom operators, a serializable JSON model, server-side mode, a filter row, relative dates, percent columns |
 | Pagination         | Client/server, page-size selector, totals, loading state                                                                                                                                               |
-| Selection          | Single/multiple, per-row rules, select page / all filtered, bulk actions, stable ids                                                                                                                    |
-| Columns            | Visibility, resizing (mouse + keyboard), reordering, left/right pinning, locking, width limits, saved layouts                                                                                          |
+| Selection          | Single/multiple, per-row rules, select page / all filtered, bulk actions, stable ids, Shift ranges, **cell ranges with copy**, open-row highlighting |
+| Columns            | Visibility, resizing (mouse + keyboard), reordering, left/right pinning, locking, width limits, saved layouts, collapsible groups, a docked column panel, link columns |
 | Editing            | Cell or row mode, text/number/select/multi-select/checkbox/date/date-time editors, custom editors, sync + async validation, dirty tracking, optimistic updates with rollback                         |
 | Grouping           | Multi-level groups, counts, aggregated cells, aggregate footer, custom group headers, tree data with expanders, master/detail panels, grouped (row-spanning) column headers                                |
 | Drag & drop        | Row and column reordering with pointer and keyboard                                                                                                                                                     |
-| Layout             | **External toolbar**: `DataGridRoot` + `DataGridView` let you place the search box, filter chips, filter builder, column manager, density/export menus and selection bar anywhere on the page, and an optional **status bar** under the rows ("Showing 100+ files") |
-| Performance        | Row virtualization, memoized rows (only rows whose inputs changed re-render)                                                                                                                           |
-| Export             | CSV and copy-to-clipboard in the core; `.xlsx` (ExcelJS, loaded on demand) from a separate entry point                                                                                                 |
+| Layout             | **External toolbar**: `DataGridRoot` + `DataGridView` let you place the search box, filter chips, filter builder, column manager, density/export menus and selection bar anywhere on the page, and an optional **status bar** under the rows ("Showing 100+ files"), full screen, right-click and row menus |
+| Performance        | Row virtualization, memoized rows (only rows whose inputs changed re-render), loading while scrolling |
+| Export             | CSV and copy-to-clipboard in the core; `.xlsx` (ExcelJS, loaded on demand) from a separate entry point; titles, merged group headers, footer formulas and column styles |
 | Persistence        | Save and restore state in local/session/custom storage                                                                                                                                                 |
 | Accessibility      | WAI-ARIA grid/treegrid, roving tabindex, full keyboard support, live announcements, axe-checked in light and dark mode                                                                                 |
 
@@ -174,9 +174,9 @@ Bundle sizes (minified, gzip):
 
 | File | Size |
 | --- | --- |
-| `dist/index.js` (core) | 28.2 kB |
-| `dist/styles.css` | 2.6 kB |
-| `dist/export/index.js` + chunks (CSV + Excel exporter, not ExcelJS) | ≈ 3.5 kB |
+| `dist/index.js` (core) | 37.2 kB |
+| `dist/styles.css` | 3.2 kB |
+| `dist/export/index.js` + chunks (CSV + Excel exporter, not ExcelJS) | ≈ 4.4 kB |
 
 ## Development
 

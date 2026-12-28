@@ -1,7 +1,8 @@
-import { Checkbox, MultiSelect, NumberInput, Select, TextInput } from '@mantine/core';
+import { Checkbox, MultiSelect, NumberInput, Select, Textarea, TextInput } from '@mantine/core';
 import { DateInput, DateTimePicker } from '@mantine/dates';
 import dayjs from 'dayjs';
 import type { RowData } from '@tanstack/react-table';
+import { fromPercentUnits, toPercentUnits } from '../../features/filtering/percent';
 import type { CellEditorProps } from '../../features/editing/editing.types';
 
 /** Class applied to editor dropdowns rendered in portals, so blur-commit ignores them. */
@@ -24,6 +25,51 @@ export function TextEditor<TData extends RowData>({ value, onChange, autoFocus, 
       autoFocus={autoFocus}
       disabled={pending}
       onFocus={(e) => e.currentTarget.select()}
+    />
+  );
+}
+
+/** Multi-line text. Enter commits, Shift+Enter inserts a line break. */
+export function TextareaEditor<TData extends RowData>({
+  value,
+  onChange,
+  autoFocus,
+  error,
+  label,
+  pending,
+}: CellEditorProps<TData, unknown>) {
+  return (
+    <Textarea
+      {...inputCommon(error, label)}
+      classNames={{ root: 'mdg-editor-root mdg-editor-textarea' }}
+      rows={4}
+      value={value === null || value === undefined ? '' : String(value)}
+      onChange={(e) => onChange(e.currentTarget.value)}
+      autoFocus={autoFocus}
+      disabled={pending}
+    />
+  );
+}
+
+/** Edits a ratio in percent units: `0.05` is shown and typed as `5%`. */
+export function PercentEditor<TData extends RowData>({
+  value,
+  onChange,
+  autoFocus,
+  error,
+  label,
+  pending,
+}: CellEditorProps<TData, unknown>) {
+  const percent = toPercentUnits(value);
+  return (
+    <NumberInput
+      {...inputCommon(error, label)}
+      suffix="%"
+      value={typeof percent === 'number' ? percent : ''}
+      onChange={(v) => onChange(v === '' || Number.isNaN(Number(v)) ? null : fromPercentUnits(Number(v)))}
+      autoFocus={autoFocus}
+      disabled={pending}
+      hideControls
     />
   );
 }
@@ -166,7 +212,9 @@ export function DateTimeEditor<TData extends RowData>({
 
 export const builtInEditors = {
   text: TextEditor,
+  textarea: TextareaEditor,
   number: NumberEditor,
+  percent: PercentEditor,
   select: SelectEditor,
   multiSelect: MultiSelectEditor,
   checkbox: CheckboxEditor,

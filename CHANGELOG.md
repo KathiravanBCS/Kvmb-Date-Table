@@ -5,6 +5,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+Everything below is opt-in; existing grids behave as before unless noted under Changed.
+
+### Added
+
+- Cell range selection: `enableCellSelection` (drag, Shift, Ctrl/⌘, Shift+arrows), Ctrl/⌘+C to copy, `onCellSelectionChange`, and `getSelectedCells()`, `clearCellSelection()`, `copySelectedCells()` on the API.
+- Right-click menu: `enableContextMenu`, customised with `contextMenuItems`.
+- Filter row below the header: `enableFilterRow`, `meta.filterPlaceholder`. `showFilterChips` hides the toolbar chips.
+- Relative date filters (today, yesterday, last 7 / 30 days, this / last month, this / last quarter, year to date) and a `percent` filter variant and editor for columns that hold ratios.
+- Full screen: `enableFullscreen`, `onFullscreenChange`, `setFullscreen()`, `FullscreenButton`.
+- Loading while scrolling: `onLoadMore`, `hasMore`, `loadingMore`, `loadMoreThreshold`.
+- Open row: `activeRowId`, `onActiveRowChange` and row-by-row keyboard movement with `enableRowNavigation`.
+- `rowActions`: a "⋯" menu for each row.
+- Column groups: `meta.collapsible`, `meta.defaultCollapsed`, `meta.visibleWhen`, `collapsedColumnGroups` (+ `default*`, `on*Change`, persisted), and `setColumnGroupCollapsed()` / `setAllColumnGroupsCollapsed()`.
+- `columnManager`: show the column list as a docked panel, with search. Column groups get their own checkbox and can be moved as a whole.
+- `meta.pinned` for the initial pinning of a column.
+- Selection: `selectAllScope`, `showSelectAll`, `showSelectionColumn`, and Shift+click to select a range of rows.
+- `createLinkColumn` and `LinkCell`.
+- `locale` prop, and `formatNumber`, `formatCurrency`, `formatPercent`, `formatDate`, `createDefaultLabels`.
+- `textarea` editor, and `moveDownOnEnter` to continue in the cell below.
+- Export: `groupHeaders` (CSV, clipboard, Excel), Excel `title` lines, `meta.excel` (width, alignment, wrapping, header colors, footer formulas), and `exportOptions` for exports started from the toolbar or context menu.
+- `filterRow` styles name and `--dg-cell-selected-bg`, `--dg-active-row-bg`, `--dg-active-row-color` variables.
+
+### Changed
+
+- Shift+click on a row checkbox selects the rows in between.
+- The date filter menu lists the relative date conditions, and the column manager shows column groups as a tree.
+
 ## [0.2.0] - 2026-11-05
 
 ### Added

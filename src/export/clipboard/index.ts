@@ -1,6 +1,6 @@
 import type { RowData, Table } from '@tanstack/react-table';
 import { toCsv } from '../csv';
-import { getExportHeader, getExportValue, resolveExportColumns, resolveExportRows, type BaseExportOptions } from '../shared';
+import { getExportHeader, getExportValue, getFlatHeader, resolveExportColumns, resolveExportRows, type BaseExportOptions } from '../shared';
 
 export interface ClipboardCopyOptions<TData extends RowData> extends Omit<BaseExportOptions<TData>, 'filename'> {
   /**
@@ -31,12 +31,13 @@ export function toClipboardText<TData extends RowData>(
   const columns = resolveExportColumns(table, columnScope);
   const rows = resolveExportRows(table, rowScope);
   const matrix: unknown[][] = [];
-  if (includeHeaders) matrix.push(columns.map((c) => getHeader(c)));
+  if (includeHeaders) matrix.push(columns.map((c) => getFlatHeader(c, getHeader, options.groupHeaders)));
   for (const row of rows) matrix.push(columns.map((c) => getValue(row, c)));
   return { text: toCsv(matrix, { delimiter: '\t', lineSeparator: '\n', escapeFormulas }), rowCount: rows.length };
 }
 
-async function writeText(text: string): Promise<void> {
+/** Writes text to the clipboard, falling back to `execCommand` on insecure origins. */
+export async function writeClipboardText(text: string): Promise<void> {
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
     await navigator.clipboard.writeText(text);
     return;
@@ -64,6 +65,6 @@ export async function copyToClipboard<TData extends RowData>(
   options: ClipboardCopyOptions<TData> = {},
 ): Promise<ClipboardCopyResult> {
   const result = toClipboardText(table, options);
-  await writeText(result.text);
+  await writeClipboardText(result.text);
   return result;
 }

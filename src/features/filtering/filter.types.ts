@@ -3,17 +3,22 @@
  *
  * The model is plain JSON (no functions, no Date instances) so it can be stored,
  * sent to a backend API, or restored from a URL without transformation.
+ * Percent columns hold ratios; their conditions use percent units (`5` matches `0.05`).
  * Dates are represented as ISO `YYYY-MM-DD` (date) or ISO-8601 (date-time) strings.
  */
 
+import type { RelativeDateFilterOperator } from './relativeDates';
+
 /** Value editors / operator sets available for a column. */
-export type FilterVariant = 'text' | 'number' | 'date' | 'boolean' | 'select' | 'multiSelect';
+export type FilterVariant = 'text' | 'number' | 'percent' | 'date' | 'boolean' | 'select' | 'multiSelect';
 
 export type TextFilterOperator = 'contains' | 'notContains' | 'equals' | 'notEquals' | 'startsWith' | 'endsWith';
 
 export type NumberFilterOperator = 'eq' | 'neq' | 'gt' | 'gte' | 'lt' | 'lte' | 'between';
 
 export type DateFilterOperator = 'on' | 'notOn' | 'before' | 'after' | 'onOrBefore' | 'onOrAfter' | 'dateBetween';
+
+export type { RelativeDateFilterOperator };
 
 export type BooleanFilterOperator = 'isTrue' | 'isFalse';
 
@@ -22,7 +27,13 @@ export type SetFilterOperator = 'in' | 'notIn';
 export type NullFilterOperator = 'isEmpty' | 'isNotEmpty';
 
 export type BuiltInFilterOperator =
-  TextFilterOperator | NumberFilterOperator | DateFilterOperator | BooleanFilterOperator | SetFilterOperator | NullFilterOperator;
+  | TextFilterOperator
+  | NumberFilterOperator
+  | DateFilterOperator
+  | RelativeDateFilterOperator
+  | BooleanFilterOperator
+  | SetFilterOperator
+  | NullFilterOperator;
 
 /**
  * Operator identifier. Built-in operators are listed in {@link BuiltInFilterOperator};

@@ -133,6 +133,54 @@ const featureProps: PropRow[] = [
   },
   { name: 'enableKeyboardNavigation', type: 'boolean', default: 'true', description: 'Arrow-key cell navigation.' },
   {
+    name: 'enableCellSelection / onCellSelectionChange',
+    type: 'boolean / (ranges: CellRange[]) => void',
+    description: 'Cell ranges with the mouse or keyboard, copied with Ctrl/⌘+C.',
+  },
+  {
+    name: 'enableContextMenu / contextMenuItems',
+    type: 'boolean / (ctx) => ContextMenuItem[]',
+    description: 'Right-click menu on cells.',
+  },
+  {
+    name: 'enableFilterRow / showFilterChips',
+    type: 'boolean',
+    default: 'false / true',
+    description: 'Filter inputs below the header; chips.',
+  },
+  { name: 'enableFullscreen / onFullscreenChange', type: 'boolean / (fullscreen) => void', description: 'Fill the browser window.' },
+  {
+    name: 'onLoadMore / hasMore / loadingMore / loadMoreThreshold',
+    type: '() => void / boolean / boolean / number',
+    default: '– / true / false / 200',
+    description: 'Load rows while scrolling. Needs height or maxHeight; ignored with pagination.',
+  },
+  {
+    name: 'enableRowNavigation / activeRowId / onActiveRowChange',
+    type: 'boolean / string | null / (rowId, row) => void',
+    description: 'Move by row with the keyboard and highlight the open row.',
+  },
+  {
+    name: 'showSelectionColumn / showSelectAll / selectAllScope',
+    type: "boolean / boolean / 'page' | 'filtered' | 'all'",
+    default: 'true / true / page or filtered',
+    description: 'Checkbox column and what its header checkbox selects.',
+  },
+  {
+    name: 'columnManager',
+    type: '{ variant?, position?, searchable?, title?, width?, defaultOpened? }',
+    description: "The Columns control as a 'popover' (default) or a docked 'panel'.",
+  },
+  {
+    name: 'collapsedColumnGroups / defaultCollapsedColumnGroups / onCollapsedColumnGroupsChange',
+    type: 'Record<string, boolean>',
+    description: 'State of column groups with meta.collapsible, by group id.',
+  },
+  { name: 'rowActions', type: 'RowAction[]', description: 'Entries of the "⋯" menu at the end of each row.' },
+  { name: 'moveDownOnEnter', type: 'boolean', default: 'false', description: 'After Enter saves a cell, move to the cell below.' },
+  { name: 'exportOptions', type: '{ filename?, csv?, excel? }', description: 'Defaults for toolbar and context menu exports.' },
+  { name: 'locale', type: 'string', default: 'browser', description: "BCP 47 tag for numbers, dates and labels, e.g. 'en-IN'." },
+  {
     name: 'onQueryChange',
     type: '(query: DataGridQuery) => void',
     description: 'Server-relevant state changes (fires on mount and on every change).',
@@ -177,6 +225,12 @@ export function ApiPage() {
   exportCsv(options?: CsvExportOptions<TData>): CsvExportResult;
   exportExcel(options?: ExcelExportOptions<TData>): Promise<ExcelExportResult>;
   copyToClipboard(options?: ClipboardCopyOptions<TData>): Promise<ClipboardCopyResult>;
+  getSelectedCells(): CellRange[];
+  clearCellSelection(): void;
+  copySelectedCells(): Promise<number>;
+  setColumnGroupCollapsed(groupId: string, collapsed: boolean): void;
+  setAllColumnGroupsCollapsed(collapsed: boolean): void;
+  setFullscreen(fullscreen: boolean): void;
   expandAll(): void;
   collapseAll(): void;
 }`}
@@ -196,7 +250,7 @@ export function ApiPage() {
             <b>Toolbar building blocks:</b> <code>DataGridToolbar</code>, <code>GlobalSearch</code>, <code>FilterBuilderButton</code>,{' '}
             <code>FilterChips</code>, <code>ColumnManager</code>, <code>DensityMenu</code>, <code>ExportMenu</code>,{' '}
             <code>GroupingBar</code>, <code>SelectionBar</code>, <code>GridPagination</code>, <code>DragHandle</code>,{' '}
-            <code>FilterBuilder</code>.
+            <code>FullscreenButton</code>, <code>FilterBuilder</code>.
           </List.Item>
           <List.Item>
             <b>Filtering:</b> <code>createFilterGroup</code>, <code>createFilterCondition</code>, <code>addFilterNode</code>,{' '}
@@ -207,7 +261,8 @@ export function ApiPage() {
           </List.Item>
           <List.Item>
             <b>Editors:</b> <code>TextEditor</code>, <code>NumberEditor</code>, <code>SelectEditor</code>, <code>MultiSelectEditor</code>,{' '}
-            <code>CheckboxEditor</code>, <code>DateEditor</code>, <code>DateTimeEditor</code>.
+            <code>TextareaEditor</code>, <code>PercentEditor</code>, <code>CheckboxEditor</code>, <code>DateEditor</code>,{' '}
+            <code>DateTimeEditor</code>.
           </List.Item>
           <List.Item>
             <b>Server:</b> <code>toServerQuery</code>, <code>toSearchParams</code>. <b>Persistence:</b> <code>loadPersistedState</code>,{' '}
@@ -217,6 +272,11 @@ export function ApiPage() {
             <b>Export:</b> <code>exportToCsv</code>, <code>toCsv</code>, <code>copyToClipboard</code>, <code>toClipboardText</code> (core);{' '}
             <code>exportToExcel</code>, <code>sanitizeSheetName</code>, <code>escapeCsvCell</code>, <code>formatCsvValue</code>,{' '}
             <code>resolveExportRows</code>, <code>resolveExportColumns</code>, <code>downloadBlob</code> (<code>/export</code>).
+          </List.Item>
+          <List.Item>
+            <b>Cells & formatting:</b> <code>createLinkColumn</code>, <code>LinkCell</code>, <code>formatNumber</code>,{' '}
+            <code>formatCurrency</code>, <code>formatPercent</code>, <code>formatDate</code>, <code>getRelativeDateRange</code>,{' '}
+            <code>createDefaultLabels</code>.
           </List.Item>
           <List.Item>
             <b>Misc:</b> <code>aggregationFns</code>, <code>defaultLabels</code>, and all the public types (<code>DataGridProps</code>,{' '}

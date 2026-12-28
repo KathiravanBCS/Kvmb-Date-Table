@@ -7,7 +7,7 @@ export type EditMode = 'cell' | 'row';
 /** What activates editing. `manual` = only via the grid API / row action buttons. */
 export type EditTrigger = 'doubleClick' | 'click' | 'manual';
 
-export type BuiltInEditor = 'text' | 'number' | 'select' | 'multiSelect' | 'checkbox' | 'date' | 'datetime';
+export type BuiltInEditor = 'text' | 'textarea' | 'number' | 'percent' | 'select' | 'multiSelect' | 'checkbox' | 'date' | 'datetime';
 
 /** Result of a validator: an error message, or `null`/`undefined`/`true` when valid. */
 export type ValidationResult = string | null | undefined | true;

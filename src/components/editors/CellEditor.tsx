@@ -16,8 +16,8 @@ export interface CellEditorHostProps<TData extends RowData> {
   autoFocus: boolean;
   /** Called after a Tab-commit to move editing to the next/previous editable cell. */
   onTabNavigate?: (direction: 1 | -1) => void;
-  /** Called after Enter/Escape so focus can return to the cell. */
-  onExit?: () => void;
+  /** Called after Enter/Escape so focus can return to the cell (or move on after a commit). */
+  onExit?: (reason: 'commit' | 'cancel') => void;
 }
 
 function isDropdownOpen(target: EventTarget | null): boolean {
@@ -48,11 +48,11 @@ export function CellEditorHost<TData extends RowData>({
 
   const onChange = useCallback((next: unknown) => editing.setDraftValue(row.id, column.id, next), [editing, row.id, column.id]);
   const onCommit = useCallback(() => {
-    void editing.commit().then((ok) => ok && onExit?.());
+    void editing.commit().then((ok) => ok && onExit?.('commit'));
   }, [editing, onExit]);
   const onCancel = useCallback(() => {
     editing.cancel();
-    onExit?.();
+    onExit?.('cancel');
   }, [editing, onExit]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

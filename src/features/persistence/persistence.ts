@@ -8,6 +8,7 @@ import type {
   VisibilityState,
 } from '@tanstack/react-table';
 import type { FilterGroup, FilterPreset } from '../filtering/filter.types';
+import type { CollapsedColumnGroups } from '../column-groups/columnGroups';
 import type { GridDensity } from '../../core/grid.types';
 
 /** Pieces of grid state that can be persisted. */
@@ -21,6 +22,7 @@ export type PersistableStateKey =
   | 'columnOrder'
   | 'columnSizing'
   | 'columnPinning'
+  | 'collapsedColumnGroups'
   | 'grouping'
   | 'density';
 
@@ -34,6 +36,7 @@ export interface PersistedGridState {
   columnOrder?: ColumnOrderState;
   columnSizing?: ColumnSizingState;
   columnPinning?: ColumnPinningState;
+  collapsedColumnGroups?: CollapsedColumnGroups;
   grouping?: GroupingState;
   density?: GridDensity;
 }
@@ -62,6 +65,7 @@ export const DEFAULT_PERSISTED_KEYS: readonly PersistableStateKey[] = [
   'columnOrder',
   'columnSizing',
   'columnPinning',
+  'collapsedColumnGroups',
   'density',
   'filterPresets',
 ];

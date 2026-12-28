@@ -49,6 +49,8 @@ export function resolveEditorKind<TData extends RowData>(column: Column<TData, u
   switch (meta?.filterVariant) {
     case 'number':
       return 'number';
+    case 'percent':
+      return 'percent';
     case 'date':
       return 'date';
     case 'boolean':

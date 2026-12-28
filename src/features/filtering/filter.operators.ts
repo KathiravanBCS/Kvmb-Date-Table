@@ -1,3 +1,4 @@
+import { getRelativeDateRange, type RelativeDateFilterOperator } from './relativeDates';
 import type { FilterOperator, FilterOperatorDefinition, FilterValue, FilterVariant } from './filter.types';
 
 export function isEmptyValue(value: unknown): boolean {
@@ -44,6 +45,12 @@ export function toDayNumber(value: unknown): number | null {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
 }
 
+/** Calendar day of a value as `YYYY-MM-DD`, or `null` when it is not a date. */
+export function toIsoDay(value: unknown): string | null {
+  const day = toDayNumber(value);
+  return day === null ? null : new Date(day * 86_400_000).toISOString().slice(0, 10);
+}
+
 function asRange(value: FilterValue | undefined): [unknown, unknown] {
   if (Array.isArray(value)) return [value[0] ?? null, value[1] ?? null];
   return [null, null];
@@ -67,9 +74,9 @@ function inSet(cellValue: unknown, filterValue: FilterValue | undefined): boolea
 }
 
 const TEXT: FilterVariant[] = ['text'];
-const NUMBER: FilterVariant[] = ['number'];
+const NUMBER: FilterVariant[] = ['number', 'percent'];
 const DATE: FilterVariant[] = ['date'];
-const ALL: FilterVariant[] = ['text', 'number', 'date', 'boolean', 'select', 'multiSelect'];
+const ALL: FilterVariant[] = ['text', 'number', 'percent', 'date', 'boolean', 'select', 'multiSelect'];
 
 const textOp = (operator: FilterOperator, label: string, test: (cell: string, filter: string) => boolean): FilterOperatorDefinition => ({
   operator,
@@ -107,6 +114,19 @@ const dateOp = (operator: FilterOperator, label: string, test: (cell: number, fi
     const c = toDayNumber(cellValue);
     if (c === null) return false;
     return test(c, f);
+  },
+});
+
+const relativeDateOp = (operator: RelativeDateFilterOperator, label: string): FilterOperatorDefinition => ({
+  operator,
+  label,
+  variants: DATE,
+  input: 'none',
+  fn: (cellValue) => {
+    const day = toDayNumber(cellValue);
+    if (day === null) return false;
+    const [from, to] = getRelativeDateRange(operator);
+    return day >= from && day <= to;
   },
 });
 
@@ -149,6 +169,16 @@ export const builtInFilterOperators: readonly FilterOperatorDefinition[] = [
   dateOp('onOrAfter', 'On or after', (c, f) => c >= f),
   { operator: 'dateBetween', label: 'Between', variants: DATE, input: 'dateRange', fn: between(toDayNumber) },
 
+  relativeDateOp('today', 'Today'),
+  relativeDateOp('yesterday', 'Yesterday'),
+  relativeDateOp('last7Days', 'Last 7 days'),
+  relativeDateOp('last30Days', 'Last 30 days'),
+  relativeDateOp('thisMonth', 'This month'),
+  relativeDateOp('lastMonth', 'Last month'),
+  relativeDateOp('thisQuarter', 'This quarter'),
+  relativeDateOp('lastQuarter', 'Last quarter'),
+  relativeDateOp('yearToDate', 'Year to date'),
+
   { operator: 'isTrue', label: 'Is true', variants: ['boolean'], input: 'none', fn: (c) => c === true },
   { operator: 'isFalse', label: 'Is false', variants: ['boolean'], input: 'none', fn: (c) => c === false },
 
@@ -169,6 +199,7 @@ export const builtInFilterOperators: readonly FilterOperatorDefinition[] = [
 export const defaultOperatorByVariant: Record<FilterVariant, FilterOperator> = {
   text: 'contains',
   number: 'eq',
+  percent: 'eq',
   date: 'on',
   boolean: 'isTrue',
   select: 'in',

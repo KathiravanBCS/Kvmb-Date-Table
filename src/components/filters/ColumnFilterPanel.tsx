@@ -61,6 +61,8 @@ export function ColumnFilterPanel<TData extends RowData>({ column }: ColumnFilte
         label={`${labels.filterValue} – ${label}`}
         minLabel={labels.valueMin}
         maxLabel={labels.valueMax}
+        placeholder={column.columnDef.meta?.filterPlaceholder}
+        suffix={variant === 'percent' ? '%' : undefined}
         autoFocus
         dropdownClassName={FILTER_DROPDOWN_CLASS}
         onChange={(v) => {
