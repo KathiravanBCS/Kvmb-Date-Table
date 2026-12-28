@@ -1,6 +1,7 @@
 import { createRow, getFilteredRowModel, memo, type Row, type RowData, type RowModel, type Table } from '@tanstack/react-table';
 import type { FilterGroup } from './filter.types';
 import type { FilterOperatorRegistry } from './filter.operators';
+import { toPercentUnits } from './percent';
 import { evaluateFilterNode, pruneFilterModel } from './filter.model';
 
 export interface AdvancedFilterSource {
@@ -35,7 +36,8 @@ export function getAdvancedFilteredRowModel<TData extends RowData>(
             getValue: (field) => {
               // Unknown fields (e.g. a hidden server-only field) are treated as undefined.
               try {
-                return row.getValue(field);
+                const value = row.getValue(field);
+                return table.getColumn(field)?.columnDef.meta?.filterVariant === 'percent' ? toPercentUnits(value) : value;
               } catch {
                 return undefined;
               }

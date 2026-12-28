@@ -9,16 +9,16 @@ function formatValue(value: FilterValue | undefined): string {
 }
 
 /** Human-readable summary of a condition, e.g. `Salary between 10 – 20`. */
-export function describeCondition(condition: FilterCondition, registry: FilterOperatorRegistry, fieldLabel: string): string {
+export function describeCondition(condition: FilterCondition, registry: FilterOperatorRegistry, fieldLabel: string, suffix = ''): string {
   const def = registry.get(condition.operator);
   const opLabel = def?.label ?? condition.operator;
   if (!def || def.input === 'none') return `${fieldLabel} ${opLabel.toLowerCase()}`;
   if (def.input === 'numberRange' || def.input === 'dateRange') {
     const [a, b] = Array.isArray(condition.value) ? condition.value : [null, null];
-    const from = a === null || a === undefined || a === '' ? '…' : String(a);
-    const to = b === null || b === undefined || b === '' ? '…' : String(b);
+    const from = a === null || a === undefined || a === '' ? '…' : `${String(a)}${suffix}`;
+    const to = b === null || b === undefined || b === '' ? '…' : `${String(b)}${suffix}`;
     return `${fieldLabel} ${opLabel.toLowerCase()} ${from} – ${to}`;
   }
   const isSymbol = /^[^a-zA-Z]+$/.test(opLabel);
-  return `${fieldLabel} ${isSymbol ? opLabel : opLabel.toLowerCase()} ${formatValue(condition.value)}`;
+  return `${fieldLabel} ${isSymbol ? opLabel : opLabel.toLowerCase()} ${formatValue(condition.value)}${suffix}`;
 }

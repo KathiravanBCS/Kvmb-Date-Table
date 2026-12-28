@@ -5,6 +5,21 @@ import type { BuiltInEditor, CellEditorComponent, CellValidator } from '../featu
 
 export type ColumnAlign = 'left' | 'center' | 'right';
 
+/** Formula written below a column. A function receives the cell range (`'C2:C101'`) and returns the formula without `=`. */
+export type ExcelFooterFormula = 'sum' | 'average' | 'count' | 'min' | 'max' | 'median' | ((range: string) => string);
+
+export interface ExcelColumnOptions {
+  /** Width in characters. Wins over the export's `columnWidths`. */
+  width?: number;
+  align?: ColumnAlign;
+  wrapText?: boolean;
+  /** Header cell colors, e.g. `'#228BE6'`. */
+  headerFillColor?: string;
+  headerFontColor?: string;
+  /** One formula per footer row. The label goes into the column to the left when that cell is free. */
+  footer?: ReadonlyArray<{ label?: string; formula: ExcelFooterFormula }>;
+}
+
 /**
  * Data-grid specific column configuration, placed on TanStack's `columnDef.meta`.
  *
@@ -19,6 +34,9 @@ export interface DataGridColumnMeta<TData extends RowData, TValue> {
   filterVariant?: FilterVariant;
   /** Options for `select` / `multiSelect` filters. Derived from data when omitted. */
   filterOptions?: readonly FilterOption[];
+
+  /** Placeholder of the column's filter input. */
+  filterPlaceholder?: string;
 
   /** Whether the column can be edited (in addition to the grid-level `enableEditing`). Defaults to `true` for accessor columns. */
   editable?: boolean | ((row: TData) => boolean);
@@ -38,6 +56,19 @@ export interface DataGridColumnMeta<TData extends RowData, TValue> {
 
   /** Locked columns cannot be hidden or reordered by the user. */
   locked?: boolean;
+  /** Initial pinning side. Ignored when `defaultColumnPinning`, `columnPinning` or saved state sets the pinning. */
+  pinned?: 'left' | 'right';
+
+  /** Column groups: show a button in the group header that collapses the group. Give the group a stable `id`. */
+  collapsible?: boolean;
+  /** Column groups: start collapsed. */
+  defaultCollapsed?: boolean;
+  /**
+   * Columns (or nested groups) inside a collapsible group: when to show them. Default `'expanded'`.
+   * Use `'collapsed'` for a summary column. If nothing would be left, the first column stays visible.
+   */
+  visibleWhen?: 'expanded' | 'collapsed' | 'always';
+
   /** Overrides the grid's text wrapping for this column. */
   wrap?: boolean;
 
@@ -70,6 +101,8 @@ export interface DataGridColumnMeta<TData extends RowData, TValue> {
   exportable?: boolean;
   /** Export: Excel number format, e.g. `'#,##0.00'` or `'yyyy-mm-dd'`. */
   excelNumberFormat?: string;
+  /** Export: Excel styling and footer formulas for this column. */
+  excel?: ExcelColumnOptions;
 }
 
 declare module '@tanstack/react-table' {

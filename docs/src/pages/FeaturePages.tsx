@@ -31,6 +31,10 @@ import ThemeDemo from '../../../examples/demos/ThemeDemo';
 import themeCode from '../../../examples/demos/ThemeDemo.tsx?raw';
 import ExternalToolbarDemo from '../../../examples/demos/ExternalToolbarDemo';
 import externalToolbarCode from '../../../examples/demos/ExternalToolbarDemo.tsx?raw';
+import SpreadsheetDemo from '../../../examples/demos/SpreadsheetDemo';
+import spreadsheetCode from '../../../examples/demos/SpreadsheetDemo.tsx?raw';
+import InfiniteScrollDemo from '../../../examples/demos/InfiniteScrollDemo';
+import infiniteScrollCode from '../../../examples/demos/InfiniteScrollDemo.tsx?raw';
 import PersistenceDemo from '../../../examples/demos/PersistenceDemo';
 import persistenceCode from '../../../examples/demos/PersistenceDemo.tsx?raw';
 import columnsSharedCode from '../../../examples/columns.tsx?raw';
@@ -49,7 +53,7 @@ export function ColumnsPage() {
               ['align', "'left' | 'center' | 'right'", 'Header/cell alignment (number filters default to right).'],
               [
                 'filterVariant',
-                "'text' | 'number' | 'date' | 'boolean' | 'select' | 'multiSelect'",
+                "'text' | 'number' | 'percent' | 'date' | 'boolean' | 'select' | 'multiSelect'",
                 'Chooses filter operators and inputs, the default editor and Excel date handling.',
               ],
               [
@@ -57,6 +61,7 @@ export function ColumnsPage() {
                 '{ value, label }[]',
                 'Options for select-like filters and editors. Derived from the data when omitted.',
               ],
+              ['filterPlaceholder', 'string', "Placeholder of the column's filter input."],
               ['format', '(value, row) => ReactNode', 'Formats values when no cell renderer is given.'],
               ['cellClassName / cellStyle', 'string | (cell) => …', 'Conditional cell styling.'],
               [
@@ -67,12 +72,19 @@ export function ColumnsPage() {
               ['wrap', 'boolean', 'Wrap text in this column (combine with dynamicRowHeight).'],
               ['editable / editor / validate / setValue / parseValue', '…', 'See Inline editing.'],
               ['locked', 'boolean', 'The column cannot be hidden or reordered.'],
+              ['pinned', "'left' | 'right'", 'Initial pinning side. defaultColumnPinning and saved state win over it.'],
+              ['collapsible / defaultCollapsed', 'boolean', 'On a column group: adds a collapse button to the group header.'],
+              [
+                'visibleWhen',
+                "'expanded' | 'collapsed' | 'always'",
+                "On a column in a collapsible group: when it is shown. Default 'expanded'; use 'collapsed' for a summary column.",
+              ],
               [
                 'footerAggregation / formatAggregate',
                 "boolean | 'leaves' | 'roots' / (value) => ReactNode",
                 "Show the aggregationFn result over the filtered rows in the footer ('roots': top-level rows only, for tree data).",
               ],
-              ['exportValue / exportHeader / exportable / excelNumberFormat', '…', 'See Export.'],
+              ['exportValue / exportHeader / exportable / excelNumberFormat / excel', '…', 'See Export.'],
             ].map(([k, t, d]) => (
               <Table.Tr key={k}>
                 <Table.Td>
@@ -168,12 +180,18 @@ interface FilterCondition {
               <Table.Td>contains, notContains, equals, notEquals, startsWith, endsWith</Table.Td>
             </Table.Tr>
             <Table.Tr>
-              <Table.Td>number</Table.Td>
+              <Table.Td>number / percent</Table.Td>
               <Table.Td>eq, neq, gt, gte, lt, lte, between</Table.Td>
             </Table.Tr>
             <Table.Tr>
               <Table.Td>date</Table.Td>
               <Table.Td>on, notOn, before, after, onOrBefore, onOrAfter, dateBetween</Table.Td>
+            </Table.Tr>
+            <Table.Tr>
+              <Table.Td>date, relative to today</Table.Td>
+              <Table.Td>
+                today, yesterday, last7Days, last30Days, thisMonth, lastMonth, thisQuarter, lastQuarter, yearToDate (no value needed)
+              </Table.Td>
             </Table.Tr>
             <Table.Tr>
               <Table.Td>boolean</Table.Td>
@@ -194,6 +212,21 @@ interface FilterCondition {
           label, the variants it applies to, its input kind and a predicate. Predicates are ordinary functions: no <code>eval</code> or
           dynamic code execution is used anywhere.
         </Text>
+      </Section>
+      <Section title="Filter row & percent columns">
+        <List size="sm">
+          <List.Item>
+            <code>enableFilterRow</code> (with <code>enableFiltering</code>) shows an input for each column below the header. It edits the
+            same condition as the header filter. Set the hint with <code>meta.filterPlaceholder</code>.
+          </List.Item>
+          <List.Item>
+            <code>filterVariant: 'percent'</code> is for columns that hold ratios: <code>0.068</code> is shown as 6.8%, and people filter
+            and edit it as 6.8. Conditions in the filter model use percent units as well.
+          </List.Item>
+          <List.Item>
+            <code>showFilterChips={'{false}'}</code> removes the chips from the toolbar.
+          </List.Item>
+        </List>
       </Section>
       <Section title="Helpers">
         <CodeBlock
@@ -480,6 +513,14 @@ export function SelectionPage() {
         <List.Item>
           <code>renderBulkActions</code> renders actions in the toolbar while rows are selected.
         </List.Item>
+        <List.Item>
+          <Kbd>Shift</Kbd>+click a second checkbox to select every row in between.
+        </List.Item>
+        <List.Item>
+          <code>selectAllScope</code> decides what the header checkbox selects: <code>'page'</code>, <code>'filtered'</code> or{' '}
+          <code>'all'</code>. <code>showSelectAll={'{false}'}</code> removes that checkbox and <code>showSelectionColumn={'{false}'}</code>{' '}
+          the whole column.
+        </List.Item>
       </List>
       <Alert variant="light" title="Selection with paginated or server data">
         <Text size="sm">
@@ -524,6 +565,89 @@ export function ColumnManagementPage() {
           <code>layoutMode="fill"</code> (default) stretches unpinned columns to fill the width; <code>"fixed"</code> uses exact sizes.
         </List.Item>
       </List>
+    </Page>
+  );
+}
+
+export function SpreadsheetPage() {
+  return (
+    <Page
+      title="Spreadsheet tools"
+      intro="Cell ranges with copy, a right-click menu, a filter row, full screen, a docked column panel, collapsible column groups, row menus and links. Each one is off until you turn it on."
+    >
+      <Demo component={SpreadsheetDemo} code={spreadsheetCode} />
+      <List size="sm">
+        <List.Item>
+          <b>Cell ranges</b> (<code>enableCellSelection</code>): drag over cells, <Kbd>Shift</Kbd>+click or <Kbd>Shift</Kbd>+arrows to
+          extend, <Kbd>Ctrl/⌘</Kbd>+click to add a range, <Kbd>Ctrl/⌘+C</Kbd> to copy, <Kbd>Esc</Kbd> to clear. Read them with{' '}
+          <code>onCellSelectionChange</code> or <code>getSelectedCells()</code>.
+        </List.Item>
+        <List.Item>
+          <b>Context menu</b> (<code>enableContextMenu</code>): filter by value, copy, clear filters, reset columns and export.{' '}
+          <code>contextMenuItems</code> replaces the entries and receives <code>builtIn</code> and <code>defaultItems</code> to build on.
+        </List.Item>
+        <List.Item>
+          <b>Full screen</b> (<code>enableFullscreen</code>): a toolbar button, <code>setFullscreen()</code> on the API and{' '}
+          <code>onFullscreenChange</code>. <Kbd>Esc</Kbd> leaves it.
+        </List.Item>
+        <List.Item>
+          <b>Column panel:</b> <code>columnManager=&#123;&#123; variant: 'panel', position: 'right' &#125;&#125;</code> docks the column
+          list beside the rows, with a search box and a checkbox for each column group.
+        </List.Item>
+        <List.Item>
+          <b>Collapsible groups:</b> set <code>meta.collapsible</code> on a column group and <code>meta.visibleWhen</code> on its columns.
+          Control the state with <code>collapsedColumnGroups</code> or the API.
+        </List.Item>
+        <List.Item>
+          <b>Row menu:</b> <code>rowActions</code> adds a "⋯" menu to each row. <code>isHidden</code> and <code>isDisabled</code> decide per
+          row.
+        </List.Item>
+        <List.Item>
+          <b>Links:</b> <code>createLinkColumn()</code> builds a link column; <code>LinkCell</code> is the cell on its own.
+        </List.Item>
+        <List.Item>
+          <b>Editing:</b> <code>editor: 'textarea'</code> (<Kbd>Shift+Enter</Kbd> for a new line) and <code>moveDownOnEnter</code>.
+        </List.Item>
+      </List>
+      <Section title="Custom context menu">
+        <CodeBlock
+          code={`<DataGrid
+  enableContextMenu
+  contextMenuItems={({ row, builtIn, defaultItems }) => [
+    { label: 'Open order', onClick: () => open(row.original.id) },
+    'divider',
+    ...defaultItems,           // or pick some: builtIn.copyCells, builtIn.exportExcel, …
+  ]}
+/>`}
+        />
+      </Section>
+      <Section title="Numbers and dates by locale">
+        <CodeBlock
+          code={`import { formatCurrency, formatDate, formatNumber, formatPercent } from '@kvmb/react-data-grid';
+
+formatNumber(1234567, 'en-IN');            // 12,34,567
+formatCurrency(1500, 'INR', 'en-IN');      // ₹1,500.00
+formatPercent(0.068, 'en-US');             // 6.8%
+formatDate('2024-03-05', 'en-GB');         // 05/03/2024
+
+// Or set it once for cells, footers and labels:
+<DataGrid locale="en-IN" … />`}
+        />
+      </Section>
+      <Section title="Load more while scrolling, with an open row">
+        <Demo component={InfiniteScrollDemo} code={infiniteScrollCode} />
+        <List size="sm">
+          <List.Item>
+            <code>onLoadMore</code> is called once per page when the end comes within <code>loadMoreThreshold</code> px. Set{' '}
+            <code>hasMore</code> and <code>loadingMore</code>, give the grid a <code>height</code> or <code>maxHeight</code>, and leave
+            pagination off.
+          </List.Item>
+          <List.Item>
+            <code>activeRowId</code> highlights the open row and scrolls to it. With <code>enableRowNavigation</code> the arrow keys move by
+            row, and <code>onActiveRowChange</code> fires while a row is open. It turns cell ranges off.
+          </List.Item>
+        </List>
+      </Section>
     </Page>
   );
 }
@@ -603,6 +727,18 @@ await exportToExcel(api.table, {
             Multiple sheets: pass <code>sheets</code> with grid sheets (<code>&#123; name, rows, columns &#125;</code>) and raw sheets (
             <code>&#123; name, columns, data &#125;</code>).
           </List.Item>
+          <List.Item>
+            <code>title</code> adds lines above the header and <code>groupHeaders: true</code> writes column groups as merged header cells
+            (CSV: <code>Group / Column</code>).
+          </List.Item>
+          <List.Item>
+            <code>meta.excel</code> styles a column: <code>width</code>, <code>align</code>, <code>wrapText</code>,{' '}
+            <code>headerFillColor</code>, <code>headerFontColor</code>, and <code>footer</code> formulas such as{' '}
+            <code>[&#123; label: 'Total', formula: 'sum' &#125;]</code>.
+          </List.Item>
+          <List.Item>
+            <code>exportOptions</code> on the grid sets the file name and options for exports from the toolbar and context menu.
+          </List.Item>
         </List>
       </Section>
       <Alert variant="light" color="yellow" title="Server-side data">
@@ -676,8 +812,8 @@ export function ThemingPage() {
           <List.Item>
             <b>Styles API:</b> the <code>classNames</code> and <code>styles</code> props target{' '}
             <code>
-              root, toolbar, scrollArea, table, header, headerRow, headerCell, body, row, cell, groupRow, footer, footerCell, pagination,
-              emptyState, errorState
+              root, toolbar, scrollArea, table, header, headerRow, headerCell, filterRow, body, row, cell, groupRow, footer, footerCell,
+              pagination, emptyState, errorState
             </code>
             . Static classes such as <code>mantine-DataGrid-cell</code> are added too.
           </List.Item>
@@ -695,6 +831,9 @@ export function ThemingPage() {
   --dg-border-color: var(--mantine-color-gray-3);
   --dg-hover-bg: var(--mantine-color-yellow-light);
   --dg-selected-bg: var(--mantine-color-teal-light);
+  --dg-cell-selected-bg: var(--mantine-color-blue-light);
+  --dg-active-row-bg: var(--mantine-color-blue-light);
+  --dg-active-row-color: var(--mantine-color-blue-filled);
   --dg-striped-bg: rgba(0, 0, 0, 0.03);
   --dg-focus-ring: var(--mantine-color-orange-filled);
   --dg-editing-ring: var(--mantine-color-violet-filled);
@@ -748,7 +887,12 @@ export function AccessibilityPage() {
               ['Enter / F2 / typing', 'Edit the cell'],
               ['Esc', 'Cancel editing'],
               ['Space', 'Toggle row selection; on group rows, expand/collapse'],
-              ['Ctrl/⌘+A', 'Select all rows'],
+              ['Ctrl/⌘+A', 'Select all rows, or all cells with enableCellSelection'],
+              ['Shift+arrows', 'Extend the cell range (enableCellSelection)'],
+              ['Ctrl/⌘+C', 'Copy the selected cells, or the row with enableRowNavigation'],
+              ['Menu key / Shift+F10', 'Open the cell menu (enableContextMenu)'],
+              ['Enter on a row', 'Open the row (enableRowNavigation with onActiveRowChange)'],
+              ['Esc in full screen', 'Leave full screen'],
               ['Space, arrows, Space on drag handle', 'Keyboard drag and drop'],
             ].map(([k, d]) => (
               <Table.Tr key={k}>

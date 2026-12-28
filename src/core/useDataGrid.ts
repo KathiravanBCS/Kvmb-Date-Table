@@ -24,8 +24,16 @@ import {
 } from '@tanstack/react-table';
 import { useControllableState, resolveUpdater } from '../hooks/useControllableState';
 import { useLatestRef } from '../hooks/useLatestRef';
-import type { ColumnLayout, DataGridApi, DataGridProps, DataGridQuery, GridDensity } from './grid.types';
-import { defaultLabels, type DataGridLabels } from './grid.defaults';
+import type {
+  ColumnLayout,
+  ColumnManagerOptions,
+  DataGridApi,
+  DataGridExportOptions,
+  DataGridProps,
+  DataGridQuery,
+  GridDensity,
+} from './grid.types';
+import { createDefaultLabels, type DataGridLabels } from './grid.defaults';
 import {
   ACTIONS_COLUMN_ID,
   DEFAULT_GLOBAL_FILTER_DEBOUNCE,
@@ -51,6 +59,13 @@ import { createActionsColumn } from '../features/editing/actionsColumn';
 import { createExpandColumn } from '../features/expanding/expandColumn';
 import { copyToClipboard } from '../export/clipboard';
 import { DefaultAggregatedCell, DefaultCell } from '../components/cells/DefaultCell';
+import { useCellSelection, type CellSelection } from '../features/cell-selection/useCellSelection';
+import {
+  getCollapsibleGroups,
+  getGroupHiddenColumns,
+  getPinnedFromMeta,
+  type CollapsedColumnGroups,
+} from '../features/column-groups/columnGroups';
 import { isInternalColumnId } from '../export/shared';
 
 const INTERNAL_LEFT = [DRAG_COLUMN_ID, SELECT_COLUMN_ID, EXPAND_COLUMN_ID];
@@ -106,6 +121,11 @@ export interface DataGridContextValue<TData extends RowData> {
     toolbar: boolean;
     keyboardNavigation: boolean;
     selection: boolean;
+    cellSelection: boolean;
+    rowNavigation: boolean;
+    contextMenu: boolean;
+    filterRow: boolean;
+    fullscreen: boolean;
   }>;
   pageSizeOptions: number[];
   globalFilterDebounce: number;
@@ -119,6 +139,20 @@ export interface DataGridContextValue<TData extends RowData> {
   announce: (message: string) => void;
   announcement: string;
   api: DataGridApi<TData>;
+  cellSelection: CellSelection;
+  /** Column visibility chosen by the user, before collapsed column groups are applied. */
+  columnVisibility: VisibilityState;
+  /** Leaf columns currently hidden by a collapsible group. */
+  groupHiddenColumns: ReadonlySet<string>;
+  collapsedColumnGroups: CollapsedColumnGroups;
+  columnManager: ColumnManagerOptions & { variant: 'popover' | 'panel'; position: 'left' | 'right'; searchable: boolean };
+  columnManagerOpened: boolean;
+  setColumnManagerOpened: (opened: boolean) => void;
+  fullscreen: boolean;
+  setFullscreen: (fullscreen: boolean) => void;
+  exportOptions: DataGridExportOptions<TData> & { filename: string };
+  /** Row the next Shift+click range starts from. */
+  selectionAnchorRef: { current: string | null };
   /** Set by the body once the scroll container / virtualizer exist. */
   scrollToIndexRef: { current: ((index: number) => void) | null };
   focusCellRef: { current: ((rowIndex: number, colIndex: number) => void) | null };
@@ -128,7 +162,7 @@ export interface DataGridContextValue<TData extends RowData> {
 }
 
 export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>): DataGridContextValue<TData> {
-  const labels = useMemo(() => ({ ...defaultLabels, ...props.labels }), [props.labels]);
+  const labels = useMemo(() => ({ ...createDefaultLabels(props.locale), ...props.labels }), [props.labels, props.locale]);
 
   // ---------------------------------------------------------------- persistence
   const persisted = useState<PersistedGridState>(() => loadPersistedState(props.persistState))[0];
@@ -155,6 +189,11 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
     toolbar: false,
     keyboardNavigation: props.enableKeyboardNavigation ?? true,
     selection: selectionEnabled,
+    cellSelection: !!props.enableCellSelection && !props.enableRowNavigation,
+    rowNavigation: props.enableRowNavigation ?? false,
+    contextMenu: props.enableContextMenu ?? false,
+    filterRow: filtering && (props.enableFilterRow ?? false),
+    fullscreen: props.enableFullscreen ?? false,
   };
   features.toolbar =
     props.enableToolbar ??
@@ -163,6 +202,7 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
       features.hiding ||
       features.export ||
       features.grouping ||
+      features.fullscreen ||
       !!props.toolbarActions ||
       !!props.renderToolbar);
 
@@ -220,8 +260,39 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
   const [columnPinning, setColumnPinningRaw] = useControllableState<ColumnPinningState>(
     props.columnPinning,
     props.onColumnPinningChange,
-    () => persisted.columnPinning ?? props.defaultColumnPinning ?? {},
+    () => persisted.columnPinning ?? props.defaultColumnPinning ?? getPinnedFromMeta(props.columns),
   );
+  const [collapsedState, setCollapsedState] = useControllableState<CollapsedColumnGroups>(
+    props.collapsedColumnGroups,
+    props.onCollapsedColumnGroupsChange,
+    () => persisted.collapsedColumnGroups ?? props.defaultCollapsedColumnGroups ?? {},
+  );
+  const collapsedColumnGroups = useMemo(
+    () => ({ ...getCollapsibleGroups(props.columns), ...collapsedState }),
+    [props.columns, collapsedState],
+  );
+  const groupHiddenColumns = useMemo(
+    () => getGroupHiddenColumns(props.columns, collapsedColumnGroups),
+    [props.columns, collapsedColumnGroups],
+  );
+  const effectiveVisibility = useMemo<VisibilityState>(() => {
+    if (!groupHiddenColumns.size) return columnVisibility;
+    return { ...columnVisibility, ...Object.fromEntries([...groupHiddenColumns].map((id) => [id, false])) };
+  }, [columnVisibility, groupHiddenColumns]);
+
+  const [columnManagerOpened, setColumnManagerOpened] = useState(!!props.columnManager?.defaultOpened);
+  const [fullscreenState, setFullscreenState] = useState(false);
+  const fullscreen = features.fullscreen && fullscreenState;
+  const onFullscreenChangeRef = useLatestRef(props.onFullscreenChange);
+  const setFullscreen = useCallback(
+    (next: boolean) => {
+      setFullscreenState(next);
+      onFullscreenChangeRef.current?.(next);
+    },
+    [onFullscreenChangeRef],
+  );
+  const selectionAnchorRef = useRef<string | null>(null);
+
   const [grouping, setGroupingRaw] = useControllableState<GroupingState>(
     props.grouping,
     props.onGroupingChange,
@@ -330,15 +401,18 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
   // ---------------------------------------------------------------- columns
   const rowDragDisabled = sorting.length > 0 || grouping.length > 0;
   const detailPanel = !!props.renderDetailPanel;
+  const showSelectionColumn = selectionEnabled && (props.showSelectionColumn ?? true);
+  const rowEditActions = features.editing && props.editMode === 'row';
+  const hasRowActions = !!props.rowActions?.length;
   const columns = useMemo(() => {
     const cols: ColumnDef<TData, unknown>[] = [];
     if (features.rowDragging) cols.push(createDragColumn<TData>());
-    if (selectionEnabled) cols.push(createSelectColumn<TData>(props.selectionMode ?? 'multiple'));
+    if (showSelectionColumn) cols.push(createSelectColumn<TData>(props.selectionMode ?? 'multiple'));
     if (detailPanel) cols.push(createExpandColumn<TData>());
     cols.push(...(props.columns as ColumnDef<TData, unknown>[]));
-    if (features.editing && props.editMode === 'row') cols.push(createActionsColumn<TData>());
+    if (rowEditActions || hasRowActions) cols.push(createActionsColumn<TData>({ edit: rowEditActions, menu: hasRowActions }));
     return cols;
-  }, [features.rowDragging, selectionEnabled, props.selectionMode, detailPanel, props.columns, features.editing, props.editMode]);
+  }, [features.rowDragging, showSelectionColumn, props.selectionMode, detailPanel, props.columns, rowEditActions, hasRowActions]);
 
   const defaultColumn = useMemo<Partial<ColumnDef<TData, unknown>>>(
     () => ({ minSize: 48, size: 160, maxSize: 2000, cell: DefaultCell, aggregatedCell: DefaultAggregatedCell, ...props.defaultColumn }),
@@ -358,7 +432,7 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
       globalFilter,
       pagination,
       rowSelection,
-      columnVisibility,
+      columnVisibility: effectiveVisibility,
       columnOrder,
       columnSizing,
       columnPinning: effectivePinning,
@@ -413,6 +487,8 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
   });
   tableRef.current = table;
 
+  const cellSelection = useCellSelection<TData>({ enabled: features.cellSelection, table, onChange: props.onCellSelectionChange });
+
   // Clamp the page index when the data shrinks below the current page (client-side).
   const pageCount = features.pagination ? table.getPageCount() : 1;
   useEffect(() => {
@@ -458,6 +534,7 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
         columnOrder,
         columnSizing,
         columnPinning,
+        collapsedColumnGroups: collapsedState,
         grouping,
         density,
       });
@@ -475,6 +552,7 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
     columnOrder,
     columnSizing,
     columnPinning,
+    collapsedState,
     grouping,
     density,
   ]);
@@ -486,9 +564,19 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
     order: props.defaultColumnOrder ?? [],
     visibility: props.defaultColumnVisibility ?? {},
     sizing: props.defaultColumnSizing ?? {},
-    pinning: props.defaultColumnPinning ?? {},
+    pinning: props.defaultColumnPinning ?? getPinnedFromMeta(props.columns),
   });
-  const latest = useLatestRef({ table, filterModel, columnOrder, columnVisibility, columnSizing, columnPinning, editing });
+  const latest = useLatestRef({
+    table,
+    filterModel,
+    columnOrder,
+    columnVisibility,
+    columnSizing,
+    columnPinning,
+    editing,
+    cellSelection,
+    collapsedColumnGroups,
+  });
 
   const api = useMemo<DataGridApi<TData>>(() => {
     const t = () => latest.current.table;
@@ -543,6 +631,13 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
       },
       exportCsv: (options) => exportToCsv(t(), options),
       copyToClipboard: (options) => copyToClipboard(t(), options),
+      getSelectedCells: () => latest.current.cellSelection.getRanges(),
+      clearCellSelection: () => latest.current.cellSelection.clear(),
+      copySelectedCells: () => latest.current.cellSelection.copy(),
+      setColumnGroupCollapsed: (groupId, collapsed) => setCollapsedState((prev) => ({ ...prev, [groupId]: collapsed })),
+      setAllColumnGroupsCollapsed: (collapsed) =>
+        setCollapsedState(Object.fromEntries(Object.keys(latest.current.collapsedColumnGroups).map((id) => [id, collapsed]))),
+      setFullscreen,
       expandAll: () => t().toggleAllRowsExpanded(true),
       collapseAll: () => t().toggleAllRowsExpanded(false),
       exportExcel: async (options?: ExcelExportOptions<TData>) => {
@@ -550,7 +645,18 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
         return mod.exportToExcel(t(), options);
       },
     };
-  }, [latest, setFilterModel, setGlobalFilter, setSorting, setColumnOrder, setColumnVisibility, setColumnSizing, setColumnPinningRaw]);
+  }, [
+    latest,
+    setFilterModel,
+    setGlobalFilter,
+    setSorting,
+    setColumnOrder,
+    setColumnVisibility,
+    setColumnSizing,
+    setColumnPinningRaw,
+    setCollapsedState,
+    setFullscreen,
+  ]);
 
   useImperativeHandle(props.apiRef, () => api, [api]);
 
@@ -580,6 +686,22 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
     announce,
     announcement,
     api,
+    cellSelection,
+    columnVisibility,
+    groupHiddenColumns,
+    collapsedColumnGroups,
+    columnManager: {
+      ...props.columnManager,
+      variant: props.columnManager?.variant ?? 'popover',
+      position: props.columnManager?.position ?? 'right',
+      searchable: props.columnManager?.searchable ?? props.columnManager?.variant === 'panel',
+    },
+    columnManagerOpened,
+    setColumnManagerOpened,
+    fullscreen,
+    setFullscreen,
+    exportOptions: { ...props.exportOptions, filename: props.exportOptions?.filename ?? 'export' },
+    selectionAnchorRef,
     scrollToIndexRef,
     focusCellRef,
     isInternalColumn: isInternalColumnId,

@@ -90,12 +90,31 @@ export interface DataGridLabels {
   statusRows: (count: number) => string;
   trueLabel: string;
   falseLabel: string;
+  chooseColumns: string;
+  searchColumns: string;
+  noColumnsFound: string;
+  closePanel: string;
+  enterFullscreen: string;
+  exitFullscreen: string;
+  contextMenu: string;
+  filterByValue: (column: string) => string;
+  copyCell: string;
+  copyCells: string;
+  copyRow: string;
+  copied: string;
+  exportExcelAll: string;
+  filterRow: string;
+  expandColumns: string;
+  collapseColumns: string;
+  selectAllRows: string;
+  loadingMore: string;
   valueMin: string;
   valueMax: string;
   aggregateLabels: Record<string, string>;
 }
 
-export const defaultLabels: DataGridLabels = {
+/** English labels with numbers formatted for `locale` (browser default when omitted). */
+export const createDefaultLabels = (locale?: string): DataGridLabels => ({
   searchPlaceholder: 'Search…',
   searchAriaLabel: 'Search all columns',
   clearSearch: 'Clear search',
@@ -138,7 +157,7 @@ export const defaultLabels: DataGridLabels = {
   exportExcelSelected: 'Excel – selected rows',
   exporting: 'Exporting…',
   copyToClipboard: 'Copy to clipboard',
-  copiedRows: (n) => `Copied ${n.toLocaleString()} rows to the clipboard`,
+  copiedRows: (n) => `Copied ${n.toLocaleString(locale)} rows to the clipboard`,
   copyFailed: 'Could not copy to the clipboard',
   sortAscending: 'Sort ascending',
   sortDescending: 'Sort descending',
@@ -155,12 +174,12 @@ export const defaultLabels: DataGridLabels = {
   clearColumnFilter: 'Clear filter',
   selectRow: 'Select row',
   selectAllOnPage: 'Select all rows on this page',
-  selectedCount: (n) => `${n.toLocaleString()} selected`,
-  selectAllFiltered: (n) => `Select all ${n.toLocaleString()} rows`,
-  allFilteredSelected: (n) => `All ${n.toLocaleString()} rows are selected`,
+  selectedCount: (n) => `${n.toLocaleString(locale)} selected`,
+  selectAllFiltered: (n) => `Select all ${n.toLocaleString(locale)} rows`,
+  allFilteredSelected: (n) => `All ${n.toLocaleString(locale)} rows are selected`,
   clearSelection: 'Clear selection',
   rowsPerPage: 'Rows per page',
-  pageInfo: (from, to, total) => `${from.toLocaleString()}–${to.toLocaleString()} of ${total.toLocaleString()}`,
+  pageInfo: (from, to, total) => `${from.toLocaleString(locale)}–${to.toLocaleString(locale)} of ${total.toLocaleString(locale)}`,
   firstPage: 'First page',
   previousPage: 'Previous page',
   nextPage: 'Next page',
@@ -181,11 +200,29 @@ export const defaultLabels: DataGridLabels = {
   sortedAscending: (c) => `Sorted by ${c}, ascending`,
   sortedDescending: (c) => `Sorted by ${c}, descending`,
   sortCleared: (c) => `Sorting removed from ${c}`,
-  rowsAnnouncement: (n) => `${n.toLocaleString()} rows`,
+  rowsAnnouncement: (n) => `${n.toLocaleString(locale)} rows`,
   statusScrollHint: 'Scroll for more rows',
-  statusRows: (n) => `Showing ${n.toLocaleString()} rows`,
+  statusRows: (n) => `Showing ${n.toLocaleString(locale)} rows`,
   trueLabel: 'Yes',
   falseLabel: 'No',
+  chooseColumns: 'Choose columns',
+  searchColumns: 'Search columns',
+  noColumnsFound: 'No columns found',
+  closePanel: 'Close panel',
+  enterFullscreen: 'Full screen',
+  exitFullscreen: 'Exit full screen',
+  contextMenu: 'Cell actions',
+  filterByValue: (c) => `Filter ${c} by this value`,
+  copyCell: 'Copy cell',
+  copyCells: 'Copy selected cells',
+  copyRow: 'Copy row',
+  copied: 'Copied to the clipboard',
+  exportExcelAll: 'Excel – all rows',
+  filterRow: 'Column filters',
+  expandColumns: 'Expand columns',
+  collapseColumns: 'Collapse columns',
+  selectAllRows: 'Select all rows',
+  loadingMore: 'Loading more rows…',
   valueMin: 'Min',
   valueMax: 'Max',
   aggregateLabels: {
@@ -197,4 +234,6 @@ export const defaultLabels: DataGridLabels = {
     uniqueCount: 'Unique',
     median: 'Median',
   },
-};
+});
+
+export const defaultLabels: DataGridLabels = createDefaultLabels();

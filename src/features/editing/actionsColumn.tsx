@@ -1,6 +1,7 @@
 import { ActionIcon, Group, Loader, Tooltip } from '@mantine/core';
 import { IconAlertTriangle, IconCheck, IconPencil, IconX } from '@tabler/icons-react';
 import type { CellContext, ColumnDef, RowData } from '@tanstack/react-table';
+import { RowActionsMenu } from '../row-actions/RowActionsMenu';
 import { ACTIONS_COLUMN_ID } from '../../core/grid.constants';
 import { useStableDataGridContext } from '../../core/DataGridProvider';
 
@@ -10,9 +11,9 @@ function ActionsHeader() {
 }
 
 function ActionsCell<TData extends RowData>({ row, table }: CellContext<TData, unknown>) {
-  const { editing, labels } = useStableDataGridContext<TData>();
+  const { editing, labels, props } = useStableDataGridContext<TData>();
   if (row.getIsGrouped()) return null;
-  const isEditing = editing.active?.rowId === row.id;
+  const isEditing = props.editMode === 'row' && editing.active?.rowId === row.id;
   const save = editing.saveStates[row.id];
   const draft = editing.drafts[row.id];
 
@@ -54,7 +55,8 @@ function ActionsCell<TData extends RowData>({ row, table }: CellContext<TData, u
       </Group>
     );
   }
-  const canEdit = table.getVisibleLeafColumns().some((c) => editing.isCellEditable(row, c.id));
+  const canEdit =
+    editing.enabled && props.editMode === 'row' && table.getVisibleLeafColumns().some((c) => editing.isCellEditable(row, c.id));
   return (
     <Group gap={4} wrap="nowrap" justify="center">
       {save?.status === 'error' && (
@@ -85,18 +87,21 @@ function ActionsCell<TData extends RowData>({ row, table }: CellContext<TData, u
           </ActionIcon>
         </Tooltip>
       )}
+      <RowActionsMenu row={row} />
     </Group>
   );
 }
 
-export function createActionsColumn<TData extends RowData>(): ColumnDef<TData, unknown> {
+/** Column at the end of the row with the row edit buttons and / or the `rowActions` menu. */
+export function createActionsColumn<TData extends RowData>({ edit, menu }: { edit: boolean; menu: boolean }): ColumnDef<TData, unknown> {
+  const size = !edit ? 56 : menu ? 112 : 84;
   return {
     id: ACTIONS_COLUMN_ID,
     header: ActionsHeader,
     cell: ActionsCell,
-    size: 84,
-    minSize: 84,
-    maxSize: 84,
+    size,
+    minSize: size,
+    maxSize: size,
     enableSorting: false,
     enableHiding: false,
     enableResizing: false,

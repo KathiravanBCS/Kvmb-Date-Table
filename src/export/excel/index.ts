@@ -1,11 +1,13 @@
 import type { Column, RowData, Table } from '@tanstack/react-table';
 import type * as ExcelJSTypes from 'exceljs';
-import type { Workbook, Worksheet } from 'exceljs';
+import type { Fill, Workbook, Worksheet } from 'exceljs';
+import type { ExcelFooterFormula } from '../../core/column-meta';
 import {
   downloadBlob,
   ensureExtension,
   getExportHeader,
   getExportValue,
+  getGroupPath,
   resolveExportColumns,
   resolveExportRows,
   type BaseExportOptions,
@@ -48,7 +50,9 @@ export interface ExcelExportOptions<TData extends RowData> extends BaseExportOpt
   columnWidths?: 'grid' | 'auto' | Readonly<Record<string, number>>;
   /** Format applied to `Date` cells and `date` filter-variant columns. Default `'yyyy-mm-dd'`. */
   dateFormat?: string;
-  /** Freeze the header row. Default `true`. */
+  /** Lines above the header, in bold and merged across the columns. */
+  title?: string | readonly string[];
+  /** Freeze the title and header rows. Default `true`. */
   freezeHeader?: boolean;
   /** Add an Excel auto-filter to the header row. Default `false`. */
   autoFilter?: boolean;
@@ -137,14 +141,67 @@ function normalizeCellValue(value: unknown, isDateColumn: boolean): unknown {
   }
 }
 
-function styleHeader(sheet: Worksheet, style: ExcelHeaderStyle, columnCount: number) {
-  const header = sheet.getRow(1);
-  header.font = { bold: style.bold ?? true, color: style.fontColor ? { argb: toArgb(style.fontColor) } : undefined };
-  if (style.fillColor) {
-    for (let c = 1; c <= columnCount; c++) {
-      header.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: toArgb(style.fillColor) } };
-    }
+const solidFill = (color: string): Fill => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: toArgb(color) } });
+
+function styleHeader(sheet: Worksheet, style: ExcelHeaderStyle, columnCount: number, firstRow = 1, lastRow = firstRow) {
+  for (let r = firstRow; r <= lastRow; r++) {
+    const header = sheet.getRow(r);
+    header.font = { bold: style.bold ?? true, color: style.fontColor ? { argb: toArgb(style.fontColor) } : undefined };
+    if (style.fillColor) for (let c = 1; c <= columnCount; c++) header.getCell(c).fill = solidFill(style.fillColor);
   }
+}
+
+/**
+ * Header rows for grouped columns. Each cell names the block it belongs to, so equal neighbours in a row
+ * (a group over its columns) and in a column (a column without a group at that level) can be merged.
+ */
+function buildGroupedHeader<TData extends RowData>(columns: Column<TData, unknown>[], getHeader: (c: Column<TData, unknown>) => string) {
+  const paths = columns.map((c) => getGroupPath(c));
+  const depth = Math.max(0, ...paths.map((p) => p.length)) + 1;
+  const rows = Array.from({ length: depth }, (_, level) =>
+    columns.map((c, i) => {
+      const group = paths[i][level];
+      return group ? { block: `group:${group.id}`, label: group.label } : { block: `column:${c.id}`, label: getHeader(c) };
+    }),
+  );
+  const merges: { top: number; left: number; bottom: number; right: number }[] = [];
+  rows.forEach((cells, top) => {
+    for (let left = 0; left < cells.length;) {
+      let right = left;
+      while (right + 1 < cells.length && cells[right + 1].block === cells[left].block) right++;
+      let bottom = top;
+      while (bottom + 1 < depth && rows[bottom + 1][left].block === cells[left].block) bottom++;
+      const continuesAbove = top > 0 && rows[top - 1][left].block === cells[left].block;
+      if (!continuesAbove && (right > left || bottom > top)) merges.push({ top, left, bottom, right });
+      left = right + 1;
+    }
+  });
+  return { labels: rows.map((cells) => cells.map((c) => c.label)), merges };
+}
+
+const FORMULA_NAMES = { sum: 'SUM', average: 'AVERAGE', count: 'COUNTA', min: 'MIN', max: 'MAX', median: 'MEDIAN' } as const;
+
+function toFormula(formula: ExcelFooterFormula, range: string): string {
+  return typeof formula === 'function' ? formula(range).replace(/^=/, '') : `${FORMULA_NAMES[formula]}(${range})`;
+}
+
+function addFooterRows<TData extends RowData>(sheet: Worksheet, columns: Column<TData, unknown>[], firstRow: number, lastRow: number) {
+  const footers = columns.map((c) => c.columnDef.meta?.excel?.footer ?? []);
+  const count = Math.max(0, ...footers.map((f) => f.length));
+  if (!count || lastRow < firstRow) return;
+  for (let line = 0; line < count; line++) {
+    const row = sheet.getRow(lastRow + 1 + line);
+    footers.forEach((footer, i) => {
+      const entry = footer[line];
+      if (!entry) return;
+      const letter = sheet.getColumn(i + 1).letter;
+      row.getCell(i + 1).value = { formula: toFormula(entry.formula, `${letter}${firstRow}:${letter}${lastRow}`) };
+      if (entry.label && i > 0 && !footers[i - 1][line]) row.getCell(i).value = entry.label;
+    });
+    row.font = { bold: true };
+  }
+  // The file holds no computed results; ask Excel to calculate them when it opens.
+  sheet.workbook.calcProperties.fullCalcOnLoad = true;
 }
 
 function autoWidth(values: unknown[]): number {
@@ -176,39 +233,68 @@ function addTableSheet<TData extends RowData>(
   } = options;
   const columns = resolveExportColumns(table, columnScope);
   const rows = resolveExportRows(table, rowScope);
+  const title = options.title === undefined ? [] : typeof options.title === 'string' ? [options.title] : options.title;
+  const header = options.groupHeaders ? buildGroupedHeader(columns, getHeader) : { labels: [columns.map((c) => getHeader(c))], merges: [] };
+  const lastHeaderRow = title.length + (includeHeaders ? header.labels.length : 0);
   const sheet = workbook.addWorksheet(name, {
-    views: freezeHeader && includeHeaders ? [{ state: 'frozen', ySplit: 1 }] : undefined,
+    views: freezeHeader && includeHeaders ? [{ state: 'frozen', ySplit: lastHeaderRow }] : undefined,
   });
 
   const isDate = columns.map((c: Column<TData, unknown>) => c.columnDef.meta?.filterVariant === 'date');
   const matrix = rows.map((row) => columns.map((c, i) => normalizeCellValue(getValue(row, c), isDate[i])));
 
-  if (includeHeaders) sheet.addRow(columns.map((c) => getHeader(c)));
+  for (const line of title) {
+    const row = sheet.addRow([line]);
+    row.font = { bold: true, size: 14 };
+    if (columns.length > 1) sheet.mergeCells(row.number, 1, row.number, columns.length);
+  }
+  if (includeHeaders) for (const labels of header.labels) sheet.addRow(labels);
   for (const values of matrix) sheet.addRow(values);
 
   columns.forEach((column, i) => {
     const sheetColumn = sheet.getColumn(i + 1);
-    if (columnWidths === 'grid') sheetColumn.width = Math.max(8, Math.round(column.getSize() / 7));
+    const excel = column.columnDef.meta?.excel;
+    if (excel?.width) sheetColumn.width = excel.width;
+    else if (columnWidths === 'grid') sheetColumn.width = Math.max(8, Math.round(column.getSize() / 7));
     else if (columnWidths === 'auto') sheetColumn.width = autoWidth([getHeader(column), ...matrix.map((r) => r[i])]);
     else if (columnWidths[column.id]) sheetColumn.width = columnWidths[column.id];
-    const fmt = column.columnDef.meta?.excelNumberFormat ?? (isDate[i] ? dateFormat : undefined);
+    const isPercent = column.columnDef.meta?.filterVariant === 'percent';
+    const fmt = column.columnDef.meta?.excelNumberFormat ?? (isDate[i] ? dateFormat : isPercent ? '0.00%' : undefined);
     if (fmt) sheetColumn.numFmt = fmt;
+    if (excel?.align || excel?.wrapText) {
+      sheetColumn.alignment = { horizontal: excel.align, wrapText: excel.wrapText, vertical: excel.wrapText ? 'top' : undefined };
+    }
   });
   // Plain Date values in non-date columns still get a date format.
   matrix.forEach((values, r) =>
     values.forEach((v, c) => {
       if (v instanceof Date && !columns[c].columnDef.meta?.excelNumberFormat && !isDate[c]) {
-        sheet.getCell(r + (includeHeaders ? 2 : 1), c + 1).numFmt = dateFormat;
+        sheet.getCell(r + lastHeaderRow + 1, c + 1).numFmt = dateFormat;
       }
     }),
   );
 
   if (includeHeaders) {
-    styleHeader(sheet, headerStyle, columns.length);
+    const firstHeaderRow = title.length + 1;
+    styleHeader(sheet, headerStyle, columns.length, firstHeaderRow, lastHeaderRow);
+    columns.forEach((column, i) => {
+      const excel = column.columnDef.meta?.excel;
+      const cell = sheet.getCell(lastHeaderRow, i + 1);
+      if (excel?.headerFillColor) cell.fill = solidFill(excel.headerFillColor);
+      if (excel?.headerFontColor) cell.font = { ...cell.font, color: { argb: toArgb(excel.headerFontColor) } };
+    });
+    for (const { top, left, bottom, right } of header.merges) {
+      const cell = sheet.getCell(firstHeaderRow + top, left + 1);
+      // Merged cells take the style of their top-left cell; a column's own colors were set on its bottom one.
+      if (right === left) cell.style = { ...sheet.getCell(firstHeaderRow + bottom, left + 1).style };
+      sheet.mergeCells(firstHeaderRow + top, left + 1, firstHeaderRow + bottom, right + 1);
+      cell.alignment = { ...cell.alignment, horizontal: right > left ? 'center' : cell.alignment?.horizontal, vertical: 'middle' };
+    }
     if (autoFilter && columns.length) {
-      sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: columns.length } };
+      sheet.autoFilter = { from: { row: lastHeaderRow, column: 1 }, to: { row: lastHeaderRow, column: columns.length } };
     }
   }
+  addFooterRows(sheet, columns, lastHeaderRow + 1, lastHeaderRow + rows.length);
   return rows.length;
 }
 

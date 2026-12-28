@@ -41,6 +41,7 @@ import {
   SelectionPage,
   ServerSidePage,
   SortingPage,
+  SpreadsheetPage,
   ThemingPage,
   VirtualizationPage,
 } from './pages/FeaturePages';
@@ -70,6 +71,7 @@ const sections: { label: string; pages: PageEntry[] }[] = [
       { slug: 'external-toolbar', label: 'External toolbar & status bar', component: ExternalToolbarPage },
       { slug: 'selection', label: 'Row selection', component: SelectionPage },
       { slug: 'column-management', label: 'Column management', component: ColumnManagementPage },
+      { slug: 'spreadsheet', label: 'Spreadsheet tools', component: SpreadsheetPage },
       { slug: 'drag-and-drop', label: 'Drag & drop', component: DragDropPage },
       { slug: 'export', label: 'CSV & Excel export', component: ExportPage },
       { slug: 'server-side', label: 'Server-side data', component: ServerSidePage },

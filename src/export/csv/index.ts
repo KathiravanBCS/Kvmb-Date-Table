@@ -3,6 +3,7 @@ import {
   downloadBlob,
   ensureExtension,
   getExportHeader,
+  getFlatHeader,
   getExportValue,
   resolveExportColumns,
   resolveExportRows,
@@ -89,7 +90,7 @@ export function exportToCsv<TData extends RowData>(table: Table<TData>, options:
   const columns = resolveExportColumns(table, columnScope);
   const rows = resolveExportRows(table, rowScope);
   const matrix: unknown[][] = [];
-  if (includeHeaders) matrix.push(columns.map((c) => getHeader(c)));
+  if (includeHeaders) matrix.push(columns.map((c) => getFlatHeader(c, getHeader, options.groupHeaders)));
   for (const row of rows) matrix.push(columns.map((c) => getValue(row, c)));
 
   const csv = toCsv(matrix, { delimiter, lineSeparator, escapeFormulas });

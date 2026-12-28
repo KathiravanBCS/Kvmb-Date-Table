@@ -4,7 +4,8 @@ import type { ColumnLayoutItem } from '../../features/pinning/pinning';
 import { getCellLayoutStyle } from '../../features/pinning/pinning';
 import { getColumnAlign } from '../../utils/columns';
 import type { DataGridLabels } from '../../core/grid.defaults';
-import { formatDisplayValue } from '../cells/DefaultCell';
+import { formatPercent } from '../../utils/formatters';
+import { formatDisplayValue, isPercentNumber } from '../cells/DefaultCell';
 
 export interface GridFooterProps<TData extends RowData> {
   table: Table<TData>;
@@ -12,6 +13,7 @@ export interface GridFooterProps<TData extends RowData> {
   fill: boolean;
   ariaRowIndex: number;
   labels: DataGridLabels;
+  locale?: string;
   className: string;
   cellClassName: string;
   style?: CSSProperties;
@@ -49,6 +51,7 @@ export function GridFooter<TData extends RowData>({
   fill,
   ariaRowIndex,
   labels,
+  locale,
   className,
   cellClassName,
   style,
@@ -77,7 +80,11 @@ export function GridFooter<TData extends RowData>({
             content = (
               <>
                 {prefix && <span className="mdg-aggregate-label">{prefix}: </span>}
-                {format ? format(value) : formatDisplayValue(Array.isArray(value) ? value.join(' – ') : value)}
+                {format
+                  ? format(value)
+                  : isPercentNumber(column.columnDef.meta.filterVariant, value)
+                    ? formatPercent(value, locale)
+                    : formatDisplayValue(Array.isArray(value) ? value.join(' – ') : value, labels.trueLabel, labels.falseLabel, locale)}
               </>
             );
           }

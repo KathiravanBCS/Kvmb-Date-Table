@@ -53,14 +53,14 @@ export function DensityMenu<TData extends RowData>() {
 }
 
 export function ExportMenu<TData extends RowData>() {
-  const { table, labels, api, props, announce } = useDataGridContext<TData>();
+  const { table, labels, api, props, announce, exportOptions } = useDataGridContext<TData>();
   const [busy, setBusy] = useState(false);
   const selectedCount = Object.keys(table.getState().rowSelection).length;
-  const filename = 'export';
+  const csv = (rows: 'filtered' | 'selected') => exportToCsv(table, { filename: exportOptions.filename, ...exportOptions.csv, rows });
   const excel = async (rows: 'filtered' | 'selected') => {
     setBusy(true);
     try {
-      await api.exportExcel({ rows, filename });
+      await api.exportExcel({ filename: exportOptions.filename, ...exportOptions.excel, rows });
     } catch (error) {
       if (props.onExportError) props.onExportError(error);
       else console.error(error);
@@ -92,14 +92,10 @@ export function ExportMenu<TData extends RowData>() {
         </Button>
       </Menu.Target>
       <Menu.Dropdown>
-        <Menu.Item leftSection={<IconFileTypeCsv size={16} />} onClick={() => exportToCsv(table, { rows: 'filtered', filename })}>
+        <Menu.Item leftSection={<IconFileTypeCsv size={16} />} onClick={() => csv('filtered')}>
           {labels.exportCsvFiltered}
         </Menu.Item>
-        <Menu.Item
-          leftSection={<IconFileTypeCsv size={16} />}
-          disabled={!selectedCount}
-          onClick={() => exportToCsv(table, { rows: 'selected', filename })}
-        >
+        <Menu.Item leftSection={<IconFileTypeCsv size={16} />} disabled={!selectedCount} onClick={() => csv('selected')}>
           {labels.exportCsvSelected}
         </Menu.Item>
         <Menu.Divider />

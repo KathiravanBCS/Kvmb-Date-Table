@@ -31,13 +31,16 @@ export interface GridCellProps<TData extends RowData> {
   editable: boolean;
   editing: GridEditing<TData>;
   labels: DataGridLabels;
+  locale?: string;
   wrap: boolean;
   /** This column shows the tree expander and indentation (`getSubRows` data). */
   treeCell?: boolean;
+  /** Part of the current cell range selection. */
+  cellSelected?: boolean;
   className: string;
   style?: CSSProperties;
   onTabNavigate: (rowIndex: number, colIndex: number, direction: 1 | -1) => void;
-  onEditorExit: (rowIndex: number, colIndex: number) => void;
+  onEditorExit: (rowIndex: number, colIndex: number, reason: 'commit' | 'cancel') => void;
 }
 
 export function GridCell<TData extends RowData>(props: GridCellProps<TData>) {
@@ -57,7 +60,7 @@ export function GridCell<TData extends RowData>(props: GridCellProps<TData>) {
         pending={props.pending}
         autoFocus={props.autoFocusEditor}
         onTabNavigate={(direction) => props.onTabNavigate(rowIndex, colIndex, direction)}
-        onExit={() => props.onEditorExit(rowIndex, colIndex)}
+        onExit={(reason) => props.onEditorExit(rowIndex, colIndex, reason)}
       />
     );
   } else if (cell.getIsGrouped()) {
@@ -70,7 +73,7 @@ export function GridCell<TData extends RowData>(props: GridCellProps<TData>) {
           {row
             .getLeafRows()
             .filter((r) => !r.getIsGrouped())
-            .length.toLocaleString()}
+            .length.toLocaleString(props.locale)}
           )
         </span>
       </span>
@@ -112,6 +115,7 @@ export function GridCell<TData extends RowData>(props: GridCellProps<TData>) {
       data-align={align}
       data-pinned={layout.pinned || undefined}
       data-pinned-edge={layout.edge ? layout.pinned : undefined}
+      data-cell-selected={props.cellSelected || undefined}
       data-editable={props.editable || undefined}
       data-editing={editingCell || undefined}
       data-dirty={dirty || undefined}

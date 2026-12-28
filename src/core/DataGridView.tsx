@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, type CSSProperties, type MouseEvent } from 'react';
-import { LoadingOverlay, useStyles, type Factory } from '@mantine/core';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { Loader, LoadingOverlay, useStyles, type Factory } from '@mantine/core';
 import type { Row, RowData } from '@tanstack/react-table';
 import { useDataGridContext } from './DataGridProvider';
 import type { DataGridProps, DataGridStatusBar, DataGridStylesNames } from './grid.types';
@@ -11,9 +11,18 @@ import { GridFooter, hasFooter } from '../components/footer/GridFooter';
 import { GridPagination } from '../components/pagination/GridPagination';
 import { EmptyState, ErrorState, SkeletonRows } from '../components/overlays/GridStates';
 import { computeColumnLayout } from '../features/pinning/pinning';
-import { useGridNavigation } from '../features/keyboard/useGridNavigation';
+import { ColumnManagerPanel } from '../components/toolbar/ColumnManager';
+import { FilterRow } from '../components/filters/FilterRow';
+import { FullscreenButton } from '../features/fullscreen/FullscreenButton';
+import { GridContextMenu, type ContextMenuTarget } from '../features/context-menu/GridContextMenu';
+import { selectRowRange } from '../features/selection/selectRowRange';
+import { useLoadMore } from '../features/infinite-scroll/useLoadMore';
+import { ownsElement, useGridNavigation } from '../features/keyboard/useGridNavigation';
 import { GridDndProvider } from '../features/drag-drop/GridDndProvider';
 import type { RowHandlers } from '../components/rows/GridRow';
+import { getExportValue } from '../export/shared';
+import { toCsv } from '../export/csv';
+import { writeClipboardText } from '../export/clipboard';
 import { useLatestRef } from '../hooks/useLatestRef';
 import type { GridEditing } from '../features/editing/useGridEditing';
 
@@ -32,6 +41,7 @@ const classes: Record<DataGridStylesNames, string> = {
   header: 'mdg-thead',
   headerRow: 'mdg-tr mdg-header-row',
   headerCell: 'mdg-th',
+  filterRow: 'mdg-tr mdg-filter-row',
   body: 'mdg-tbody',
   row: 'mdg-tr',
   cell: 'mdg-td',
@@ -118,6 +128,20 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
     },
     [scrollToIndexRef],
   );
+  const { cellSelection, announce, api } = ctx;
+  const copy = async (write: () => Promise<unknown>) => {
+    try {
+      await write();
+      announce(labels.copied);
+    } catch (error) {
+      announce(labels.copyFailed);
+      props.onExportError?.(error);
+    }
+  };
+  const copyRow = (row: Row<TData>) => {
+    const cells = columns.filter((c) => !ctx.isInternalColumn(c.id));
+    void copy(() => writeClipboardText(toCsv([cells.map((c) => getExportValue(row, c))], { delimiter: '\t' })));
+  };
   const viewportRows = typeof props.height === 'number' ? Math.max(1, Math.floor(props.height / rowHeight) - 1) : 10;
   const nav = useGridNavigation<TData>({
     enabled: features.keyboardNavigation,
@@ -131,25 +155,39 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
     scrollToRow: (index) => scrollToIndexRef.current?.(index),
     pageRows: viewportRows,
     editTrigger: props.editTrigger ?? 'doubleClick',
+    cellSelection,
+    rowNavigation: features.rowNavigation,
+    onRowCursorMove: (row) => {
+      if (props.activeRowId !== null && props.activeRowId !== undefined && !row.getIsGrouped()) props.onActiveRowChange?.(row.id, row);
+    },
+    onRowOpen: props.onActiveRowChange ? (row) => props.onActiveRowChange?.(row.id, row) : undefined,
+    onCopy: cellSelection.rects.length ? () => void copy(cellSelection.copy) : features.rowNavigation ? copyRow : undefined,
   });
   ctx.focusCellRef.current = (rowIndex, colIndex) => nav.moveTo({ row: rowIndex, col: colIndex });
 
   // ---------------------------------------------------------------- row handlers (stable)
-  const latest = useLatestRef({ props, nav, editing: editingProxy, features, rows, columnIds, table });
+  const latest = useLatestRef({
+    props,
+    nav,
+    editing: editingProxy,
+    features,
+    rows,
+    columnIds,
+    table,
+    cellSelection,
+    anchor: ctx.selectionAnchorRef,
+  });
   const handlers = useMemo<RowHandlers<TData>>(
     () => ({
       onRowClick: (row: Row<TData>, event: MouseEvent<HTMLDivElement>) => {
         const { props: p, features: f, editing: e } = latest.current;
         const target = event.target as HTMLElement;
         p.onRowClick?.(row, event);
-        if (
-          f.selection &&
-          p.selectOnRowClick &&
-          !row.getIsGrouped() &&
-          row.getCanSelect() &&
-          !target.closest('button, input, a, [role="checkbox"], .mdg-editor')
-        ) {
-          row.toggleSelected(p.selectionMode === 'single' ? true : undefined);
+        const onControl = !!target.closest('button, input, a, [role="checkbox"], .mdg-editor');
+        if (!onControl && !row.getIsGrouped()) p.onActiveRowChange?.(row.id, row);
+        if (f.selection && p.selectOnRowClick && !row.getIsGrouped() && row.getCanSelect() && !onControl) {
+          if (p.selectionMode === 'single') row.toggleSelected(true);
+          else selectRowRange(latest.current.table, latest.current.anchor, row, !row.getIsSelected(), event.shiftKey);
         }
         if (f.editing && (p.editTrigger ?? 'doubleClick') === 'click') {
           const cell = target.closest<HTMLElement>('[data-column-id]');
@@ -166,7 +204,12 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
         if (columnId && e.isCellEditable(row, columnId)) e.startEditing(row.id, columnId);
       },
       onTabNavigate: (rowIndex, colIndex, direction) => latest.current.nav.editNext(rowIndex, colIndex, direction),
-      onEditorExit: (rowIndex, colIndex) => latest.current.nav.moveTo({ row: rowIndex, col: colIndex }),
+      onEditorExit: (rowIndex, colIndex, reason) => {
+        const down = reason === 'commit' && latest.current.props.moveDownOnEnter && latest.current.props.editMode !== 'row';
+        const next = { row: Math.min(rowIndex + (down ? 1 : 0), latest.current.rows.length - 1), col: colIndex };
+        latest.current.nav.moveTo(next);
+        latest.current.cellSelection.start(next);
+      },
       renderGroupHeader: props.renderGroupHeader
         ? (row) => {
             const columnId = row.groupingColumnId ?? '';
@@ -210,9 +253,19 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
   );
 
   // A coarse version that forces memoised rows to re-render when consumer render inputs change.
-  const renderVersionRef = useRef({ columns: props.columns, data: props.data, version: 0, density });
-  if (renderVersionRef.current.columns !== props.columns || renderVersionRef.current.density !== density) {
-    renderVersionRef.current = { columns: props.columns, data: props.data, version: renderVersionRef.current.version + 1, density };
+  const renderVersionRef = useRef({ columns: props.columns, data: props.data, version: 0, density, locale: props.locale });
+  if (
+    renderVersionRef.current.columns !== props.columns ||
+    renderVersionRef.current.density !== density ||
+    renderVersionRef.current.locale !== props.locale
+  ) {
+    renderVersionRef.current = {
+      columns: props.columns,
+      data: props.data,
+      version: renderVersionRef.current.version + 1,
+      density,
+      locale: props.locale,
+    };
   }
   const renderVersion = renderVersionRef.current.version;
 
@@ -228,17 +281,109 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
     if (!props.manualFiltering) announceRef.current(labels.rowsAnnouncement(filteredCount));
   }, [filteredCount, announceRef, labels, props.manualFiltering]);
 
+  // ---------------------------------------------------------------- active row
+  const { activeRowId } = props;
+  const rowsRef = useLatestRef(rows);
+  useEffect(() => {
+    if (activeRowId === null || activeRowId === undefined) return;
+    const index = rowsRef.current.findIndex((r) => r.id === activeRowId);
+    if (index >= 0) scrollToIndexRef.current?.(index);
+  }, [activeRowId, rowsRef, scrollToIndexRef]);
+
+  // ---------------------------------------------------------------- infinite scroll
+  const hasHeight = props.height !== undefined || props.maxHeight !== undefined || ctx.fullscreen;
+  const onScroll = useLoadMore({
+    scrollRef,
+    enabled: !!props.onLoadMore && (props.hasMore ?? true) && !features.pagination && hasHeight && !props.error,
+    loading: !!props.loading || !!props.loadingMore,
+    rowCount: props.data.length,
+    threshold: props.loadMoreThreshold ?? 200,
+    onLoadMore: props.onLoadMore,
+  });
+
+  // ---------------------------------------------------------------- pointer: cell ranges & context menu
+  const [menuTarget, setMenuTarget] = useState<ContextMenuTarget | null>(null);
+  const closeMenu = useCallback(() => setMenuTarget(null), []);
+  /** The body cell under an event, unless it belongs to a nested grid. */
+  const findCell = (target: EventTarget) => {
+    const cell = target instanceof Element ? target.closest<HTMLElement>('[data-row-index][data-col-index]') : null;
+    if (!cell || !ownsElement(gridRef.current, cell)) return null;
+    const position = { row: Number(cell.dataset.rowIndex), col: Number(cell.dataset.colIndex) };
+    return position.row >= 0 ? { ...position, cell } : null;
+  };
+  const dragging = useRef(false);
+  const onCellMouseDown = (event: MouseEvent<HTMLDivElement>) => {
+    dragging.current = false;
+    if (event.button !== 0 || (event.target as Element).closest('button, input, textarea, a, [role="checkbox"], .mdg-editor')) return;
+    const position = findCell(event.target);
+    if (!position) return;
+    if (event.shiftKey) cellSelection.extend(position);
+    else cellSelection.start(position, event.ctrlKey || event.metaKey);
+    dragging.current = true;
+  };
+  const onCellMouseOver = (event: MouseEvent<HTMLDivElement>) => {
+    if (!dragging.current) return;
+    if (event.buttons !== 1) {
+      dragging.current = false;
+      return;
+    }
+    const position = findCell(event.target);
+    if (position) cellSelection.extend(position);
+  };
+  const onContextMenu = (event: MouseEvent<HTMLDivElement>) => {
+    if ((event.target as Element).closest('input, textarea, a[href], .mdg-editor')) return; // keep the browser's menu
+    const position = findCell(event.target);
+    const row = position && rows[position.row];
+    if (!position || !row || row.getIsGrouped()) return;
+    event.preventDefault();
+    if (cellSelection.enabled && !cellSelection.isSelected(position)) cellSelection.start(position);
+    // The keyboard menu key reports no pointer position.
+    const rect = position.cell.getBoundingClientRect();
+    const pointer = event.clientX !== 0 || event.clientY !== 0;
+    setMenuTarget({
+      x: pointer ? event.clientX : rect.left + 8,
+      y: pointer ? event.clientY : rect.bottom,
+      rowId: row.id,
+      columnId: columnIds[position.col],
+      rowIndex: position.row,
+      colIndex: position.col,
+    });
+  };
+
+  // ---------------------------------------------------------------- full screen
+  const rootRef = useRef<HTMLDivElement>(null);
+  const { fullscreen } = ctx;
+  useEffect(() => {
+    if (!fullscreen) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    // On the document, so that Escape also works while nothing inside the grid has focus.
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      const target = event.target as HTMLElement;
+      if (target !== document.body && !rootRef.current?.contains(target)) return; // a menu or dialog above the grid
+      if (target.closest('input, textarea, [aria-expanded="true"]')) return;
+      api.setFullscreen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = overflow;
+    };
+  }, [fullscreen, api]);
+
   // ---------------------------------------------------------------- derived render state
   const loading = !!props.loading;
   const showSkeleton = loading && rows.length === 0 && !props.error;
   const showEmpty = !loading && !props.error && rows.length === 0;
-  const headerRowCount = Math.max(1, table.getHeaderGroups().length);
+  const headerRowCount = Math.max(1, table.getHeaderGroups().length) + (features.filterRow ? 1 : 0);
   const pagination = table.getState().pagination;
   const ariaRowOffset = headerRowCount + 1 + (features.pagination ? pagination.pageIndex * pagination.pageSize : 0);
   const totalRows = props.manualPagination && props.rowCount !== undefined ? props.rowCount : table.getPrePaginationRowModel().rows.length;
   const showFooter = props.showFooter ?? hasFooter(table);
   const sortableColumns = features.ordering && table.getHeaderGroups().length === 1;
   const sortableRows = features.rowDragging;
+  const panelOpened = features.hiding && ctx.columnManager.variant === 'panel' && ctx.columnManagerOpened;
   const useDnd = sortableColumns || sortableRows;
   const preFilteredCount = table.getCoreRowModel().rows.length;
   const statusBar = statusBarProp ?? props.statusBar;
@@ -270,6 +415,9 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
       className={tableStyles.className}
       style={{ ...tableStyles.style, minWidth: totalWidth }}
       onKeyDown={nav.onKeyDown}
+      onMouseDown={features.cellSelection ? onCellMouseDown : undefined}
+      onMouseOver={features.cellSelection ? onCellMouseOver : undefined}
+      onContextMenu={features.contextMenu ? onContextMenu : undefined}
       onFocus={(e) => nav.syncFromElement(e.target)}
     >
       <div ref={headerRef} className="mdg-thead-wrap" data-sticky={(props.stickyHeader ?? true) || undefined}>
@@ -287,6 +435,16 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
           styles={{ header: headerStyles.header.style, headerRow: headerStyles.headerRow.style, headerCell: headerStyles.headerCell.style }}
           sticky={props.stickyHeader ?? true}
         />
+        {features.filterRow && (
+          <FilterRow<TData>
+            layout={layout}
+            fill={fill}
+            ariaRowIndex={headerRowCount}
+            className={s('filterRow').className}
+            style={s('filterRow').style}
+            cellClassName={rowClassNames.cell}
+          />
+        )}
       </div>
       {props.error ? (
         <div role="rowgroup" className={rowClassNames.body}>
@@ -341,6 +499,9 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
           layoutKey={layoutKey}
           fill={fill}
           focused={nav.focused}
+          getSelectedCells={cellSelection.getRowKey}
+          activeRowId={activeRowId}
+          locale={props.locale}
           striped={!!props.striped}
           wrap={!!props.wrapText}
           editing={editingProxy}
@@ -371,6 +532,7 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
           fill={fill}
           ariaRowIndex={headerRowCount + totalRows + 1}
           labels={labels}
+          locale={props.locale}
           className={s('footer').className}
           cellClassName={s('footerCell').className}
           style={s('footer').style}
@@ -389,6 +551,7 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
   return (
     <>
       <div
+        ref={rootRef}
         className={rootStyles.className}
         style={{ ...rootVars, ...rootStyles.style }}
         data-density={density}
@@ -400,39 +563,62 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
         data-wrap={props.wrapText || undefined}
         data-virtualized={virtualize || undefined}
         data-layout={fill ? 'fill' : 'fixed'}
+        data-fullscreen={fullscreen || undefined}
+        data-cell-selection={features.cellSelection || undefined}
+        data-row-navigation={features.rowNavigation || undefined}
       >
         {showToolbar && features.toolbar && <DataGridToolbar<TData> className={s('toolbar').className} style={s('toolbar').style} />}
-        <div className="mdg-viewport">
-          <div
-            ref={scrollRef}
-            className={scrollStyles.className}
-            style={{ ...scrollStyles.style, height: toCssSize(props.height), maxHeight: toCssSize(props.maxHeight) }}
-            data-has-height={props.height !== undefined || props.maxHeight !== undefined || undefined}
-          >
-            {useDnd ? (
-              <GridDndProvider table={table} data={props.data} onRowReorder={props.onRowReorder}>
-                {tableElement}
-              </GridDndProvider>
-            ) : (
-              tableElement
-            )}
+        {/* Without the built-in toolbar the button to leave full screen has to come from here. */}
+        {fullscreen && (!showToolbar || !features.toolbar || !!props.renderToolbar) && (
+          <div className="mdg-fullscreen-bar">
+            <FullscreenButton<TData> />
           </div>
-          {statusBar && (
-            <GridStatusBar
-              config={statusBar}
-              labels={labels}
-              info={{ totalRows, filteredRows: statusFilteredRows, visibleRows: rows.length, isVirtualized: virtualize }}
-              className={s('statusBar').className}
-              style={s('statusBar').style}
+        )}
+        <div className="mdg-main" data-panel={panelOpened ? ctx.columnManager.position : undefined}>
+          <div className="mdg-viewport">
+            <div
+              ref={scrollRef}
+              className={scrollStyles.className}
+              style={{
+                ...scrollStyles.style,
+                ...(fullscreen ? {} : { height: toCssSize(props.height), maxHeight: toCssSize(props.maxHeight) }),
+              }}
+              data-has-height={hasHeight || undefined}
+              onScroll={props.onLoadMore ? onScroll : undefined}
+            >
+              {useDnd ? (
+                <GridDndProvider table={table} data={props.data} onRowReorder={props.onRowReorder}>
+                  {tableElement}
+                </GridDndProvider>
+              ) : (
+                tableElement
+              )}
+            </div>
+            {props.loadingMore && (
+              <div className="mdg-loading-more" role="status">
+                <Loader size="xs" aria-hidden />
+                {labels.loadingMore}
+              </div>
+            )}
+            {statusBar && (
+              <GridStatusBar
+                config={statusBar}
+                labels={labels}
+                info={{ totalRows, filteredRows: statusFilteredRows, visibleRows: rows.length, isVirtualized: virtualize }}
+                className={s('statusBar').className}
+                style={s('statusBar').style}
+              />
+            )}
+            <LoadingOverlay
+              visible={loading && !showSkeleton}
+              zIndex={6}
+              overlayProps={{ blur: 0, backgroundOpacity: 0.35 }}
+              loaderProps={{ size: 'sm' }}
             />
-          )}
-          <LoadingOverlay
-            visible={loading && !showSkeleton}
-            zIndex={6}
-            overlayProps={{ blur: 0, backgroundOpacity: 0.35 }}
-            loaderProps={{ size: 'sm' }}
-          />
+          </div>
+          {panelOpened && <ColumnManagerPanel<TData> />}
         </div>
+        {features.contextMenu && <GridContextMenu<TData> target={menuTarget} onClose={closeMenu} />}
         {features.pagination && <GridPagination<TData> className={s('pagination').className} style={s('pagination').style} />}
         <div className="mdg-sr-only" aria-live="polite" aria-atomic="true" role="status">
           {ctx.announcement}

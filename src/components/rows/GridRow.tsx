@@ -14,7 +14,7 @@ export interface RowHandlers<TData extends RowData> {
   onRowClick: (row: Row<TData>, event: MouseEvent<HTMLDivElement>) => void;
   onRowDoubleClick: (row: Row<TData>, event: MouseEvent<HTMLDivElement>) => void;
   onTabNavigate: (rowIndex: number, colIndex: number, direction: 1 | -1) => void;
-  onEditorExit: (rowIndex: number, colIndex: number) => void;
+  onEditorExit: (rowIndex: number, colIndex: number, reason: 'commit' | 'cancel') => void;
   renderGroupHeader?: (row: Row<TData>) => ReactNode;
   renderDetailPanel?: (row: Row<TData>) => ReactNode;
   getRowClassName?: (row: Row<TData>) => string | undefined;
@@ -36,6 +36,10 @@ export interface GridRowProps<TData extends RowData> {
   expanded: boolean;
   /** Column index of the focused cell in this row, or -1. */
   focusedCol: number;
+  /** Selected column indices of the cell range selection, e.g. `'2,3'` ('' = none). */
+  selectedCells: string;
+  /** The row `activeRowId` points at. */
+  active: boolean;
   striped: boolean;
   wrap: boolean;
   /** Edit state for this row (only defined while editing / saving it). */
@@ -46,6 +50,7 @@ export interface GridRowProps<TData extends RowData> {
   editVersion: number;
   editing: GridEditing<TData>;
   labels: DataGridLabels;
+  locale?: string;
   handlers: RowHandlers<TData>;
   classNames: { row: string; cell: string; groupRow: string };
   styles: { row?: CSSProperties; cell?: CSSProperties };
@@ -72,6 +77,7 @@ function RowInner<TData extends RowData>(
     props;
   const cellsById = row._getAllCellsByColumnId();
   const isGroup = row.getIsGrouped();
+  const selectedCells = props.selectedCells ? new Set(props.selectedCells.split(',').map(Number)) : undefined;
   const rowEditing = activeEditColumn !== undefined;
 
   // With detail panels the row and its panel are measured together through a wrapper.
@@ -95,6 +101,8 @@ function RowInner<TData extends RowData>(
       data-index={detailPanels ? undefined : props.dataIndex}
       data-row-id={row.id}
       data-selected={props.selected || undefined}
+      aria-current={props.active ? 'true' : undefined}
+      data-active={props.active || undefined}
       data-group={isGroup || undefined}
       data-striped={props.striped || undefined}
       data-editing={rowEditing || undefined}
@@ -145,7 +153,9 @@ function RowInner<TData extends RowData>(
               editable={editable}
               editing={editing}
               labels={labels}
+              locale={props.locale}
               wrap={props.wrap}
+              cellSelected={selectedCells?.has(colIndex)}
               treeCell={item.id === props.treeColumnId}
               className={classNames.cell}
               style={styles.cell}
@@ -220,12 +230,15 @@ function areEqual<TData extends RowData>(prev: GridRowProps<TData>, next: GridRo
     prev.selected === next.selected &&
     prev.expanded === next.expanded &&
     prev.focusedCol === next.focusedCol &&
+    prev.selectedCells === next.selectedCells &&
+    prev.active === next.active &&
     prev.striped === next.striped &&
     prev.wrap === next.wrap &&
     prev.activeEditColumn === next.activeEditColumn &&
     prev.editState === next.editState &&
     prev.saveState === next.saveState &&
     prev.editVersion === next.editVersion &&
+    prev.locale === next.locale &&
     prev.labels === next.labels &&
     prev.classNames === next.classNames &&
     prev.styles === next.styles &&

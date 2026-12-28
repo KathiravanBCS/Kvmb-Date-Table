@@ -4,6 +4,8 @@ import {
   IconArrowDown,
   IconArrowUp,
   IconArrowsSort,
+  IconChevronLeft,
+  IconChevronRight,
   IconDotsVertical,
   IconEyeOff,
   IconFilter,
@@ -79,6 +81,8 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
   const canHide = isLeaf && features.hiding && column.getCanHide() && !column.columnDef.meta?.locked && !internal;
   const showMenu = isLeaf && !internal && (sortable || canPin || canGroup || canHide);
   const label = getColumnLabel(column);
+  const collapsibleGroup = !header.isPlaceholder && header.subHeaders.length > 0 && !!column.columnDef.meta?.collapsible;
+  const groupCollapsed = collapsibleGroup && !!ctx.collapsedColumnGroups[column.id];
   const isGroupHeader = !header.isPlaceholder && header.subHeaders.length > 0;
 
   const draggable = props.sortableColumns && isLeaf && !internal && !layout.pinned && !column.columnDef.meta?.locked;
@@ -156,6 +160,18 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
       {draggable && <DragHandle label={`${labels.dragColumn}: ${label}`} size={12} className="mdg-drag-handle mdg-header-drag-handle" />}
       <div className="mdg-header-content">
         <span className="mdg-header-label">{header.isPlaceholder ? null : flexRender(column.columnDef.header, header.getContext())}</span>
+        {collapsibleGroup && (
+          <ActionIcon
+            size="xs"
+            variant="subtle"
+            color="gray"
+            aria-label={`${groupCollapsed ? labels.expandColumns : labels.collapseColumns}: ${label}`}
+            aria-expanded={!groupCollapsed}
+            onClick={() => ctx.api.setColumnGroupCollapsed(column.id, !groupCollapsed)}
+          >
+            {groupCollapsed ? <IconChevronRight size={14} /> : <IconChevronLeft size={14} />}
+          </ActionIcon>
+        )}
         {sortable && <SortIcon direction={sorted} index={sortIndex} />}
       </div>
       {(canFilter || showMenu) && (

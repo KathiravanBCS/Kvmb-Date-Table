@@ -13,6 +13,7 @@ const slugs = [
   'virtualization',
   'selection',
   'column-management',
+  'spreadsheet',
   'drag-and-drop',
   'export',
   'server-side',

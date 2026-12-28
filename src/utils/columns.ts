@@ -11,5 +11,5 @@ export function getColumnLabel<TData extends RowData>(column: Column<TData, unkn
 export function getColumnAlign<TData extends RowData>(column: Column<TData, unknown>): ColumnAlign {
   const meta = column.columnDef.meta;
   if (meta?.align) return meta.align;
-  return meta?.filterVariant === 'number' ? 'right' : 'left';
+  return meta?.filterVariant === 'number' || meta?.filterVariant === 'percent' ? 'right' : 'left';
 }

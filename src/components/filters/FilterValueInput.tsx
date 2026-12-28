@@ -11,6 +11,9 @@ export interface FilterValueInputProps {
   minLabel: string;
   maxLabel: string;
   autoFocus?: boolean;
+  placeholder?: string;
+  /** Unit shown after numbers, e.g. `%`. */
+  suffix?: string;
   /** Mantine dropdowns render in portals; this class marks them as part of the filter UI. */
   dropdownClassName?: string;
   /** Render dropdowns in a portal. Set `false` when nested inside a Popover/Menu. Default `true`. */
@@ -29,6 +32,8 @@ export function FilterValueInput({
   minLabel,
   maxLabel,
   autoFocus,
+  placeholder = label,
+  suffix,
   dropdownClassName,
   withinPortal = true,
 }: FilterValueInputProps) {
@@ -41,8 +46,9 @@ export function FilterValueInput({
       return (
         <NumberInput
           size="xs"
+          suffix={suffix}
           aria-label={label}
-          placeholder={label}
+          placeholder={placeholder}
           value={typeof value === 'number' ? value : ''}
           onChange={(v) => onChange(toNum(v))}
           autoFocus={autoFocus}
@@ -53,6 +59,7 @@ export function FilterValueInput({
         <Group gap={4} wrap="nowrap" grow>
           <NumberInput
             size="xs"
+            suffix={suffix}
             aria-label={`${label} ${minLabel}`}
             placeholder={minLabel}
             value={typeof range[0] === 'number' ? range[0] : ''}
@@ -61,6 +68,7 @@ export function FilterValueInput({
           />
           <NumberInput
             size="xs"
+            suffix={suffix}
             aria-label={`${label} ${maxLabel}`}
             placeholder={maxLabel}
             value={typeof range[1] === 'number' ? range[1] : ''}
@@ -73,7 +81,7 @@ export function FilterValueInput({
         <DatePickerInput
           size="xs"
           aria-label={label}
-          placeholder={label}
+          placeholder={placeholder}
           value={typeof value === 'string' && value ? value : null}
           onChange={(v) => onChange(v ?? null)}
           valueFormat="YYYY-MM-DD"
@@ -87,7 +95,7 @@ export function FilterValueInput({
           type="range"
           size="xs"
           aria-label={label}
-          placeholder={label}
+          placeholder={placeholder}
           value={[(range[0] as string | null) ?? null, (range[1] as string | null) ?? null]}
           onChange={(v) => onChange([v[0] ?? null, v[1] ?? null])}
           valueFormat="YYYY-MM-DD"
@@ -101,7 +109,7 @@ export function FilterValueInput({
         <Select
           size="xs"
           aria-label={label}
-          placeholder={label}
+          placeholder={placeholder}
           data={data}
           value={typeof value === 'string' ? value : value === null || value === undefined ? null : String(value)}
           onChange={(v) => onChange(v)}
@@ -115,7 +123,7 @@ export function FilterValueInput({
         <MultiSelect
           size="xs"
           aria-label={label}
-          placeholder={Array.isArray(value) && value.length ? undefined : label}
+          placeholder={Array.isArray(value) && value.length ? undefined : placeholder}
           data={data}
           value={Array.isArray(value) ? value.map(String) : value === null || value === undefined || value === '' ? [] : [String(value)]}
           onChange={(v) => onChange(v)}
@@ -130,7 +138,7 @@ export function FilterValueInput({
         <TextInput
           size="xs"
           aria-label={label}
-          placeholder={label}
+          placeholder={placeholder}
           value={value === null || value === undefined ? '' : String(value)}
           onChange={(e) => onChange(e.currentTarget.value)}
           autoFocus={autoFocus}

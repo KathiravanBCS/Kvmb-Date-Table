@@ -19,6 +19,11 @@ export interface BaseExportOptions<TData extends RowData> {
   filename?: string;
   /** Include a header row. Default `true`. */
   includeHeaders?: boolean;
+  /**
+   * Include column groups in the header. CSV and clipboard text use `Group / Column`;
+   * Excel gets one merged header row per level. Default `false`.
+   */
+  groupHeaders?: boolean;
   /** Customise header text per column. */
   getHeader?: (column: Column<TData, unknown>) => string;
   /** Customise exported value per cell. Overrides `meta.exportValue`. */
@@ -88,6 +93,23 @@ export function getExportHeader<TData extends RowData>(column: Column<TData, unk
   const header = column.columnDef.header;
   if (typeof header === 'string') return header;
   return column.id;
+}
+
+/** Header texts of the column groups above a column, outermost first. */
+export function getGroupPath<TData extends RowData>(column: Column<TData, unknown>): { id: string; label: string }[] {
+  const path: { id: string; label: string }[] = [];
+  for (let parent = column.parent; parent; parent = parent.parent) path.unshift({ id: parent.id, label: getExportHeader(parent) });
+  return path;
+}
+
+/** Single-line header: the column's text, preceded by its groups when `groupHeaders` is on. */
+export function getFlatHeader<TData extends RowData>(
+  column: Column<TData, unknown>,
+  getHeader: (column: Column<TData, unknown>) => string,
+  groupHeaders: boolean | undefined,
+): string {
+  const header = getHeader(column);
+  return groupHeaders ? [...getGroupPath(column).map((g) => g.label), header].join(' / ') : header;
 }
 
 export function getExportValue<TData extends RowData>(row: Row<TData>, column: Column<TData, unknown>): unknown {
