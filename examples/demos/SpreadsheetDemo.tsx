@@ -60,7 +60,7 @@ const columns: ColumnDef<Order>[] = [
     accessorKey: 'id',
     header: 'Order',
     size: 110,
-    href: (row) => `#/spreadsheet?order=${row.id}`,
+    href: (row) => `/spreadsheet?order=${row.id}`,
     onClick: (_row, event) => event.preventDefault(), // e.g. navigate with your router
     meta: { pinned: 'left', editable: false, filterPlaceholder: 'SO-…' },
   }),

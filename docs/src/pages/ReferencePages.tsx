@@ -1,5 +1,6 @@
 import { Code, List, Stack, Text } from '@mantine/core';
 import { Callout, CodeBlock, Page, PropsTable, Section, type PropRow } from '../components/Doc';
+import { pagePath } from '../site';
 
 const coreProps: PropRow[] = [
   { name: 'data', type: 'TData[]', category: 'Data', description: 'Rows to display (for server-side mode, the current page).' },
@@ -363,7 +364,7 @@ export function ApiPage() {
           <List.Item>
             <b>Split grid:</b> <Code>DataGridRoot</Code> (state, takes every <Code>DataGrid</Code> prop) and <Code>DataGridView</Code> (the
             table only, plus <Code>statusBar</Code>). Toolbar controls work anywhere under the root. See{' '}
-            <a href="#/external-toolbar">External toolbar &amp; status bar</a>.
+            <a href={pagePath('external-toolbar')}>External toolbar &amp; status bar</a>.
           </List.Item>
           <List.Item>
             <b>Hooks / context:</b> <Code>useDataGrid</Code>, <Code>useDataGridContext</Code> (inside custom cells or toolbars),{' '}

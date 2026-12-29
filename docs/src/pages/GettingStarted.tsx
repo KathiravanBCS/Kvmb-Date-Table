@@ -16,6 +16,7 @@ import {
 } from '@tabler/icons-react';
 import { Callout, CodeBlock, Demo, PackageInstallBlock, Page, Section } from '../components/Doc';
 import { docSections } from '../docsConfig';
+import { pagePath } from '../site';
 import BasicDemo from '../../../examples/demos/BasicDemo';
 import basicCode from '../../../examples/demos/BasicDemo.tsx?raw';
 
@@ -124,10 +125,10 @@ export function GettingStartedPage() {
             <Button size="md" onClick={scrollToInstall} rightSection={<IconArrowRight size={16} />}>
               Install package
             </Button>
-            <Button size="md" variant="default" component="a" href="#/recipes">
+            <Button size="md" variant="default" component="a" href={pagePath('recipes')}>
               Browse recipes
             </Button>
-            <Button size="md" variant="subtle" color="gray" component="a" href="#/api">
+            <Button size="md" variant="subtle" color="gray" component="a" href={pagePath('api')}>
               API reference
             </Button>
           </Group>
@@ -150,8 +151,9 @@ export function GettingStartedPage() {
 
       <Section title="New to this table?" id="learning-path">
         <Text size="sm">
-          Read the menu from top to bottom. It starts with <a href="#/first-table">your first table</a> and ends with a{' '}
-          <a href="#/complex-example">complete admin table</a>. Every page explains one idea in plain words and has a live example:
+          Read the menu from top to bottom. It starts with <a href={pagePath('first-table')}>your first table</a> and ends with a{' '}
+          <a href={pagePath('complex-example')}>complete admin table</a>. Every page explains one idea in plain words and has a live
+          example:
         </Text>
         <List size="sm" spacing={6} type="ordered">
           <List.Item>Change a control. The label beside it names the property it sets.</List.Item>
@@ -167,7 +169,7 @@ export function GettingStartedPage() {
                 {section.pages.map((page, index) => (
                   <Fragment key={page.slug}>
                     {index > 0 && ', '}
-                    <a href={`#/${page.slug}`}>{page.label}</a>
+                    <a href={pagePath(page.slug)}>{page.label}</a>
                   </Fragment>
                 ))}
               </List.Item>
@@ -260,7 +262,7 @@ import '@kvmb/react-data-grid/styles.css';`}
           {featureCards.map((card) => {
             const Icon = card.icon;
             return (
-              <a key={card.slug} href={`#/${card.slug}`} className="docs-card-link">
+              <a key={card.slug} href={pagePath(card.slug)} className="docs-card-link">
                 <div className="docs-card-icon" aria-hidden="true">
                   <Icon size={17} stroke={1.8} />
                 </div>

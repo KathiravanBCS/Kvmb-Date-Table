@@ -22,8 +22,8 @@ const withoutPlayground = ['getting-started', 'recipes', 'api', 'migration', 'tr
 
 test('the menu lists every page once', async ({ page }) => {
   await openPage(page, 'getting-started');
-  const links = page.getByRole('navigation', { name: 'Documentation' }).locator('a[href^="#/"]');
-  expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')?.replace('#/', '')))).toEqual(slugs);
+  const links = page.getByRole('navigation', { name: 'Documentation' }).locator('a[href^="/"]');
+  expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')?.slice(1) || 'getting-started'))).toEqual(slugs);
 });
 
 for (const slug of slugs) {
@@ -32,8 +32,8 @@ for (const slug of slugs) {
     const errors = await openPage(page, slug);
 
     const targets = await page
-      .locator('main a[href^="#/"]')
-      .evaluateAll((all) => all.map((a) => a.getAttribute('href')!.replace(/^#\//, '').split(/[#?]/)[0]));
+      .locator('main a[href^="/"]')
+      .evaluateAll((all) => all.map((a) => a.getAttribute('href')!.slice(1).split(/[#?]/)[0] || 'getting-started'));
     expect(targets.filter((target) => !slugs.includes(target))).toEqual([]);
 
     const playgrounds = page.locator('.docs-playground');

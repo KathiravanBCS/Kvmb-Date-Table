@@ -25,16 +25,18 @@ import {
   IconSun,
   IconX,
 } from '@tabler/icons-react';
-import { docSections, getPageBySlug } from './docsConfig';
+import { allPages, docSections, getPageBySlug } from './docsConfig';
+import { updateHead } from './seo';
+import { HOME_SLUG, legacyTarget, pagePath, slugFromPath } from './site';
+import { CurrentSlug } from './components/Doc';
 import { BrandMark } from './components/BrandMark';
 import { DocsSearchModal } from './components/DocsSearchModal';
 import { TableOfContents } from './components/TableOfContents';
 
 const sectionId = (label: string) => `docs-nav-${label.toLowerCase().replace(/\W+/g, '-')}`;
-const readSlug = () => window.location.hash.replace(/^#\/?/, '') || 'getting-started';
 
-export function App() {
-  const [slug, setSlug] = useState(readSlug);
+export function App({ initialSlug }: { initialSlug: string }) {
+  const [slug, setSlug] = useState(initialSlug);
   const [searchOpened, setSearchOpened] = useState(false);
   const [navFilter, setNavFilter] = useState('');
   const theme = useMantineTheme();
@@ -58,27 +60,53 @@ export function App() {
   const scheme = useComputedColorScheme('light');
 
   const navigate = (nextSlug: string) => {
-    window.location.hash = `#/${nextSlug}`;
+    window.history.pushState(null, '', pagePath(nextSlug));
     setSlug(nextSlug);
     closeMobile();
     window.scrollTo({ top: 0 });
   };
 
   useEffect(() => {
-    const onHash = () => {
-      setSlug(readSlug());
+    // Back, forward, and old `#/page` links.
+    const onPopState = () => {
+      const moved = legacyTarget(window.location.hash);
+      if (moved) window.history.replaceState(null, '', moved);
+      setSlug(slugFromPath(window.location.pathname));
+      if (!window.location.hash) window.scrollTo({ top: 0 });
+    };
+
+    // Links between pages are ordinary links; a plain click changes the page without a reload.
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest('a') : null;
+      if (!link || link.target || link.hasAttribute('download') || link.origin !== window.location.origin) return;
+      if (link.hash || !allPages.some((p) => p.slug === slugFromPath(link.pathname))) return;
+      event.preventDefault();
+      if (link.href !== window.location.href) window.history.pushState(null, '', link.href);
+      setSlug(slugFromPath(link.pathname));
       window.scrollTo({ top: 0 });
     };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+
+    window.addEventListener('popstate', onPopState);
+    document.addEventListener('click', onClick);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      document.removeEventListener('click', onClick);
+    };
+  }, []);
+
+  // Copied section links (`/sorting#example`): the section exists only once the page has rendered.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
   }, []);
 
   const page = getPageBySlug(slug);
   const Current = page.component;
 
   useEffect(() => {
-    document.title = `${page.label} · React Data Grid for Mantine`;
-  }, [page.label]);
+    updateHead(page);
+  }, [page]);
 
   // Navigating to a page inside a collapsed section automatically opens that section.
   const currentSection = page.section;
@@ -126,7 +154,7 @@ export function App() {
               </ActionIcon>
             </Tooltip>
 
-            <a href="#/getting-started" className="docs-brand">
+            <a href={pagePath(HOME_SLUG)} className="docs-brand">
               <BrandMark />
               <span className="docs-brand-text">@kvmb/react-data-grid</span>
             </a>
@@ -134,19 +162,19 @@ export function App() {
 
           <nav className="docs-top-nav" aria-label="Primary">
             <a
-              href="#/getting-started"
+              href={pagePath(HOME_SLUG)}
               className="docs-top-link"
               data-active={(page.section !== 'Reference' && page.slug !== 'recipes') || undefined}
             >
               Docs
             </a>
-            <a href="#/recipes" className="docs-top-link" data-active={page.slug === 'recipes' || undefined}>
+            <a href={pagePath('recipes')} className="docs-top-link" data-active={page.slug === 'recipes' || undefined}>
               Recipes
             </a>
-            <a href="#/api" className="docs-top-link" data-active={page.slug === 'api' || undefined}>
+            <a href={pagePath('api')} className="docs-top-link" data-active={page.slug === 'api' || undefined}>
               API
             </a>
-            <a href="#/theming" className="docs-top-link" data-active={page.slug === 'theming' || undefined}>
+            <a href={pagePath('theming')} className="docs-top-link" data-active={page.slug === 'theming' || undefined}>
               Theming
             </a>
           </nav>
@@ -245,7 +273,7 @@ export function App() {
                         <UnstyledButton
                           key={p.slug}
                           component="a"
-                          href={`#/${p.slug}`}
+                          href={pagePath(p.slug)}
                           className="docs-nav-link"
                           data-active={p.slug === page.slug || undefined}
                           onClick={closeMobile}
@@ -280,7 +308,9 @@ export function App() {
       <AppShell.Main className="docs-main">
         <div className="docs-layout">
           <div className="docs-content">
-            <Current key={page.slug} />
+            <CurrentSlug.Provider value={page.slug}>
+              <Current key={page.slug} />
+            </CurrentSlug.Provider>
           </div>
           <TableOfContents pageKey={page.slug} />
         </div>

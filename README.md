@@ -15,6 +15,8 @@ It takes its look from your `MantineProvider` theme (light/dark mode, primary co
 
 > **Package name:** `@kvmb/react-data-grid` is a working name. Change `name` in `package.json` before publishing if you want a different scope.
 
+**Documentation and live examples:** [kvmb-data-table.kathiravanvittobha.com](https://kvmb-data-table.kathiravanvittobha.com)
+
 ## Features
 
 | Area               | What you get                                                                                                                                                                                            |

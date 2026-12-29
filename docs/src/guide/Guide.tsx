@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import { Code, List, Stack, Text } from '@mantine/core';
 import { Callout, CodeBlock, Page, PropsTable, Section } from '../components/Doc';
 import { getPageBySlug, type PageEntry } from '../docsConfig';
+import { pagePath } from '../site';
 
 /** Inline formatting for guide text: `code`, **bold** and [link](slug). */
 export function Rich({ children }: { children: string }) {
@@ -13,7 +14,7 @@ export function Rich({ children }: { children: string }) {
         const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
         if (link)
           return (
-            <a key={i} href={`#/${link[2]}`}>
+            <a key={i} href={pagePath(link[2])}>
               {link[1]}
             </a>
           );

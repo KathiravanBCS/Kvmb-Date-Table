@@ -11,7 +11,7 @@ test('sidebar sections collapse and the navigation hides with the toggle or Ctrl
   await expect(nav.getByRole('link', { name: 'API reference' })).toHaveCount(0);
   // The section holding the current page cannot stay hidden behind a collapse.
   await nav.getByRole('button', { name: 'Working with data' }).click();
-  await page.goto('/#/api');
+  await page.goto('/api');
   await expect(reference).toHaveAttribute('aria-expanded', 'true');
 
   const toggle = page.getByTestId('nav-toggle');

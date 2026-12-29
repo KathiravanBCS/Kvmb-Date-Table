@@ -6,7 +6,7 @@ export async function openPage(page: Page, slug: string) {
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
-  await page.goto(`/#/${slug}`);
+  await page.goto(slug === 'getting-started' ? '/' : `/${slug}`);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   // Tests use the complete example, which follows the guide.
   if (await demo(page).count()) await demo(page).evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
