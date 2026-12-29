@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Button, Code, Group, List, Stack, Table, Text, Title } from '@mantine/core';
 import {
   IconAccessible,
@@ -14,6 +15,7 @@ import {
   IconBolt,
 } from '@tabler/icons-react';
 import { Callout, CodeBlock, Demo, PackageInstallBlock, Page, Section } from '../components/Doc';
+import { docSections } from '../docsConfig';
 import BasicDemo from '../../../examples/demos/BasicDemo';
 import basicCode from '../../../examples/demos/BasicDemo.tsx?raw';
 
@@ -96,7 +98,7 @@ export function GettingStartedPage() {
   };
 
   return (
-    <Page title="Getting started" section="Introduction" slug="getting-started" hideHeader>
+    <Page title="Getting started" slug="getting-started" hideHeader>
       <div className="docs-hero">
         <Stack gap="lg">
           <div className="docs-hero-meta">
@@ -144,6 +146,33 @@ export function GettingStartedPage() {
           description="Sort columns, inspect rows, and toggle the light/dark scheme in the top bar."
           fileName="BasicDemo.tsx"
         />
+      </Section>
+
+      <Section title="New to this table?" id="learning-path">
+        <Text size="sm">
+          Read the menu from top to bottom. It starts with <a href="#/first-table">your first table</a> and ends with a{' '}
+          <a href="#/complex-example">complete admin table</a>. Every page explains one idea in plain words and has a live example:
+        </Text>
+        <List size="sm" spacing={6} type="ordered">
+          <List.Item>Change a control. The label beside it names the property it sets.</List.Item>
+          <List.Item>Look at the table: the change is visible at once.</List.Item>
+          <List.Item>Read the code below. It always matches the table, so you can copy it as it is.</List.Item>
+        </List>
+        <List size="sm" spacing={6}>
+          {docSections
+            .filter((section) => section.label !== 'Start here')
+            .map((section) => (
+              <List.Item key={section.label}>
+                <b>{section.label}:</b>{' '}
+                {section.pages.map((page, index) => (
+                  <Fragment key={page.slug}>
+                    {index > 0 && ', '}
+                    <a href={`#/${page.slug}`}>{page.label}</a>
+                  </Fragment>
+                ))}
+              </List.Item>
+            ))}
+        </List>
       </Section>
 
       <Section title="Installation" id="installation">

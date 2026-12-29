@@ -1,8 +1,20 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { grid, openPage } from './helpers';
+import { demo, grid, openPage } from './helpers';
 
-const pages = ['getting-started', 'filtering', 'editing', 'recipes', 'selection', 'spreadsheet', 'theming'];
+const pages = [
+  'getting-started',
+  'filtering',
+  'editing',
+  'recipes',
+  'selection',
+  'spreadsheet',
+  'theming',
+  'first-table',
+  'styles-api',
+  'edit-validation',
+  'complex-example',
+];
 
 for (const slug of pages) {
   test(`axe: "${slug}" has no WCAG A/AA violations inside the grid`, async ({ page }) => {
@@ -34,6 +46,6 @@ test('primary color, radius and font from a nested theme apply to the grid', asy
   await page.getByRole('button', { name: 'Primary color grape' }).click();
   await expect.poll(bg).not.toBe(teal);
   expect(await root.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Georgia');
-  await page.getByText('compact', { exact: true }).click();
+  await demo(page).getByText('compact', { exact: true }).click();
   await expect(root).toHaveAttribute('data-density', 'compact');
 });

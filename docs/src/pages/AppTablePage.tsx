@@ -1,5 +1,7 @@
 import { Code, List, Text } from '@mantine/core';
 import { CodeBlock, Demo, Page, PropsTable, Section, type PropRow } from '../components/Doc';
+import { Guide } from '../guide/Guide';
+import { guides } from './guide/overview';
 import AppTableDemo from '../../../examples/demos/AppTableDemo';
 import appTableDemoCode from '../../../examples/demos/AppTableDemo.tsx?raw';
 
@@ -85,46 +87,47 @@ const appTableProps: PropRow[] = [
 export function AppTablePage() {
   return (
     <Page
-      title="DataGrid presets & mobile cards"
-      section="Features"
+      title="Presets"
       slug="app-table"
       intro="One single component — DataGrid — covers admin lists, minimal read-only tables, report tables with totals, multi-term search, and responsive mobile cards via the variant prop."
     >
-      <Section title="Quick usage">
-        <CodeBlock title="OrdersPage.tsx" code={quickUsageCode} language="tsx" />
-      </Section>
+      <Guide {...guides.appTable}>
+        <Section title="Quick usage">
+          <CodeBlock title="OrdersPage.tsx" code={quickUsageCode} language="tsx" />
+        </Section>
 
-      <Section title="Interactive preview">
-        <Text size="sm" c="dimmed">
-          Try typing multi-term queries such as <Code>pending mumbai</Code> or <Code>paid silk</Code> in the search box, switch between{' '}
-          <b>List</b>, <b>Simple</b>, and <b>Report</b> variants, or preview the responsive <b>Cards</b> view.
-        </Text>
-        <Demo
-          component={AppTableDemo}
-          code={appTableDemoCode}
-          title="Ecommerce orders (DataGrid variants)"
-          description="One component for list tables, simple detail tables, and report tables with totals."
-          fileName="AppTableDemo.tsx"
-        />
-      </Section>
+        <Section title="Interactive preview">
+          <Text size="sm" c="dimmed">
+            Try typing multi-term queries such as <Code>pending mumbai</Code> or <Code>paid silk</Code> in the search box, switch between{' '}
+            <b>List</b>, <b>Simple</b>, and <b>Report</b> variants, or preview the responsive <b>Cards</b> view.
+          </Text>
+          <Demo
+            component={AppTableDemo}
+            code={appTableDemoCode}
+            title="Ecommerce orders (DataGrid variants)"
+            description="One component for list tables, simple detail tables, and report tables with totals."
+            fileName="AppTableDemo.tsx"
+          />
+        </Section>
 
-      <Section title="Highlights">
-        <List size="sm" spacing={6}>
-          <List.Item>
-            <b>Multi-term search</b>: splits on whitespace and requires every term to match at least one searchable column across the row
-            (e.g. <Code>pending mumbai</Code>).
-          </List.Item>
-          <List.Item>
-            <b>Mobile card view</b>: pass <Code>cardView</Code> to <Code>&lt;AppTable&gt;</Code> (or <Code>renderCard</Code> to{' '}
-            <Code>&lt;DataGrid&gt;</Code>) — selection checkboxes, row actions, status tints, loading skeletons, and empty/error states all
-            stay wired automatically.
-          </List.Item>
-        </List>
-      </Section>
+        <Section title="Highlights">
+          <List size="sm" spacing={6}>
+            <List.Item>
+              <b>Multi-term search</b>: splits on whitespace and requires every term to match at least one searchable column across the row
+              (e.g. <Code>pending mumbai</Code>).
+            </List.Item>
+            <List.Item>
+              <b>Mobile card view</b>: pass <Code>cardView</Code> to <Code>&lt;AppTable&gt;</Code> (or <Code>renderCard</Code> to{' '}
+              <Code>&lt;DataGrid&gt;</Code>) — selection checkboxes, row actions, status tints, loading skeletons, and empty/error states
+              all stay wired automatically.
+            </List.Item>
+          </List>
+        </Section>
 
-      <Section title="Props reference">
-        <PropsTable rows={appTableProps} />
-      </Section>
+        <Section title="Props reference">
+          <PropsTable rows={appTableProps} />
+        </Section>
+      </Guide>
     </Page>
   );
 }

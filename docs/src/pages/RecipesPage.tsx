@@ -15,7 +15,6 @@ export function RecipesPage() {
   return (
     <Page
       title="Table recipes"
-      section="Features"
       slug="recipes"
       intro="Four reporting layouts built purely from the public API: master/detail rows, invoice aging with totals, hierarchical financial summaries, and grouped column headers."
     >

@@ -1,17 +1,17 @@
 import { expect, test } from '@playwright/test';
-import { bodyColumn, grid, openPage } from './helpers';
+import { bodyColumn, demo, grid, openPage } from './helpers';
 
 test('virtualizes 100,000 rows and keeps the DOM small while scrolling', async ({ page }) => {
   await openPage(page, 'virtualization');
   const start = Date.now();
-  await page.getByText('100,000 rows', { exact: true }).click();
+  await demo(page).getByText('100,000 rows', { exact: true }).click();
   // header + 100,000 rows
   await expect(grid(page)).toHaveAttribute('aria-rowcount', '100001');
   const switchMs = Date.now() - start;
   const rowsInDom = await grid(page).locator('.mdg-tbody [role="row"]').count();
   expect(rowsInDom).toBeLessThan(60);
 
-  const scroller = page.locator('.mdg-scroll').first();
+  const scroller = demo(page).locator('.mdg-scroll').first();
   await scroller.evaluate((el) => (el.scrollTop = el.scrollHeight));
   await expect(grid(page).locator('.mdg-tbody [role="row"]').last()).toHaveAttribute('aria-rowindex', '100001');
   expect(await grid(page).locator('.mdg-tbody [role="row"]').count()).toBeLessThan(60);
@@ -31,7 +31,7 @@ test('keyboard navigation scrolls the virtualized grid', async ({ page }) => {
 
 test('inline editing commits with Enter and validates', async ({ page }) => {
   await openPage(page, 'editing');
-  await page.getByLabel('Random save failures').uncheck();
+  await demo(page).getByLabel('Random save failures').uncheck();
   const name = grid(page).locator('[data-row-index="0"][data-column-id="name"]');
   await name.dblclick();
   const input = name.getByRole('textbox');
@@ -64,7 +64,7 @@ test('column resizing with the mouse', async ({ page }) => {
 test('pinned columns stay visible while scrolling horizontally', async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 900 });
   await openPage(page, 'column-management');
-  const scroller = page.locator('.mdg-scroll').first();
+  const scroller = demo(page).locator('.mdg-scroll').first();
   await scroller.evaluate((el) => (el.scrollLeft = 400));
   const pinned = grid(page).locator('.mdg-tbody [data-row-index="0"][data-column-id="name"]');
   const scrollerBox = (await scroller.boundingBox())!;
@@ -126,39 +126,41 @@ test('CSV and Excel exports download files (ExcelJS loaded lazily)', async ({ pa
   });
   const [csv] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'CSV (filtered, visible columns)' }).click(),
+    demo(page).getByRole('button', { name: 'CSV (filtered, visible columns)' }).click(),
   ]);
   expect(csv.suggestedFilename()).toBe('employees.csv');
   const text = await (await csv.createReadStream()).toArray();
   expect(Buffer.concat(text).toString('utf8')).toContain('Name,Email,Department');
   expect(excelRequests).toHaveLength(0);
-  const [xlsx] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Excel (3 sheets)' }).click()]);
+  const [xlsx] = await Promise.all([page.waitForEvent('download'), demo(page).getByRole('button', { name: 'Excel (3 sheets)' }).click()]);
   expect(xlsx.suggestedFilename()).toBe('employees.xlsx');
   expect(excelRequests.length).toBeGreaterThan(0);
 });
 
 test('server-side mode fetches pages, sorts and searches', async ({ page }) => {
   await openPage(page, 'server-side');
-  await expect(page.getByText(/of 25,000/)).toBeVisible();
-  await page.getByRole('button', { name: 'Next page' }).click();
-  await expect(page.locator('.docs-demo-preview pre')).toContainText('page=2');
+  await expect(demo(page).getByText(/of 25,000/)).toBeVisible();
+  await demo(page).getByRole('button', { name: 'Next page' }).click();
+  await expect(demo(page).locator('.docs-demo-preview pre')).toContainText('page=2');
   await grid(page).locator('[role="columnheader"][data-column-id="salary"]').click();
-  await expect(page.locator('.docs-demo-preview pre')).toContainText('sort=salary:asc');
-  await page.getByRole('searchbox', { name: 'Search all columns' }).fill('lovelace');
-  await expect(page.locator('.docs-demo-preview pre')).toContainText('search=lovelace');
+  await expect(demo(page).locator('.docs-demo-preview pre')).toContainText('sort=salary:asc');
+  await demo(page).getByRole('searchbox', { name: 'Search all columns' }).fill('lovelace');
+  await expect(demo(page).locator('.docs-demo-preview pre')).toContainText('search=lovelace');
   await expect.poll(async () => (await bodyColumn(page, 'name')).every((n) => n.toLowerCase().includes('lovelace'))).toBe(true);
 });
 
 test('filter builder applies nested AND/OR conditions', async ({ page }) => {
   await openPage(page, 'filtering');
-  await page.getByRole('button', { name: 'Clear all filters' }).click();
-  await page.getByRole('button', { name: /^Filters/ }).click();
+  await demo(page).getByRole('button', { name: 'Clear all filters' }).click();
+  await demo(page)
+    .getByRole('button', { name: /^Filters/ })
+    .click();
   const dialog = page.getByRole('dialog', { name: /Filters/ });
   await dialog.getByRole('button', { name: 'Add condition' }).click();
   await dialog.getByRole('textbox', { name: 'Value' }).fill('Ada');
   await dialog.getByRole('button', { name: 'Apply' }).click();
   await expect.poll(async () => (await bodyColumn(page, 'name')).every((n) => n.includes('Ada'))).toBe(true);
-  await expect(page.getByRole('list', { name: 'Filters' })).toContainText('Name contains Ada');
+  await expect(demo(page).getByRole('list', { name: 'Filters' })).toContainText('Name contains Ada');
 });
 
 test('table recipes: detail panels, tree rows, spanning headers and copy to clipboard', async ({ page, context }) => {

@@ -138,9 +138,7 @@ export function App() {
             <a
               href="#/getting-started"
               className="docs-top-link"
-              data-active={
-                page.section === 'Introduction' || page.section === 'Features' ? page.slug !== 'recipes' || undefined : undefined
-              }
+              data-active={(page.section !== 'Reference' && page.slug !== 'recipes') || undefined}
             >
               Docs
             </a>

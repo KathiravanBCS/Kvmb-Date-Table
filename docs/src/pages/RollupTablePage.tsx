@@ -1,5 +1,7 @@
 import { Code, Table, Text } from '@mantine/core';
 import { CodeBlock, Demo, Page, Section } from '../components/Doc';
+import { Guide } from '../guide/Guide';
+import { guides } from './guide/overview';
 import RollupTableDemo from '../../../examples/demos/RollupTableDemo';
 import rollupDemoCode from '../../../examples/demos/RollupTableDemo.tsx?raw';
 
@@ -51,58 +53,59 @@ const keyProps = [
 export function RollupTablePage() {
   return (
     <Page
-      title="Grouped rollup variant"
-      section="Features"
+      title="Grouped rollup"
       slug="rollup-table"
       intro="Pass variant='rollup' to DataGrid with your grouped server payload. Heat-tinted count cells, expansion state, filter chips, nested details, CSV export, keyboard navigation, and mobile cards work automatically."
     >
-      <Section title="Quick usage">
-        <Text size="sm" c="dimmed">
-          Same single <Code>DataGrid</Code> component — just pass <Code>variant=&quot;rollup&quot;</Code> and props:
-        </Text>
-        <CodeBlock title="OrdersRollup.tsx" code={quickUsageCode} language="tsx" />
-      </Section>
+      <Guide {...guides.rollup}>
+        <Section title="Quick usage">
+          <Text size="sm" c="dimmed">
+            Same single <Code>DataGrid</Code> component — just pass <Code>variant=&quot;rollup&quot;</Code> and props:
+          </Text>
+          <CodeBlock title="OrdersRollup.tsx" code={quickUsageCode} language="tsx" />
+        </Section>
 
-      <Section title="Interactive preview">
-        <Text size="sm" c="dimmed">
-          Click any count cell to expand that row pre-filtered to that status, expand an order to see line items, switch between <b>Auto</b>
-          , <b>Table</b>, and <b>Cards</b>, or test <b>Loading</b>, <b>Error</b>, and <b>Empty</b> states.
-        </Text>
-        <Demo
-          component={RollupTableDemo}
-          code={rollupDemoCode}
-          title="Orders rollup by category & status"
-          description="Overlapping groups, deduplicated footer totals, per-chip counts, nested line items, ?category=&status= routes, and CSV export."
-          fileName="RollupTableDemo.tsx"
-        />
-      </Section>
+        <Section title="Interactive preview">
+          <Text size="sm" c="dimmed">
+            Click any count cell to expand that row pre-filtered to that status, expand an order to see line items, switch between{' '}
+            <b>Auto</b>, <b>Table</b>, and <b>Cards</b>, or test <b>Loading</b>, <b>Error</b>, and <b>Empty</b> states.
+          </Text>
+          <Demo
+            component={RollupTableDemo}
+            code={rollupDemoCode}
+            title="Orders rollup by category & status"
+            description="Overlapping groups, deduplicated footer totals, per-chip counts, nested line items, ?category=&status= routes, and CSV export."
+            fileName="RollupTableDemo.tsx"
+          />
+        </Section>
 
-      <Section title="Key props">
-        <Table.ScrollContainer minWidth={560}>
-          <Table striped withTableBorder fz="xs">
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>Prop</Table.Th>
-                <Table.Th>Type</Table.Th>
-                <Table.Th>Description</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {keyProps.map(([prop, type, desc]) => (
-                <Table.Tr key={prop}>
-                  <Table.Td>
-                    <Code>{prop}</Code>
-                  </Table.Td>
-                  <Table.Td ff="monospace" c="dimmed">
-                    {type}
-                  </Table.Td>
-                  <Table.Td>{desc}</Table.Td>
+        <Section title="Key props">
+          <Table.ScrollContainer minWidth={560}>
+            <Table striped withTableBorder fz="xs">
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>Prop</Table.Th>
+                  <Table.Th>Type</Table.Th>
+                  <Table.Th>Description</Table.Th>
                 </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-        </Table.ScrollContainer>
-      </Section>
+              </Table.Thead>
+              <Table.Tbody>
+                {keyProps.map(([prop, type, desc]) => (
+                  <Table.Tr key={prop}>
+                    <Table.Td>
+                      <Code>{prop}</Code>
+                    </Table.Td>
+                    <Table.Td ff="monospace" c="dimmed">
+                      {type}
+                    </Table.Td>
+                    <Table.Td>{desc}</Table.Td>
+                  </Table.Tr>
+                ))}
+              </Table.Tbody>
+            </Table>
+          </Table.ScrollContainer>
+        </Section>
+      </Guide>
     </Page>
   );
 }
