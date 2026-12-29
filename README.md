@@ -1,4 +1,7 @@
-<img src="docs/public/logo.svg" alt="KVMB data table logo" width="96" height="96" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo-dark.svg" />
+  <img src="docs/public/logo.svg" alt="KVMB" height="56" />
+</picture>
 
 # @kvmb/react-data-grid
 

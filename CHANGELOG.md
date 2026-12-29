@@ -9,7 +9,7 @@ Everything below is opt-in; existing grids behave as before unless noted under C
 
 ### Added
 
-- New logo in the docs site header, browser tab and home screen icons, and the README.
+- New KVMB logo in the docs site header, browser tab and home screen icons, and the README.
 - Cell range selection: `enableCellSelection` (drag, Shift, Ctrl/⌘, Shift+arrows), Ctrl/⌘+C to copy, `onCellSelectionChange`, and `getSelectedCells()`, `clearCellSelection()`, `copySelectedCells()` on the API.
 - Right-click menu: `enableContextMenu`, customised with `contextMenuItems`.
 - Filter row below the header: `enableFilterRow`, `meta.filterPlaceholder`. `showFilterChips` hides the toolbar chips.

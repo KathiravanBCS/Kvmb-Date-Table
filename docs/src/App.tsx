@@ -26,6 +26,7 @@ import {
   IconX,
 } from '@tabler/icons-react';
 import { docSections, getPageBySlug } from './docsConfig';
+import { BrandMark } from './components/BrandMark';
 import { DocsSearchModal } from './components/DocsSearchModal';
 import { TableOfContents } from './components/TableOfContents';
 
@@ -126,7 +127,7 @@ export function App() {
             </Tooltip>
 
             <a href="#/getting-started" className="docs-brand">
-              <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={30} height={30} className="docs-brand-mark" />
+              <BrandMark />
               <span className="docs-brand-text">@kvmb/react-data-grid</span>
             </a>
           </Group>

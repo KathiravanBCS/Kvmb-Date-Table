@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 84 84">
+  <style>
+    .main {
+      fill: #142d52;
+    }
+    @media (prefers-color-scheme: dark) {
+      .main {
+        fill: #fff;
+      }
+    }
+  </style>
+  <path class="main" d="M0 0h21v20.5l-21 21zM0 50 50 0h28L0 78z" />
+  <path fill="#f4b544" d="M44 44 78 78H51L30.5 57.5z" />
+</svg>
