@@ -322,7 +322,7 @@ export function Demo({
   defaultCodeOpen?: boolean;
 }) {
   // Large example tables stay out of the prerendered HTML: Google stops reading a page after 2 MB.
-  const preview = useContext(CurrentSlug) === HOME_SLUG || !import.meta.env.SSR;
+  const preview = useContext(CurrentSlug) === 'getting-started' || !import.meta.env.SSR;
   const [codeOpen, setCodeOpen] = useState(defaultCodeOpen);
   const [resetKey, setResetKey] = useState(0);
   const [activeTab, setActiveTab] = useState(0);

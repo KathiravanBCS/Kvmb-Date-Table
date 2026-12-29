@@ -18,6 +18,7 @@ import { useHotkeys, useLocalStorage, useMediaQuery } from '@mantine/hooks';
 import {
   IconBrandGithub,
   IconChevronDown,
+  IconHome,
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,
   IconMoon,
@@ -25,7 +26,7 @@ import {
   IconSun,
   IconX,
 } from '@tabler/icons-react';
-import { allPages, docSections, getPageBySlug } from './docsConfig';
+import { allPages, docSections, getPageBySlug, homePage } from './docsConfig';
 import { updateHead } from './seo';
 import { HOME_SLUG, legacyTarget, pagePath, slugFromPath } from './site';
 import { CurrentSlug } from './components/Doc';
@@ -125,6 +126,11 @@ export function App({ initialSlug }: { initialSlug: string }) {
         pages: sec.pages.filter((p) => `${p.label} ${p.description} ${(p.keywords ?? []).join(' ')}`.toLowerCase().includes(q)),
       }))
       .filter((sec) => sec.pages.length > 0);
+  }, [navFilter]);
+
+  const homeVisible = useMemo(() => {
+    const q = navFilter.trim().toLowerCase();
+    return !q || `${homePage.label} ${homePage.description} ${(homePage.keywords ?? []).join(' ')}`.toLowerCase().includes(q);
   }, [navFilter]);
 
   const navLabel = `${navVisible ? 'Hide' : 'Show'} navigation`;
@@ -241,7 +247,20 @@ export function App({ initialSlug }: { initialSlug: string }) {
         </div>
 
         <ScrollArea type="hover" scrollbarSize={6} px={10} py={6} flex={1}>
-          {filteredSections.length === 0 ? (
+          {homeVisible && (
+            <UnstyledButton
+              component="a"
+              href={pagePath(homePage.slug)}
+              className="docs-nav-link docs-nav-home"
+              data-active={page.slug === homePage.slug || undefined}
+              onClick={closeMobile}
+              aria-current={page.slug === homePage.slug ? 'page' : undefined}
+            >
+              <IconHome size={16} stroke={1.8} aria-hidden />
+              {homePage.label}
+            </UnstyledButton>
+          )}
+          {filteredSections.length === 0 && !homeVisible ? (
             <Stack align="center" gap={4} py="xl">
               <Text size="xs" c="dimmed">
                 No pages match “{navFilter}”
