@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo-dark.svg" />
+  <img src="docs/public/logo.svg" alt="KVMB" height="56" />
+</picture>
+
 # @kvmb/react-data-grid
 
 [![CI](https://github.com/KathiravanBCS/kvmb-data-table/actions/workflows/ci.yml/badge.svg)](https://github.com/KathiravanBCS/kvmb-data-table/actions/workflows/ci.yml)

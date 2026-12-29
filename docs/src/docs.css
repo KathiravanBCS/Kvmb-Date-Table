@@ -104,15 +104,15 @@ body {
 }
 
 .docs-brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: var(--mantine-color-blue-filled);
-  color: #ffffff;
+  display: block;
+  width: 26px;
+  height: 26px;
+  color: #142d52;
   flex-shrink: 0;
+}
+
+[data-mantine-color-scheme='dark'] .docs-brand-mark {
+  color: #ffffff;
 }
 
 .docs-brand-text {

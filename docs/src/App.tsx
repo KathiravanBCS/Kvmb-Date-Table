@@ -23,10 +23,10 @@ import {
   IconMoon,
   IconSearch,
   IconSun,
-  IconTable,
   IconX,
 } from '@tabler/icons-react';
 import { docSections, getPageBySlug } from './docsConfig';
+import { BrandMark } from './components/BrandMark';
 import { DocsSearchModal } from './components/DocsSearchModal';
 import { TableOfContents } from './components/TableOfContents';
 
@@ -127,9 +127,7 @@ export function App() {
             </Tooltip>
 
             <a href="#/getting-started" className="docs-brand">
-              <span className="docs-brand-mark" aria-hidden="true">
-                <IconTable size={17} stroke={2} />
-              </span>
+              <BrandMark />
               <span className="docs-brand-text">@kvmb/react-data-grid</span>
             </a>
           </Group>
