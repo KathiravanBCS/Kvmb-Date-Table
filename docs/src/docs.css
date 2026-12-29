@@ -105,14 +105,15 @@ body {
 
 .docs-brand-mark {
   display: block;
-  width: 26px;
-  height: 26px;
-  color: #142d52;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
   flex-shrink: 0;
 }
 
+/* A faint edge keeps the dark tile apart from the dark page. */
 [data-mantine-color-scheme='dark'] .docs-brand-mark {
-  color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 
 .docs-brand-text {
