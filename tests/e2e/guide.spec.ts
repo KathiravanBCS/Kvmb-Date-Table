@@ -3,7 +3,7 @@ import { openPage } from './helpers';
 
 /** Every menu entry, in menu order. */
 const slugs = `
-  getting-started first-table how-it-works
+  home getting-started first-table how-it-works
   table-properties row-height table-height row-ids table-states
   columns custom-cells format-values default-columns cell-styles column-groups footer-totals column-visibility column-resizing column-ordering column-pinning column-management
   sorting search filtering filter-model custom-operators pagination
@@ -18,12 +18,12 @@ const slugs = `
   .trim()
   .split(/\s+/);
 
-const withoutPlayground = ['getting-started', 'recipes', 'api', 'migration', 'troubleshooting'];
+const withoutPlayground = ['home', 'getting-started', 'recipes', 'api', 'migration', 'troubleshooting'];
 
 test('the menu lists every page once', async ({ page }) => {
   await openPage(page, 'getting-started');
   const links = page.getByRole('navigation', { name: 'Documentation' }).locator('a[href^="/"]');
-  expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')?.slice(1) || 'getting-started'))).toEqual(slugs);
+  expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')?.slice(1) || 'home'))).toEqual(slugs);
 });
 
 for (const slug of slugs) {
@@ -33,7 +33,7 @@ for (const slug of slugs) {
 
     const targets = await page
       .locator('main a[href^="/"]')
-      .evaluateAll((all) => all.map((a) => a.getAttribute('href')!.slice(1).split(/[#?]/)[0] || 'getting-started'));
+      .evaluateAll((all) => all.map((a) => a.getAttribute('href')!.slice(1).split(/[#?]/)[0] || 'home'));
     expect(targets.filter((target) => !slugs.includes(target))).toEqual([]);
 
     const playgrounds = page.locator('.docs-playground');
@@ -170,4 +170,24 @@ test('"On this page" keeps the clicked heading highlighted, even near the page e
   const last = await toc.locator('.docs-toc-link[data-active]').textContent();
   if (last && seen[seen.length - 1] !== last) seen.push(last);
   expect(seen).toEqual(labels);
+});
+
+test('the home page plays the promo video and links to the guide', async ({ page }) => {
+  await openPage(page, 'home');
+  const video = page.locator('.docs-home-video video');
+  await expect(video).toHaveAttribute('poster', /kvmb-promo-poster\.jpg$/);
+  expect(
+    await video.evaluate(
+      (el: HTMLVideoElement) =>
+        new Promise((done) => {
+          if (el.readyState >= 1) return done(el.duration);
+          el.addEventListener('loadedmetadata', () => done(el.duration), { once: true });
+          el.load();
+        }),
+    ),
+  ).toBeGreaterThan(60);
+  await expect(page.locator('.docs-home-video track[kind="captions"]')).toHaveCount(1);
+  await page.getByRole('link', { name: 'Get started' }).first().click();
+  await expect(page).toHaveURL(/\/getting-started$/);
+  await expect(page.getByRole('navigation', { name: 'Documentation' }).getByRole('link', { name: 'Home' })).toBeVisible();
 });

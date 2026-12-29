@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { GettingStartedPage } from './pages/GettingStarted';
+import { HomePage } from './pages/HomePage';
 import {
   AccessibilityPage,
   ColumnManagementPage,
@@ -282,7 +283,17 @@ export const docSections: NavSection[] = [
   ]),
 ];
 
-export const allPages: PageEntry[] = docSections.flatMap((s) => s.pages);
+/** The landing page. It sits above the sections in the menu. */
+export const homePage: PageEntry = {
+  slug: 'home',
+  label: 'Home',
+  section: 'Home',
+  description: 'Watch the tour, see the problems the table solves, and find every feature.',
+  keywords: ['home', 'video', 'tour', 'overview', 'features', 'introduction'],
+  component: HomePage,
+};
+
+export const allPages: PageEntry[] = [homePage, ...docSections.flatMap((s) => s.pages)];
 
 export function getPageBySlug(slug: string): PageEntry {
   return allPages.find((p) => p.slug === slug) ?? allPages[0];

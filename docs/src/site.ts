@@ -2,7 +2,7 @@
 export const SITE_URL = 'https://kvmb-data-table.kathiravanvittobha.com';
 /** The name Google shows above a result. */
 export const SITE_NAME = 'KVMB';
-export const HOME_SLUG = 'getting-started';
+export const HOME_SLUG = 'home';
 
 const base = import.meta.env.BASE_URL;
 
