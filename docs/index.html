@@ -1,17 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mantine-color-scheme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Documentation and live examples for @kvmb/react-data-grid, an enterprise React data grid for Mantine."
-    />
-    <meta property="og:title" content="React Data Grid for Mantine" />
-    <meta
-      property="og:description"
-      content="Documentation and live examples for @kvmb/react-data-grid, an enterprise React data grid for Mantine."
-    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -19,14 +10,23 @@
       rel="stylesheet"
     />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#142d52" />
-    <title>React Data Grid for Mantine</title>
+    <!--seo-->
+    <script>
+      // Use the saved color scheme before the first paint.
+      try {
+        const saved = localStorage.getItem('mdg-docs-color-scheme');
+        const dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-mantine-color-scheme', dark ? 'dark' : 'light');
+      } catch {}
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--app--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

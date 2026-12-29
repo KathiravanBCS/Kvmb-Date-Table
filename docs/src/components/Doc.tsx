@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import { Suspense, createContext, useContext, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import {
   ActionIcon,
   Box,
@@ -32,6 +32,7 @@ import {
   IconSearch,
 } from '@tabler/icons-react';
 import { getAdjacentPages, getPageBySlug } from '../docsConfig';
+import { HOME_SLUG, SITE_URL, pagePath } from '../site';
 
 /** URL-safe id for a heading, used by the table of contents. */
 export function slugify(text: string): string {
@@ -41,7 +42,8 @@ export function slugify(text: string): string {
     .replace(/^-|-$/g, '');
 }
 
-const currentHashSlug = () => window.location.hash.replace(/^#\/?/, '') || 'getting-started';
+/** Slug of the page on screen. */
+export const CurrentSlug = createContext(HOME_SLUG);
 
 export function Page({
   title,
@@ -58,7 +60,8 @@ export function Page({
   hideHeader?: boolean;
   children: ReactNode;
 }) {
-  const resolvedSlug = slug ?? currentHashSlug();
+  const currentSlug = useContext(CurrentSlug);
+  const resolvedSlug = slug ?? currentSlug;
   const entry = getPageBySlug(resolvedSlug);
   const resolvedSection = section ?? entry.section;
   const { prev, next } = getAdjacentPages(entry.slug);
@@ -68,7 +71,7 @@ export function Page({
       {!hideHeader && (
         <div className="docs-page-header">
           <Breadcrumbs separator={<IconChevronRight size={13} style={{ opacity: 0.45 }} />} mb="sm">
-            <a href="#/getting-started" className="docs-breadcrumb-link">
+            <a href={pagePath(HOME_SLUG)} className="docs-breadcrumb-link">
               Docs
             </a>
             <Text size="xs" c="dimmed" fw={500}>
@@ -104,7 +107,7 @@ export function Page({
       {(prev || next) && (
         <nav className="docs-pager" aria-label="Page navigation">
           {prev ? (
-            <a href={`#/${prev.slug}`} className="docs-pager-link">
+            <a href={pagePath(prev.slug)} className="docs-pager-link">
               <Group gap={6} c="dimmed">
                 <IconArrowLeft size={14} aria-hidden />
                 <Text size="xs" fw={500}>
@@ -119,7 +122,7 @@ export function Page({
             <div />
           )}
           {next && (
-            <a href={`#/${next.slug}`} className="docs-pager-link" data-align="right">
+            <a href={pagePath(next.slug)} className="docs-pager-link" data-align="right">
               <Group gap={6} c="dimmed">
                 <Text size="xs" fw={500}>
                   Next
@@ -139,7 +142,7 @@ export function Page({
 
 export function Section({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
   const sectionId = id ?? slugify(title);
-  const anchorUrl = `${window.location.origin}${window.location.pathname}#/${currentHashSlug()}`;
+  const pageUrl = `${SITE_URL}${pagePath(useContext(CurrentSlug))}`;
 
   return (
     <Stack gap="sm" component="section" className="docs-section">
@@ -147,7 +150,7 @@ export function Section({ title, children, id }: { title: string; children: Reac
         <Title order={2} size="h2" id={sectionId} data-toc={title} className="docs-section-title" tabIndex={-1}>
           {title}
         </Title>
-        <CopyButton value={`${anchorUrl}#${sectionId}`} timeout={1800}>
+        <CopyButton value={`${pageUrl}#${sectionId}`} timeout={1800}>
           {({ copied, copy }) => (
             <Tooltip label={copied ? 'Link copied' : 'Copy section link'} withArrow position="right">
               <ActionIcon
@@ -318,6 +321,8 @@ export function Demo({
   fileName?: string;
   defaultCodeOpen?: boolean;
 }) {
+  // Large example tables stay out of the prerendered HTML: Google stops reading a page after 2 MB.
+  const preview = useContext(CurrentSlug) === HOME_SLUG || !import.meta.env.SSR;
   const [codeOpen, setCodeOpen] = useState(defaultCodeOpen);
   const [resetKey, setResetKey] = useState(0);
   const [activeTab, setActiveTab] = useState(0);
@@ -377,7 +382,7 @@ export function Demo({
             </Group>
           }
         >
-          <Component key={resetKey} />
+          {preview && <Component key={resetKey} />}
         </Suspense>
       </div>
 
