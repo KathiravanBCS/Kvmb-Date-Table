@@ -34,6 +34,10 @@ Everything below is opt-in; existing grids behave as before unless noted under C
 - Shift+click on a row checkbox selects the rows in between.
 - The date filter menu lists the relative date conditions, and the column manager shows column groups as a tree.
 
+### Fixed
+
+- Opening a text or number column filter no longer scrolls the page to the top, and the cursor starts in the value field.
+
 ## [0.2.0] - 2026-11-05
 
 ### Added
