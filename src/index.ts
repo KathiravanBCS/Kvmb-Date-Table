@@ -2,7 +2,12 @@ import './core/column-meta';
 
 // Component & hooks
 export { DataGrid } from './core/DataGrid';
-export type { DataGridFactory } from './core/DataGrid';
+export type {
+  DataGridFactory,
+  DataGridRollupProps,
+  DataGridStandardProps,
+  DataGridTableVariantProps,
+} from './core/DataGrid';
 export { DataGridRoot } from './core/DataGridRoot';
 export type { DataGridRootProps } from './core/DataGridRoot';
 export { DataGridView } from './core/DataGridView';
@@ -14,6 +19,7 @@ export { useDataGridContext, DataGridProvider } from './core/DataGridProvider';
 // Types
 export type {
   BulkActionsContext,
+  CardViewContext,
   ColumnLayout,
   DataGridApi,
   DataGridFeatureProps,
@@ -25,7 +31,6 @@ export type {
   DetailPanelContext,
   EmptyStateContext,
   GridDensity,
-  GroupHeaderContext,
   RowReorderEvent,
   ColumnManagerOptions,
   DataGridExportOptions,
@@ -139,13 +144,10 @@ export { ColumnManager } from './components/toolbar/ColumnManager';
 export { FilterBuilderButton } from './components/toolbar/FilterBuilderButton';
 export { FilterChips } from './components/toolbar/FilterChips';
 export type { FilterChipsProps } from './components/toolbar/FilterChips';
-export { DensityMenu, ExportMenu, GroupingBar, SelectionBar } from './components/toolbar/ToolbarMenus';
+export { DensityMenu, ExportMenu, SelectionBar } from './components/toolbar/ToolbarMenus';
 export { GridPagination } from './components/pagination/GridPagination';
 export { DragHandle } from './features/drag-drop/DragHandle';
 export { Expander } from './features/expanding/Expander';
-
-// Aggregation helpers
-export { aggregationFns } from './features/aggregation/aggregation';
 
 // Lightweight CSV export is part of the core; Excel lives in the `/export` entry.
 export { exportToCsv, toCsv } from './export/csv';
@@ -154,3 +156,49 @@ export { copyToClipboard, toClipboardText } from './export/clipboard';
 export type { ClipboardCopyOptions, ClipboardCopyResult } from './export/clipboard';
 export type { ExcelExportOptions, ExcelExportResult } from './export/excel';
 export type { ExportColumnScope, ExportRowScope } from './export/shared';
+
+// Generic 3-layer grouped RollupTable (server-shaped rows, table/cards, expansion hook)
+export {
+  RollupTable,
+  RollupRowToggle,
+  RollupCountCell,
+  RollupLateBadge,
+  RollupFilterChips,
+} from './rollup/RollupTable';
+export type {
+  RollupChildColumn,
+  RollupTableProps,
+  RollupRowToggleProps,
+  RollupCountCellProps,
+  RollupLateBadgeProps,
+  RollupFilterChipsProps,
+} from './rollup/RollupTable';
+export { useExpansion, filterRollupChildren } from './rollup/useExpansion';
+export type { UseExpansionReturn, RollupFilterAccessors } from './rollup/useExpansion';
+export { buildGroupedRollup, buildRollupRoute, rollupToCsv, exportRollupCsv } from './rollup/buildGroupedRollup';
+export type { BuildGroupedRollupOptions, RollupGroupRef } from './rollup/buildGroupedRollup';
+export type {
+  RollupChipCount,
+  RollupColumn,
+  RollupExpansionState,
+  RollupGroupColumn,
+  RollupGroupRow,
+  RollupResult,
+  RollupRow,
+  RollupTotals,
+} from './rollup/rollup.types';
+
+// Batteries-included AppTable wrapper (flat columns, list/simple/report presets, server mode, mobile cards)
+export { AppTable } from './components/app-table/AppTable';
+export type {
+  AppTableColumn,
+  AppTableEmptyConfig,
+  AppTableFilterKind,
+  AppTableProps,
+  AppTableQueryState,
+  AppTableRowAction,
+  AppTableSelectionConfig,
+  AppTableServerMode,
+  AppTableStat,
+  AppTableVariant,
+} from './components/app-table/AppTable';

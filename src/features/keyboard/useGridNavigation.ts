@@ -53,8 +53,8 @@ function findCellElement(grid: HTMLElement | null, pos: FocusPosition): HTMLElem
 
 /**
  * Roving-tabindex keyboard navigation following the WAI-ARIA grid pattern:
- * arrows, Home/End (Ctrl for first/last row), PageUp/PageDown, Enter/F2 to edit
- * or toggle groups, Space to select, typing to start editing.
+ * arrows, Home/End (Ctrl for first/last row), PageUp/PageDown, Enter/F2 to edit,
+ * Space to select, typing to start editing.
  */
 export function useGridNavigation<TData extends RowData>(options: UseGridNavigationOptions<TData>) {
   const [focused, setFocused] = useState<FocusPosition>({ row: -1, col: 0 });
@@ -233,7 +233,7 @@ export function useGridNavigation<TData extends RowData>(options: UseGridNavigat
         return;
       }
 
-      if (opts.rowNavigation && event.key === 'Enter' && opts.onRowOpen && target === cell && !gridRow.getIsGrouped()) {
+      if (opts.rowNavigation && event.key === 'Enter' && opts.onRowOpen && target === cell) {
         event.preventDefault();
         opts.onRowOpen(gridRow);
         return;
@@ -241,21 +241,12 @@ export function useGridNavigation<TData extends RowData>(options: UseGridNavigat
 
       if (event.key === 'Enter' || event.key === 'F2') {
         // Tree nodes and detail panels toggle with Enter unless the cell is editable.
-        if (
-          event.key === 'Enter' &&
-          !gridRow.getIsGrouped() &&
-          cell.querySelector('[data-dg-expander]') &&
-          !editing.isCellEditable(gridRow, columnId)
-        ) {
+        if (event.key === 'Enter' && cell.querySelector('[data-dg-expander]') && !editing.isCellEditable(gridRow, columnId)) {
           event.preventDefault();
           gridRow.toggleExpanded();
           return;
         }
-        if (gridRow.getIsGrouped() || (target.hasAttribute('data-dg-nav-passthrough') && target !== cell)) {
-          if (gridRow.getIsGrouped() && event.key === 'Enter') {
-            event.preventDefault();
-            gridRow.toggleExpanded();
-          }
+        if (target.hasAttribute('data-dg-nav-passthrough') && target !== cell) {
           return;
         }
         if (opts.editTrigger !== 'manual' && editing.isCellEditable(gridRow, columnId)) {
@@ -266,10 +257,7 @@ export function useGridNavigation<TData extends RowData>(options: UseGridNavigat
       }
 
       if (event.key === ' ' && target === cell) {
-        if (gridRow.getIsGrouped()) {
-          event.preventDefault();
-          gridRow.toggleExpanded();
-        } else if (opts.selectionEnabled && gridRow.getCanSelect()) {
+        if (opts.selectionEnabled && gridRow.getCanSelect()) {
           event.preventDefault();
           gridRow.toggleSelected(opts.multiSelect ? undefined : true);
         }

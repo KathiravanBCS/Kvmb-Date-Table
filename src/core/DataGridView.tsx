@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
-import { Loader, LoadingOverlay, useStyles, type Factory } from '@mantine/core';
+import { Loader, LoadingOverlay, useMantineTheme, useStyles, type Factory } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import type { Row, RowData } from '@tanstack/react-table';
 import { useDataGridContext } from './DataGridProvider';
 import type { DataGridProps, DataGridStatusBar, DataGridStylesNames } from './grid.types';
@@ -9,6 +10,7 @@ import { GridHeader } from '../components/header/GridHeader';
 import { GridBody } from '../components/body/GridBody';
 import { GridFooter, hasFooter } from '../components/footer/GridFooter';
 import { GridPagination } from '../components/pagination/GridPagination';
+import { GridCardList } from '../components/cards/GridCardList';
 import { EmptyState, ErrorState, SkeletonRows } from '../components/overlays/GridStates';
 import { computeColumnLayout } from '../features/pinning/pinning';
 import { ColumnManagerPanel } from '../components/toolbar/ColumnManager';
@@ -45,10 +47,11 @@ const classes: Record<DataGridStylesNames, string> = {
   body: 'mdg-tbody',
   row: 'mdg-tr',
   cell: 'mdg-td',
-  groupRow: 'mdg-tr mdg-group-row',
   footer: 'mdg-tr mdg-footer-row',
   footerCell: 'mdg-td mdg-tf',
   pagination: 'mdg-pagination',
+  cardList: 'mdg-card-list',
+  card: 'mdg-card',
   emptyState: 'mdg-state mdg-empty',
   errorState: 'mdg-state mdg-error',
 };
@@ -105,8 +108,21 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
 
   // ---------------------------------------------------------------- rows
   const rows = table.getRowModel().rows;
-  const virtualize = features.virtualization && (props.height !== undefined || props.maxHeight !== undefined);
-  if (features.virtualization && !virtualize && !warnedVirtualization) {
+  const theme = useMantineTheme();
+  const bp = props.cardBreakpoint ?? 'sm';
+  const cardMediaQuery =
+    typeof bp === 'number'
+      ? `(max-width: ${bp}px)`
+      : bp in theme.breakpoints
+        ? `(max-width: ${theme.breakpoints[bp as keyof typeof theme.breakpoints]})`
+        : `(max-width: ${bp})`;
+  const matchesCardBreakpoint = useMediaQuery(cardMediaQuery, false, { getInitialValueInEffect: false });
+  const hasRenderCard = !!props.renderCard;
+  const viewMode = props.viewMode ?? (hasRenderCard ? 'auto' : 'table');
+  const showCards = hasRenderCard && (viewMode === 'card' || (viewMode === 'auto' && matchesCardBreakpoint));
+
+  const virtualize = !showCards && features.virtualization && (props.height !== undefined || props.maxHeight !== undefined);
+  if (!showCards && features.virtualization && !virtualize && !warnedVirtualization) {
     warnedVirtualization = true;
     console.warn('[DataGrid] enableVirtualization requires a `height` or `maxHeight`; rendering all rows.');
   }
@@ -158,7 +174,7 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
     cellSelection,
     rowNavigation: features.rowNavigation,
     onRowCursorMove: (row) => {
-      if (props.activeRowId !== null && props.activeRowId !== undefined && !row.getIsGrouped()) props.onActiveRowChange?.(row.id, row);
+      if (props.activeRowId !== null && props.activeRowId !== undefined) props.onActiveRowChange?.(row.id, row);
     },
     onRowOpen: props.onActiveRowChange ? (row) => props.onActiveRowChange?.(row.id, row) : undefined,
     onCopy: cellSelection.rects.length ? () => void copy(cellSelection.copy) : features.rowNavigation ? copyRow : undefined,
@@ -184,8 +200,8 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
         const target = event.target as HTMLElement;
         p.onRowClick?.(row, event);
         const onControl = !!target.closest('button, input, a, [role="checkbox"], .mdg-editor');
-        if (!onControl && !row.getIsGrouped()) p.onActiveRowChange?.(row.id, row);
-        if (f.selection && p.selectOnRowClick && !row.getIsGrouped() && row.getCanSelect() && !onControl) {
+        if (!onControl) p.onActiveRowChange?.(row.id, row);
+        if (f.selection && p.selectOnRowClick && row.getCanSelect() && !onControl) {
           if (p.selectionMode === 'single') row.toggleSelected(true);
           else selectRowRange(latest.current.table, latest.current.anchor, row, !row.getIsSelected(), event.shiftKey);
         }
@@ -210,17 +226,6 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
         latest.current.nav.moveTo(next);
         latest.current.cellSelection.start(next);
       },
-      renderGroupHeader: props.renderGroupHeader
-        ? (row) => {
-            const columnId = row.groupingColumnId ?? '';
-            return latest.current.props.renderGroupHeader?.({
-              row,
-              columnId,
-              value: row.groupingValue,
-              count: row.getLeafRows().filter((r) => !r.getIsGrouped()).length,
-            });
-          }
-        : undefined,
       renderDetailPanel: props.renderDetailPanel
         ? (row) => latest.current.props.renderDetailPanel?.({ row, table: latest.current.table })
         : undefined,
@@ -228,18 +233,17 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
       getRowStyle: props.getRowStyle ? (row) => latest.current.props.getRowStyle?.(row) : undefined,
       canDragRow: props.canDragRow ? (row) => latest.current.props.canDragRow?.(row) ?? true : undefined,
     }),
-    [latest, !!props.renderGroupHeader, !!props.renderDetailPanel, !!props.getRowClassName, !!props.getRowStyle, !!props.canDragRow], // eslint-disable-line react-hooks/exhaustive-deps
+    [latest, !!props.renderDetailPanel, !!props.getRowClassName, !!props.getRowStyle, !!props.canDragRow], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   // ---------------------------------------------------------------- styles
   const s = (name: DataGridStylesNames) => getStyles(name);
-  const cellStyles = { row: s('row'), cell: s('cell'), groupRow: s('groupRow'), body: s('body') };
-  const classKey = `${cellStyles.row.className}|${cellStyles.cell.className}|${cellStyles.groupRow.className}|${cellStyles.body.className}`;
+  const cellStyles = { row: s('row'), cell: s('cell'), body: s('body') };
+  const classKey = `${cellStyles.row.className}|${cellStyles.cell.className}|${cellStyles.body.className}`;
   const rowClassNames = useMemo(
     () => ({
       row: cellStyles.row.className,
       cell: cellStyles.cell.className,
-      groupRow: cellStyles.groupRow.className,
       body: cellStyles.body.className,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -334,7 +338,7 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
     if ((event.target as Element).closest('input, textarea, a[href], .mdg-editor')) return; // keep the browser's menu
     const position = findCell(event.target);
     const row = position && rows[position.row];
-    if (!position || !row || row.getIsGrouped()) return;
+    if (!position || !row) return;
     event.preventDefault();
     if (cellSelection.enabled && !cellSelection.isSelected(position)) cellSelection.start(position);
     // The keyboard menu key reports no pointer position.
@@ -395,12 +399,9 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
   const headerStyles = { header: s('header'), headerRow: s('headerRow'), headerCell: s('headerCell') };
 
   const gridAriaLabel = props['aria-label'];
-  // Grouped / hierarchical rows follow the treegrid pattern (aria-level, aria-expanded).
-  const tree = table.getState().grouping.length > 0 || !!props.getSubRows;
-  const treeColumnId =
-    props.getSubRows && table.getState().grouping.length === 0
-      ? (props.treeColumnId ?? columnIds.find((id) => !ctx.isInternalColumn(id)))
-      : undefined;
+  // Hierarchical rows (`getSubRows`) follow the treegrid pattern (aria-level, aria-expanded).
+  const tree = !!props.getSubRows;
+  const treeColumnId = props.getSubRows ? (props.treeColumnId ?? columnIds.find((id) => !ctx.isInternalColumn(id))) : undefined;
   const interactive = features.selection || features.editing || features.keyboardNavigation;
   const tableElement = (
     <div
@@ -531,8 +532,6 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
           layout={layout}
           fill={fill}
           ariaRowIndex={headerRowCount + totalRows + 1}
-          labels={labels}
-          locale={props.locale}
           className={s('footer').className}
           cellClassName={s('footerCell').className}
           style={s('footer').style}
@@ -566,6 +565,7 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
         data-fullscreen={fullscreen || undefined}
         data-cell-selection={features.cellSelection || undefined}
         data-row-navigation={features.rowNavigation || undefined}
+        data-view-mode={showCards ? 'card' : 'table'}
       >
         {showToolbar && features.toolbar && <DataGridToolbar<TData> className={s('toolbar').className} style={s('toolbar').style} />}
         {/* Without the built-in toolbar the button to leave full screen has to come from here. */}
@@ -586,7 +586,23 @@ export function DataGridViewInner<TData extends RowData>({ showToolbar, statusBa
               data-has-height={hasHeight || undefined}
               onScroll={props.onLoadMore ? onScroll : undefined}
             >
-              {useDnd ? (
+              {showCards ? (
+                <GridCardList<TData>
+                  rows={rows}
+                  loading={loading}
+                  showSkeleton={showSkeleton}
+                  showEmpty={showEmpty}
+                  preFilteredCount={preFilteredCount}
+                  className={s('cardList').className}
+                  style={s('cardList').style}
+                  cardClassName={s('card').className}
+                  cardStyle={s('card').style}
+                  emptyClassName={s('emptyState').className}
+                  emptyStyle={s('emptyState').style}
+                  errorClassName={s('errorState').className}
+                  errorStyle={s('errorState').style}
+                />
+              ) : useDnd ? (
                 <GridDndProvider table={table} data={props.data} onRowReorder={props.onRowReorder}>
                   {tableElement}
                 </GridDndProvider>

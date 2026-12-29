@@ -24,8 +24,8 @@ export interface ExcelColumnOptions {
  * Data-grid specific column configuration, placed on TanStack's `columnDef.meta`.
  *
  * Standard TanStack options (`enableSorting`, `enableHiding`, `enablePinning`,
- * `enableResizing`, `enableGrouping`, `size`, `minSize`, `maxSize`, `sortingFn`,
- * `aggregationFn`, `aggregatedCell`, `footer`, ...) are used as-is.
+ * `enableResizing`, `size`, `minSize`, `maxSize`, `sortingFn`, `footer`, ...)
+ * are used as-is.
  */
 export interface DataGridColumnMeta<TData extends RowData, TValue> {
   /** Horizontal alignment of header and cells. Defaults to `right` for number filter variants, otherwise `left`. */
@@ -82,16 +82,6 @@ export interface DataGridColumnMeta<TData extends RowData, TValue> {
 
   /** Formats values for display when no `cell` renderer is supplied. */
   format?: (value: TValue, row: Row<TData>) => ReactNode;
-
-  /**
-   * Show the column's `aggregationFn` result in the footer row.
-   * - `true` / `'leaves'`: aggregate the filtered leaf rows (rows without sub rows).
-   * - `'roots'`: aggregate the filtered top-level rows. Use it for tree data whose
-   *   parent rows already carry the totals of their children.
-   */
-  footerAggregation?: boolean | 'leaves' | 'roots';
-  /** Formats the aggregated footer value. */
-  formatAggregate?: (value: unknown) => ReactNode;
 
   /** Export: value written to CSV/Excel. Defaults to the cell value. */
   exportValue?: (row: TData, value: TValue) => unknown;

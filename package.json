@@ -68,6 +68,7 @@
     "access": "public"
   },
   "scripts": {
+    "dev": "vite --config docs/vite.config.ts --host 0.0.0.0 --port 3000",
     "build": "npm run clean && npm run build:types && rollup -c && npm run clean:types",
     "build:types": "tsc -p tsconfig.build.json",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
@@ -80,8 +81,8 @@
     "test:e2e": "playwright test",
     "test:package": "node scripts/verify-package.mjs",
     "check:exports": "publint --pack npm && attw --pack . --profile node16 --exclude-entrypoints styles.css",
-    "playground": "vite --config docs/vite.config.ts",
-    "docs:dev": "vite --config docs/vite.config.ts",
+    "playground": "vite --config docs/vite.config.ts --host 0.0.0.0 --port 3000",
+    "docs:dev": "vite --config docs/vite.config.ts --host 0.0.0.0 --port 3000",
     "docs:build": "vite build --config docs/vite.config.ts",
     "bench": "vitest run --config tests/bench/vitest.config.ts --reporter=verbose",
     "prepublishOnly": "npm run typecheck && npm run test && npm run build",

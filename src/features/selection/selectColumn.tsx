@@ -92,7 +92,6 @@ export function createSelectColumn<TData extends RowData>(mode: 'single' | 'mult
     enableResizing: false,
     enableColumnFilter: false,
     enableGlobalFilter: false,
-    enableGrouping: false,
     enablePinning: false,
     meta: { align: 'center', exportable: false, editable: false, locked: true },
   };

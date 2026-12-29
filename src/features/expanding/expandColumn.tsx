@@ -28,7 +28,6 @@ export function createExpandColumn<TData extends RowData>(): ColumnDef<TData, un
     enableResizing: false,
     enableColumnFilter: false,
     enableGlobalFilter: false,
-    enableGrouping: false,
     enablePinning: false,
     meta: { align: 'center', exportable: false, editable: false, locked: true },
   };

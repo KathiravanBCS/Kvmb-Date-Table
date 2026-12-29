@@ -30,10 +30,10 @@ const taskColumns: ColumnDef<WorkloadTask>[] = [
       );
     },
   },
-  { accessorKey: 'hours', header: 'Hours', size: 90, aggregationFn: 'sum', meta: { align: 'right' } },
+  { accessorKey: 'hours', header: 'Hours', size: 90, meta: { align: 'right' } },
 ];
 
-/** Detail panel: one card per engagement with its tasks grouped by service item. */
+/** Detail panel: one card per engagement listing its tasks. */
 function EngagementPanel({ resource }: { resource: Resource }) {
   return (
     <Stack gap="sm">
@@ -53,9 +53,6 @@ function EngagementPanel({ resource }: { resource: Resource }) {
           <DataGrid<WorkloadTask>
             data={engagement.tasks}
             columns={taskColumns}
-            defaultGrouping={['serviceItem']}
-            defaultExpanded
-            enableGrouping
             enableToolbar={false}
             density="compact"
             aria-label={`Tasks for ${engagement.name}`}

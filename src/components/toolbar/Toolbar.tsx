@@ -5,7 +5,7 @@ import { GlobalSearch } from './GlobalSearch';
 import { FilterBuilderButton } from './FilterBuilderButton';
 import { ColumnManager } from './ColumnManager';
 import { FullscreenButton } from '../../features/fullscreen/FullscreenButton';
-import { DensityMenu, ExportMenu, GroupingBar, SelectionBar } from './ToolbarMenus';
+import { DensityMenu, ExportMenu, SelectionBar, TreeExpandControls } from './ToolbarMenus';
 import { FilterChips } from './FilterChips';
 
 export interface DataGridToolbarProps {
@@ -44,7 +44,7 @@ export function DataGridToolbar<TData extends RowData>({ className, style }: Dat
         </Group>
       </Group>
       {(props.showFilterChips ?? true) && <FilterChips<TData> />}
-      <GroupingBar<TData> />
+      <TreeExpandControls<TData> />
       {features.selection && <SelectionBar<TData> />}
     </div>
   );

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState 
 import {
   getCoreRowModel,
   getExpandedRowModel,
-  getGroupedRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
@@ -12,7 +11,6 @@ import {
   type ColumnSizingState,
   type ExpandedState,
   type FilterFn,
-  type GroupingState,
   type PaginationState,
   type Row,
   type RowData,
@@ -58,7 +56,7 @@ import { createDragColumn } from '../features/drag-drop/dragColumn';
 import { createActionsColumn } from '../features/editing/actionsColumn';
 import { createExpandColumn } from '../features/expanding/expandColumn';
 import { copyToClipboard } from '../export/clipboard';
-import { DefaultAggregatedCell, DefaultCell } from '../components/cells/DefaultCell';
+import { DefaultCell } from '../components/cells/DefaultCell';
 import { useCellSelection, type CellSelection } from '../features/cell-selection/useCellSelection';
 import {
   getCollapsibleGroups,
@@ -77,22 +75,8 @@ function defaultGetRowId<TData>(row: TData, index: number, parent?: Row<TData>):
   return parent ? `${parent.id}.${index}` : String(index);
 }
 
-function stringifyForSearch(value: unknown): string {
-  if (value === null || value === undefined) return '';
-  if (Array.isArray(value)) return value.map(stringifyForSearch).join(' ');
-  if (value instanceof Date) return value.toISOString();
-  if (typeof value === 'object') return '';
-  return String(value);
-}
-
-const globalSearchFilterFn: FilterFn<unknown> = (row, columnId, filterValue) => {
-  const search = String(filterValue ?? '')
-    .trim()
-    .toLowerCase();
-  if (!search) return true;
-  return stringifyForSearch(row.getValue(columnId)).toLowerCase().includes(search);
-};
-globalSearchFilterFn.autoRemove = (value) => !value;
+const passThroughGlobalFilterFn: FilterFn<unknown> = () => true;
+passThroughGlobalFilterFn.autoRemove = (value) => !value;
 
 export interface DataGridContextValue<TData extends RowData> {
   table: Table<TData>;
@@ -112,7 +96,6 @@ export interface DataGridContextValue<TData extends RowData> {
     ordering: boolean;
     pinning: boolean;
     hiding: boolean;
-    grouping: boolean;
     editing: boolean;
     virtualization: boolean;
     rowDragging: boolean;
@@ -180,7 +163,6 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
     ordering: props.enableColumnOrdering ?? false,
     pinning: props.enableColumnPinning ?? false,
     hiding: props.enableHiding ?? true,
-    grouping: props.enableGrouping ?? false,
     editing: props.enableEditing ?? false,
     virtualization: props.enableVirtualization ?? false,
     rowDragging: props.enableRowDragging ?? false,
@@ -201,7 +183,6 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
       features.filterBuilder ||
       features.hiding ||
       features.export ||
-      features.grouping ||
       features.fullscreen ||
       !!props.toolbarActions ||
       !!props.renderToolbar);
@@ -293,11 +274,6 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
   );
   const selectionAnchorRef = useRef<string | null>(null);
 
-  const [grouping, setGroupingRaw] = useControllableState<GroupingState>(
-    props.grouping,
-    props.onGroupingChange,
-    () => persisted.grouping ?? props.defaultGrouping ?? [],
-  );
   const [expanded, setExpanded] = useControllableState<ExpandedState>(
     props.expanded,
     props.onExpandedChange,
@@ -330,13 +306,6 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
     },
     [setGlobalFilterRaw, resetPageIndex],
   );
-  const setGrouping = useCallback(
-    (updater: Updater<GroupingState>) => {
-      setGroupingRaw(updater);
-      resetPageIndex();
-    },
-    [setGroupingRaw, resetPageIndex],
-  );
 
   // Internal columns are always pinned (left: drag/select, right: actions) but are
   // kept out of the user-facing pinning state.
@@ -366,11 +335,13 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
   // ---------------------------------------------------------------- filtering
   const registry = useMemo(() => createOperatorRegistry(props.filterOperators), [props.filterOperators]);
   const activeFilterCount = useMemo(() => getActiveConditions(filterModel, registry).length, [filterModel, registry]);
-  const filterSource = useLatestRef({ model: filterModel, registry });
+  const hasCustomGlobalFilterFn = !!props.tableOptions?.globalFilterFn;
+  const filterSource = useLatestRef({ model: filterModel, registry, useMultiTerm: !hasCustomGlobalFilterFn });
   const [filteredRowModelFactory] = useState(() =>
     getAdvancedFilteredRowModel<TData>({
       getModel: () => filterSource.current.model,
       getRegistry: () => filterSource.current.registry,
+      useMultiTermGlobalSearch: () => filterSource.current.useMultiTerm,
     }),
   );
 
@@ -399,7 +370,7 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
   }, [props.data, editing.overrides]);
 
   // ---------------------------------------------------------------- columns
-  const rowDragDisabled = sorting.length > 0 || grouping.length > 0;
+  const rowDragDisabled = sorting.length > 0;
   const detailPanel = !!props.renderDetailPanel;
   const showSelectionColumn = selectionEnabled && (props.showSelectionColumn ?? true);
   const rowEditActions = features.editing && props.editMode === 'row';
@@ -415,7 +386,7 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
   }, [features.rowDragging, showSelectionColumn, props.selectionMode, detailPanel, props.columns, rowEditActions, hasRowActions]);
 
   const defaultColumn = useMemo<Partial<ColumnDef<TData, unknown>>>(
-    () => ({ minSize: 48, size: 160, maxSize: 2000, cell: DefaultCell, aggregatedCell: DefaultAggregatedCell, ...props.defaultColumn }),
+    () => ({ minSize: 48, size: 160, maxSize: 2000, cell: DefaultCell, ...props.defaultColumn }),
     [props.defaultColumn],
   );
 
@@ -436,7 +407,6 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
       columnOrder,
       columnSizing,
       columnPinning: effectivePinning,
-      grouping,
       expanded,
     },
     onSortingChange: setSorting,
@@ -447,15 +417,13 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
     onColumnOrderChange: setColumnOrder,
     onColumnSizingChange: setColumnSizing,
     onColumnPinningChange: setColumnPinning,
-    onGroupingChange: setGrouping,
     onExpandedChange: setExpanded,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: filteredRowModelFactory,
     getSortedRowModel: getSortedRowModel(),
-    getGroupedRowModel: getGroupedRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
     getPaginationRowModel: features.pagination ? getPaginationRowModel() : undefined,
-    globalFilterFn: globalSearchFilterFn as FilterFn<TData>,
+    globalFilterFn: passThroughGlobalFilterFn as FilterFn<TData>,
     getColumnCanGlobalFilter: (column) => !!column.accessorFn && !isInternalColumnId(column.id),
     enableSorting: features.sorting,
     enableMultiSort: props.enableMultiSort ?? true,
@@ -469,16 +437,13 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
     columnResizeMode: 'onChange',
     enablePinning: features.pinning,
     enableHiding: features.hiding,
-    enableGrouping: features.grouping,
     enableRowSelection: typeof enableRowSelectionOption === 'function' ? enableRowSelectionOption : selectionEnabled,
     enableMultiRowSelection: (props.selectionMode ?? 'multiple') === 'multiple',
     enableSubRowSelection: (props.selectionMode ?? 'multiple') === 'multiple',
     enableExpanding: true,
-    groupedColumnMode: 'reorder',
     manualSorting: props.manualSorting,
     manualFiltering: props.manualFiltering,
     manualPagination: props.manualPagination,
-    manualGrouping: props.manualGrouping,
     rowCount: props.manualPagination ? props.rowCount : undefined,
     autoResetPageIndex: false,
     autoResetExpanded: false,
@@ -535,7 +500,6 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
         columnSizing,
         columnPinning,
         collapsedColumnGroups: collapsedState,
-        grouping,
         density,
       });
     }, 300);
@@ -553,7 +517,6 @@ export function useDataGrid<TData extends RowData>(props: DataGridProps<TData>):
     columnSizing,
     columnPinning,
     collapsedState,
-    grouping,
     density,
   ]);
 

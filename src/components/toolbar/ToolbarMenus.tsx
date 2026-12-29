@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ActionIcon, Button, Group, Menu, Text, Tooltip } from '@mantine/core';
-import { RemovableChip } from './Chip';
 import {
   IconCheck,
   IconChevronsDown,
@@ -15,7 +14,6 @@ import type { RowData } from '@tanstack/react-table';
 import { useDataGridContext } from '../../core/DataGridProvider';
 import type { GridDensity } from '../../core/grid.types';
 import { exportToCsv } from '../../export/csv';
-import { getColumnLabel } from '../../utils/columns';
 
 export function DensityMenu<TData extends RowData>() {
   const { density, setDensity, labels } = useDataGridContext<TData>();
@@ -114,51 +112,6 @@ export function ExportMenu<TData extends RowData>() {
   );
 }
 
-/** Chips for the active grouping, with expand/collapse all (also shown for tree data). */
-export function GroupingBar<TData extends RowData>() {
-  const { table, labels, props } = useDataGridContext<TData>();
-  const grouping = table.getState().grouping;
-  if (!grouping.length && !props.getSubRows) return null;
-  return (
-    <Group gap={6} className="mdg-grouping-bar" aria-label={grouping.length ? labels.groupedBy : undefined}>
-      {grouping.length > 0 && (
-        <Text size="xs" className="mdg-muted">
-          {labels.groupedBy}
-        </Text>
-      )}
-      {grouping.map((id) => {
-        const column = table.getColumn(id);
-        const label = column ? getColumnLabel(column) : id;
-        return (
-          <RemovableChip key={id} removeLabel={`${labels.ungroup}: ${label}`} onRemove={() => column?.toggleGrouping()}>
-            {label}
-          </RemovableChip>
-        );
-      })}
-      <Button
-        color="gray"
-        c="var(--mantine-color-text)"
-        size="compact-xs"
-        variant="subtle"
-        leftSection={<IconChevronsDown size={12} />}
-        onClick={() => table.toggleAllRowsExpanded(true)}
-      >
-        {labels.expandAll}
-      </Button>
-      <Button
-        color="gray"
-        c="var(--mantine-color-text)"
-        size="compact-xs"
-        variant="subtle"
-        leftSection={<IconChevronsUp size={12} />}
-        onClick={() => table.toggleAllRowsExpanded(false)}
-      >
-        {labels.collapseAll}
-      </Button>
-    </Group>
-  );
-}
-
 /** Selection summary, "select all filtered" shortcut and consumer bulk actions. */
 export function SelectionBar<TData extends RowData>() {
   const { table, labels, props, features, api } = useDataGridContext<TData>();
@@ -198,6 +151,36 @@ export function SelectionBar<TData extends RowData>() {
         table,
         clearSelection: api.clearSelection,
       })}
+    </Group>
+  );
+}
+
+/** Expand/collapse controls for hierarchical tree grids (`getSubRows`). */
+export function TreeExpandControls<TData extends RowData>() {
+  const { labels, props, api } = useDataGridContext<TData>();
+  if (!props.getSubRows) return null;
+  return (
+    <Group gap={4}>
+      <Button
+        size="compact-xs"
+        variant="subtle"
+        color="gray"
+        c="var(--mantine-color-text)"
+        leftSection={<IconChevronsDown size={14} />}
+        onClick={() => api.expandAll()}
+      >
+        {labels.expandAll}
+      </Button>
+      <Button
+        size="compact-xs"
+        variant="subtle"
+        color="gray"
+        c="var(--mantine-color-text)"
+        leftSection={<IconChevronsUp size={14} />}
+        onClick={() => api.collapseAll()}
+      >
+        {labels.collapseAll}
+      </Button>
     </Group>
   );
 }

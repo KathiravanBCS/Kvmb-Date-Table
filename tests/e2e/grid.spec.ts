@@ -5,8 +5,8 @@ test('virtualizes 100,000 rows and keeps the DOM small while scrolling', async (
   await openPage(page, 'virtualization');
   const start = Date.now();
   await page.getByText('100,000 rows', { exact: true }).click();
-  // header + 100,000 rows + aggregate footer
-  await expect(grid(page)).toHaveAttribute('aria-rowcount', '100002');
+  // header + 100,000 rows
+  await expect(grid(page)).toHaveAttribute('aria-rowcount', '100001');
   const switchMs = Date.now() - start;
   const rowsInDom = await grid(page).locator('.mdg-tbody [role="row"]').count();
   expect(rowsInDom).toBeLessThan(60);
@@ -165,9 +165,9 @@ test('table recipes: detail panels, tree rows, spanning headers and copy to clip
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openPage(page, 'recipes');
 
-  // Master / detail: the first resource starts expanded with a nested grouped grid.
+  // Master / detail: the first resource starts expanded with a nested task grid.
   const workload = page.getByRole('grid', { name: 'Resource workload' });
-  await expect(workload.getByRole('treegrid', { name: /Tasks for/ }).first()).toBeVisible();
+  await expect(workload.getByRole('grid', { name: /Tasks for/ }).first()).toBeVisible();
   const panel = workload.locator('.mdg-detail-row').first();
   const next = workload.locator('.mdg-row-wrap').nth(1);
   const panelBox = (await panel.boundingBox())!;
@@ -192,11 +192,11 @@ test('table recipes: detail panels, tree rows, spanning headers and copy to clip
   expect(Math.abs(nameBox!.y - groupBox!.y)).toBeLessThan(1);
 
   // Copy to clipboard from the export menu of the invoice demo.
-  const invoices = page.locator('.mdg-root', { has: page.getByRole('treegrid', { name: 'Invoice outstanding by aging' }) });
+  const invoices = page.locator('.mdg-root', { has: page.getByRole('grid', { name: 'Invoice outstanding by aging' }) });
   await invoices.getByRole('button', { name: 'Export' }).click();
   await page.getByRole('menuitem', { name: 'Copy to clipboard' }).click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('INV-2026-');
   const text = await page.evaluate(() => navigator.clipboard.readText());
-  expect(text.split('\n')[0]).toBe('Invoice\tCustomer\tInvoiced\tDue\tDays late\tAmount\tOutstanding');
+  expect(text.split('\n')[0]).toBe('Aging\tInvoice\tCustomer\tInvoiced\tDue\tDays late\tAmount\tOutstanding');
   expect(text.trim().split('\n')).toHaveLength(37);
 });

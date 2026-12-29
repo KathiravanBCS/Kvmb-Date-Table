@@ -1,13 +1,12 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActionIcon,
   AppShell,
-  Badge,
   Group,
-  NavLink,
   ScrollArea,
+  Stack,
   Text,
-  Title,
+  TextInput,
   Tooltip,
   UnstyledButton,
   em,
@@ -22,94 +21,48 @@ import {
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,
   IconMoon,
+  IconSearch,
   IconSun,
   IconTable,
+  IconX,
 } from '@tabler/icons-react';
-import { GettingStartedPage } from './pages/GettingStarted';
-import {
-  AccessibilityPage,
-  ColumnManagementPage,
-  ColumnsPage,
-  DragDropPage,
-  EditingPage,
-  ExportPage,
-  ExternalToolbarPage,
-  FilteringPage,
-  GroupingPage,
-  PaginationPage,
-  PersistencePage,
-  SelectionPage,
-  ServerSidePage,
-  SortingPage,
-  SpreadsheetPage,
-  ThemingPage,
-  VirtualizationPage,
-} from './pages/FeaturePages';
-import { ApiPage, MigrationPage, TroubleshootingPage } from './pages/ReferencePages';
-import { RecipesPage } from './pages/RecipesPage';
+import { docSections, getPageBySlug } from './docsConfig';
+import { DocsSearchModal } from './components/DocsSearchModal';
 import { TableOfContents } from './components/TableOfContents';
 
-interface PageEntry {
-  slug: string;
-  label: string;
-  component: ComponentType;
-}
-
-const sections: { label: string; pages: PageEntry[] }[] = [
-  { label: 'Introduction', pages: [{ slug: 'getting-started', label: 'Getting started', component: GettingStartedPage }] },
-  {
-    label: 'Features',
-    pages: [
-      { slug: 'columns', label: 'Column definitions', component: ColumnsPage },
-      { slug: 'sorting', label: 'Sorting', component: SortingPage },
-      { slug: 'filtering', label: 'Advanced filtering', component: FilteringPage },
-      { slug: 'pagination', label: 'Pagination', component: PaginationPage },
-      { slug: 'editing', label: 'Inline editing', component: EditingPage },
-      { slug: 'grouping', label: 'Grouping & aggregation', component: GroupingPage },
-      { slug: 'recipes', label: 'Table recipes', component: RecipesPage },
-      { slug: 'virtualization', label: 'Virtualization', component: VirtualizationPage },
-      { slug: 'external-toolbar', label: 'External toolbar & status bar', component: ExternalToolbarPage },
-      { slug: 'selection', label: 'Row selection', component: SelectionPage },
-      { slug: 'column-management', label: 'Column management', component: ColumnManagementPage },
-      { slug: 'spreadsheet', label: 'Spreadsheet tools', component: SpreadsheetPage },
-      { slug: 'drag-and-drop', label: 'Drag & drop', component: DragDropPage },
-      { slug: 'export', label: 'CSV & Excel export', component: ExportPage },
-      { slug: 'server-side', label: 'Server-side data', component: ServerSidePage },
-      { slug: 'theming', label: 'Mantine themes', component: ThemingPage },
-      { slug: 'persistence', label: 'State persistence', component: PersistencePage },
-      { slug: 'accessibility', label: 'Accessibility', component: AccessibilityPage },
-    ],
-  },
-  {
-    label: 'Reference',
-    pages: [
-      { slug: 'api', label: 'API reference', component: ApiPage },
-      { slug: 'migration', label: 'Migration guides', component: MigrationPage },
-      { slug: 'troubleshooting', label: 'Troubleshooting', component: TroubleshootingPage },
-    ],
-  },
-];
-
-const allPages = sections.flatMap((s) => s.pages);
 const sectionId = (label: string) => `docs-nav-${label.toLowerCase().replace(/\W+/g, '-')}`;
 const readSlug = () => window.location.hash.replace(/^#\/?/, '') || 'getting-started';
 
 export function App() {
   const [slug, setSlug] = useState(readSlug);
+  const [searchOpened, setSearchOpened] = useState(false);
+  const [navFilter, setNavFilter] = useState('');
   const theme = useMantineTheme();
   const mobile = useMediaQuery(`(max-width: ${em(theme.breakpoints.sm)})`) ?? false;
-  // Mobile: drawer closed by default. Desktop: sidebar shown unless the reader hid it.
   const [mobileOpened, setMobileOpened] = useState(false);
   const [desktopHidden, setDesktopHidden] = useLocalStorage({ key: 'docs-nav-hidden', defaultValue: false });
   const [collapsedSections, setCollapsedSections] = useLocalStorage<string[]>({ key: 'docs-nav-collapsed', defaultValue: [] });
+
   const navVisible = mobile ? mobileOpened : !desktopHidden;
   const toggleNav = () => (mobile ? setMobileOpened((o) => !o) : setDesktopHidden((h) => !h));
-  const close = () => setMobileOpened(false);
+  const closeMobile = () => setMobileOpened(false);
   const toggleSection = (label: string) =>
     setCollapsedSections((list) => (list.includes(label) ? list.filter((l) => l !== label) : [...list, label]));
-  useHotkeys([['mod+B', toggleNav]]);
+
+  useHotkeys([
+    ['mod+B', toggleNav],
+    ['mod+K', () => setSearchOpened(true)],
+  ]);
+
   const { toggleColorScheme } = useMantineColorScheme();
   const scheme = useComputedColorScheme('light');
+
+  const navigate = (nextSlug: string) => {
+    window.location.hash = `#/${nextSlug}`;
+    setSlug(nextSlug);
+    closeMobile();
+    window.scrollTo({ top: 0 });
+  };
 
   useEffect(() => {
     const onHash = () => {
@@ -120,34 +73,48 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  const page = allPages.find((p) => p.slug === slug) ?? allPages[0];
+  const page = getPageBySlug(slug);
   const Current = page.component;
 
   useEffect(() => {
     document.title = `${page.label} · React Data Grid for Mantine`;
   }, [page.label]);
 
-  // Navigating to a page inside a collapsed section opens that section.
-  const currentSection = sections.find((sec) => sec.pages.includes(page))?.label;
+  // Navigating to a page inside a collapsed section automatically opens that section.
+  const currentSection = page.section;
   useEffect(() => {
-    if (currentSection) setCollapsedSections((list) => (list.includes(currentSection) ? list.filter((l) => l !== currentSection) : list));
+    if (currentSection) {
+      setCollapsedSections((list) => (list.includes(currentSection) ? list.filter((l) => l !== currentSection) : list));
+    }
   }, [currentSection, setCollapsedSections]);
+
+  const filteredSections = useMemo(() => {
+    const q = navFilter.trim().toLowerCase();
+    if (!q) return docSections;
+    return docSections
+      .map((sec) => ({
+        ...sec,
+        pages: sec.pages.filter((p) => `${p.label} ${p.description} ${(p.keywords ?? []).join(' ')}`.toLowerCase().includes(q)),
+      }))
+      .filter((sec) => sec.pages.length > 0);
+  }, [navFilter]);
 
   const navLabel = `${navVisible ? 'Hide' : 'Show'} navigation`;
 
   return (
     <AppShell
       header={{ height: 60 }}
-      navbar={{ width: 280, breakpoint: 'sm', collapsed: { mobile: !mobileOpened, desktop: desktopHidden } }}
-      padding="xl"
-      transitionDuration={150}
+      navbar={{ width: 276, breakpoint: 'sm', collapsed: { mobile: !mobileOpened, desktop: desktopHidden } }}
+      padding={0}
+      transitionDuration={160}
     >
-      <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between">
-          <Group gap="xs">
-            <Tooltip label={`${navLabel} (Ctrl+B)`} position="bottom-start">
+      <AppShell.Header className="docs-header">
+        <div className="docs-header-inner">
+          <Group gap="sm" wrap="nowrap">
+            <Tooltip label={`${navLabel} (Ctrl+B)`} position="bottom-start" withArrow>
               <ActionIcon
-                variant="default"
+                variant="subtle"
+                color="gray"
                 size="lg"
                 onClick={toggleNav}
                 aria-label={navLabel}
@@ -155,19 +122,51 @@ export function App() {
                 aria-controls="docs-navigation"
                 data-testid="nav-toggle"
               >
-                {navVisible ? <IconLayoutSidebarLeftCollapse size={18} /> : <IconLayoutSidebarLeftExpand size={18} />}
+                {navVisible ? <IconLayoutSidebarLeftCollapse size={19} /> : <IconLayoutSidebarLeftExpand size={19} />}
               </ActionIcon>
             </Tooltip>
-            <IconTable size={22} aria-hidden />
-            <Title order={4} component="span">
-              @kvmb/react-data-grid
-            </Title>
-            <Badge variant="default" radius="sm" visibleFrom="xs">
-              v0.2.0
-            </Badge>
+
+            <a href="#/getting-started" className="docs-brand">
+              <span className="docs-brand-mark" aria-hidden="true">
+                <IconTable size={17} stroke={2} />
+              </span>
+              <span className="docs-brand-text">@kvmb/react-data-grid</span>
+            </a>
           </Group>
-          <Group gap="xs">
-            <Tooltip label={`Switch to ${scheme === 'dark' ? 'light' : 'dark'} mode`}>
+
+          <nav className="docs-top-nav" aria-label="Primary">
+            <a
+              href="#/getting-started"
+              className="docs-top-link"
+              data-active={page.section === 'Introduction' || page.section === 'Features' ? (page.slug !== 'recipes' || undefined) : undefined}
+            >
+              Docs
+            </a>
+            <a href="#/recipes" className="docs-top-link" data-active={page.slug === 'recipes' || undefined}>
+              Recipes
+            </a>
+            <a href="#/api" className="docs-top-link" data-active={page.slug === 'api' || undefined}>
+              API
+            </a>
+            <a href="#/theming" className="docs-top-link" data-active={page.slug === 'theming' || undefined}>
+              Theming
+            </a>
+          </nav>
+
+          <Group gap={8} wrap="nowrap">
+            <UnstyledButton
+              className="docs-search-trigger"
+              onClick={() => setSearchOpened(true)}
+              aria-label="Search documentation (Ctrl+K)"
+            >
+              <Group gap={8} wrap="nowrap">
+                <IconSearch size={14} stroke={1.8} />
+                <span className="docs-search-trigger-label">Search docs…</span>
+              </Group>
+              <span className="docs-kbd docs-search-trigger-kbd">Ctrl K</span>
+            </UnstyledButton>
+
+            <Tooltip label={`Switch to ${scheme === 'dark' ? 'light' : 'dark'} mode`} withArrow>
               <ActionIcon
                 variant="default"
                 size="lg"
@@ -178,58 +177,109 @@ export function App() {
                 {scheme === 'dark' ? <IconSun size={18} /> : <IconMoon size={18} />}
               </ActionIcon>
             </Tooltip>
-            <ActionIcon
-              component="a"
-              href="https://github.com/KathiravanBCS/kvmb-data-table"
-              variant="default"
-              size="lg"
-              aria-label="GitHub repository"
-            >
-              <IconBrandGithub size={18} />
-            </ActionIcon>
+
+            <Tooltip label="GitHub repository" withArrow>
+              <ActionIcon
+                component="a"
+                href="https://github.com/KathiravanBCS/kvmb-data-table"
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="default"
+                size="lg"
+                aria-label="GitHub repository"
+              >
+                <IconBrandGithub size={18} />
+              </ActionIcon>
+            </Tooltip>
           </Group>
-        </Group>
+        </div>
       </AppShell.Header>
+
       <AppShell.Navbar id="docs-navigation" aria-label="Documentation" className="docs-navbar">
-        <ScrollArea type="hover" scrollbarSize={6} px="md" py="sm" h="100%">
-          {sections.map((section) => {
-            const open = !collapsedSections.includes(section.label);
-            const id = sectionId(section.label);
-            return (
-              <div key={section.label}>
-                <UnstyledButton
-                  className="docs-nav-section"
-                  onClick={() => toggleSection(section.label)}
-                  aria-expanded={open}
-                  aria-controls={open ? id : undefined}
-                  data-collapsed={!open || undefined}
-                >
-                  <IconChevronDown size={14} className="docs-nav-chevron" aria-hidden />
-                  <Text component="span" fw={700} size="sm">
-                    {section.label}
-                  </Text>
-                </UnstyledButton>
-                {open && (
-                  <div id={id}>
-                    {section.pages.map((p) => (
-                      <NavLink
-                        key={p.slug}
-                        href={`#/${p.slug}`}
-                        label={p.label}
-                        active={p.slug === page.slug}
-                        className="docs-nav-link"
-                        onClick={close}
-                        aria-current={p.slug === page.slug ? 'page' : undefined}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+        <div className="docs-nav-filter-wrap">
+          <TextInput
+            value={navFilter}
+            onChange={(e) => setNavFilter(e.currentTarget.value)}
+            placeholder="Filter pages…"
+            leftSection={<IconSearch size={14} />}
+            rightSection={
+              navFilter ? (
+                <ActionIcon variant="subtle" color="gray" size="xs" onClick={() => setNavFilter('')} aria-label="Clear filter">
+                  <IconX size={12} />
+                </ActionIcon>
+              ) : null
+            }
+            size="xs"
+            aria-label="Filter navigation pages"
+          />
+        </div>
+
+        <ScrollArea type="hover" scrollbarSize={6} px={10} py={6} flex={1}>
+          {filteredSections.length === 0 ? (
+            <Stack align="center" gap={4} py="xl">
+              <Text size="xs" c="dimmed">
+                No pages match “{navFilter}”
+              </Text>
+            </Stack>
+          ) : (
+            filteredSections.map((section) => {
+              const forceOpen = navFilter.trim().length > 0;
+              const open = forceOpen || !collapsedSections.includes(section.label);
+              const id = sectionId(section.label);
+              return (
+                <div key={section.label}>
+                  <UnstyledButton
+                    className="docs-nav-section"
+                    onClick={() => toggleSection(section.label)}
+                    aria-expanded={open}
+                    aria-controls={open ? id : undefined}
+                    data-collapsed={!open || undefined}
+                  >
+                    <Text component="span" fw={700} size="xs">
+                      {section.label}
+                    </Text>
+                    <IconChevronDown size={14} className="docs-nav-chevron" aria-hidden />
+                  </UnstyledButton>
+
+                  {open && (
+                    <div id={id} className="docs-nav-list">
+                      {section.pages.map((p) => (
+                        <UnstyledButton
+                          key={p.slug}
+                          component="a"
+                          href={`#/${p.slug}`}
+                          className="docs-nav-link"
+                          data-active={p.slug === page.slug || undefined}
+                          onClick={closeMobile}
+                          aria-current={p.slug === page.slug ? 'page' : undefined}
+                        >
+                          {p.label}
+                        </UnstyledButton>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
         </ScrollArea>
+
+        <div className="docs-nav-footer">
+          <Group justify="space-between">
+            <span>v0.2.0 · MIT</span>
+            <a
+              href="https://github.com/KathiravanBCS/kvmb-data-table"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: 'var(--docs-text-muted)', textDecoration: 'none' }}
+            >
+              GitHub
+            </a>
+          </Group>
+        </div>
       </AppShell.Navbar>
-      <AppShell.Main>
+
+      <AppShell.Main className="docs-main">
         <div className="docs-layout">
           <div className="docs-content">
             <Current key={page.slug} />
@@ -237,6 +287,8 @@ export function App() {
           <TableOfContents pageKey={page.slug} />
         </div>
       </AppShell.Main>
+
+      <DocsSearchModal opened={searchOpened} onClose={() => setSearchOpened(false)} onNavigate={navigate} />
     </AppShell>
   );
 }

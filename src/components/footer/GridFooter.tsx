@@ -1,48 +1,22 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { flexRender, type Column, type Header, type RowData, type Table } from '@tanstack/react-table';
+import { flexRender, type Header, type RowData, type Table } from '@tanstack/react-table';
 import type { ColumnLayoutItem } from '../../features/pinning/pinning';
 import { getCellLayoutStyle } from '../../features/pinning/pinning';
 import { getColumnAlign } from '../../utils/columns';
-import type { DataGridLabels } from '../../core/grid.defaults';
-import { formatPercent } from '../../utils/formatters';
-import { formatDisplayValue, isPercentNumber } from '../cells/DefaultCell';
 
 export interface GridFooterProps<TData extends RowData> {
   table: Table<TData>;
   layout: ColumnLayoutItem[];
   fill: boolean;
   ariaRowIndex: number;
-  labels: DataGridLabels;
-  locale?: string;
   className: string;
   cellClassName: string;
   style?: CSSProperties;
   cellStyle?: CSSProperties;
 }
 
-/**
- * Computes a column's aggregation over the filtered (pre-pagination) rows:
- * every leaf row, or only the top-level rows (`scope: 'roots'`, for tree data).
- */
-export function computeColumnAggregate<TData extends RowData>(
-  table: Table<TData>,
-  column: Column<TData, unknown>,
-  scope: 'leaves' | 'roots' = 'leaves',
-): unknown {
-  const fn = column.getAggregationFn();
-  if (!fn) return undefined;
-  const filtered = table.getFilteredRowModel();
-  const rows = scope === 'roots' ? filtered.rows : filtered.flatRows.filter((r) => !r.getIsGrouped() && r.subRows.length === 0);
-  return fn(column.id, rows, rows);
-}
-
-function aggregationName<TData extends RowData>(column: Column<TData, unknown>): string | undefined {
-  const fn = column.columnDef.aggregationFn;
-  return typeof fn === 'string' ? fn : undefined;
-}
-
 export function hasFooter<TData extends RowData>(table: Table<TData>): boolean {
-  return table.getAllLeafColumns().some((c) => c.columnDef.footer || c.columnDef.meta?.footerAggregation);
+  return table.getAllLeafColumns().some((c) => c.columnDef.footer);
 }
 
 export function GridFooter<TData extends RowData>({
@@ -50,8 +24,6 @@ export function GridFooter<TData extends RowData>({
   layout,
   fill,
   ariaRowIndex,
-  labels,
-  locale,
   className,
   cellClassName,
   style,
@@ -72,21 +44,6 @@ export function GridFooter<TData extends RowData>({
           let content: ReactNode = null;
           if (column && header && column.columnDef.footer) {
             content = flexRender(column.columnDef.footer, header.getContext());
-          } else if (column?.columnDef.meta?.footerAggregation) {
-            const value = computeColumnAggregate(table, column, column.columnDef.meta.footerAggregation === 'roots' ? 'roots' : 'leaves');
-            const format = column.columnDef.meta.formatAggregate;
-            const name = aggregationName(column);
-            const prefix = name ? labels.aggregateLabels[name] : undefined;
-            content = (
-              <>
-                {prefix && <span className="mdg-aggregate-label">{prefix}: </span>}
-                {format
-                  ? format(value)
-                  : isPercentNumber(column.columnDef.meta.filterVariant, value)
-                    ? formatPercent(value, locale)
-                    : formatDisplayValue(Array.isArray(value) ? value.join(' – ') : value, labels.trueLabel, labels.falseLabel, locale)}
-              </>
-            );
           }
           return (
             <div

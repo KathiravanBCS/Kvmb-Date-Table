@@ -25,7 +25,7 @@ export interface GridBodyProps<TData extends RowData> {
   labels: DataGridLabels;
   locale?: string;
   handlers: RowHandlers<TData>;
-  classNames: { body: string; row: string; cell: string; groupRow: string };
+  classNames: { body: string; row: string; cell: string };
   styles: { body?: CSSProperties; row?: CSSProperties; cell?: CSSProperties };
   rowStyles: { row?: CSSProperties; cell?: CSSProperties };
   virtualize: boolean;

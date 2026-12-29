@@ -2,7 +2,6 @@ import type {
   ColumnOrderState,
   ColumnPinningState,
   ColumnSizingState,
-  GroupingState,
   PaginationState,
   SortingState,
   VisibilityState,
@@ -23,7 +22,6 @@ export type PersistableStateKey =
   | 'columnSizing'
   | 'columnPinning'
   | 'collapsedColumnGroups'
-  | 'grouping'
   | 'density';
 
 export interface PersistedGridState {
@@ -37,7 +35,6 @@ export interface PersistedGridState {
   columnSizing?: ColumnSizingState;
   columnPinning?: ColumnPinningState;
   collapsedColumnGroups?: CollapsedColumnGroups;
-  grouping?: GroupingState;
   density?: GridDensity;
 }
 

@@ -5,7 +5,6 @@ import type {
   ColumnPinningState,
   ColumnSizingState,
   ExpandedState,
-  GroupingState,
   PaginationState,
   Row,
   RowData,
@@ -43,10 +42,11 @@ export type DataGridStylesNames =
   | 'body'
   | 'row'
   | 'cell'
-  | 'groupRow'
   | 'footer'
   | 'footerCell'
   | 'pagination'
+  | 'cardList'
+  | 'card'
   | 'emptyState'
   | 'errorState';
 
@@ -121,14 +121,6 @@ export interface BulkActionsContext<TData extends RowData> {
   clearSelection: () => void;
 }
 
-export interface GroupHeaderContext<TData extends RowData> {
-  row: Row<TData>;
-  columnId: string;
-  value: unknown;
-  /** Number of leaf rows in the group. */
-  count: number;
-}
-
 export interface DetailPanelContext<TData extends RowData> {
   row: Row<TData>;
   table: Table<TData>;
@@ -137,6 +129,15 @@ export interface DetailPanelContext<TData extends RowData> {
 export interface EmptyStateContext {
   /** True when rows exist but none pass the filters. */
   filtered: boolean;
+}
+
+export interface CardViewContext<TData extends RowData> {
+  row: Row<TData>;
+  table: Table<TData>;
+  index: number;
+  selected: boolean;
+  toggleSelected: (value?: boolean) => void;
+  actions: RowAction<TData>[];
 }
 
 /** Imperative API exposed through `apiRef`. */
@@ -177,7 +178,7 @@ export interface DataGridApi<TData extends RowData> {
   /** Collapses or expands every collapsible column group. */
   setAllColumnGroupsCollapsed: (collapsed: boolean) => void;
   setFullscreen: (fullscreen: boolean) => void;
-  /** Expands every group, tree node and detail panel. */
+  /** Expands every tree node and detail panel. */
   expandAll: () => void;
   collapseAll: () => void;
 }
@@ -196,7 +197,6 @@ export interface DataGridFeatureProps {
   enableColumnOrdering?: boolean;
   enableColumnPinning?: boolean;
   enableHiding?: boolean;
-  enableGrouping?: boolean;
   enableEditing?: boolean;
   enableVirtualization?: boolean;
   enableRowDragging?: boolean;
@@ -224,7 +224,7 @@ export interface DataGridProps<TData extends RowData> extends DataGridFeaturePro
    * editing and server-side data). Defaults to `row.id` when present, else the index.
    */
   getRowId?: (row: TData, index: number, parent?: Row<TData>) => string;
-  /** Sub rows for tree data / server-provided groups. */
+  /** Sub rows for tree data. */
   getSubRows?: (row: TData, index: number) => TData[] | undefined;
   /**
    * Column that shows the tree expander and indentation for `getSubRows` data.
@@ -253,7 +253,7 @@ export interface DataGridProps<TData extends RowData> extends DataGridFeaturePro
   /** `fill` stretches unpinned columns to the available width; `fixed` uses exact sizes. */
   layoutMode?: 'fill' | 'fixed';
   stickyHeader?: boolean;
-  /** Show the footer row (column `footer` renderers and `meta.footerAggregation`). */
+  /** Show the footer row when columns define `footer`. */
   showFooter?: boolean;
 
   /* ---------- Status ---------- */
@@ -351,16 +351,10 @@ export interface DataGridProps<TData extends RowData> extends DataGridFeaturePro
   /** Default column options merged into every column definition. */
   defaultColumn?: Partial<ColumnDef<TData, unknown>>;
 
-  /* ---------- Grouping ---------- */
-  grouping?: GroupingState;
-  defaultGrouping?: GroupingState;
-  onGroupingChange?: (grouping: GroupingState) => void;
+  /* ---------- Expansion ---------- */
   expanded?: ExpandedState;
   defaultExpanded?: ExpandedState;
   onExpandedChange?: (expanded: ExpandedState) => void;
-  /** Data is already grouped by the server (use with `getSubRows`). */
-  manualGrouping?: boolean;
-  renderGroupHeader?: (ctx: GroupHeaderContext<TData>) => ReactNode;
 
   /* ---------- Master / detail ---------- */
   /**
@@ -370,6 +364,14 @@ export interface DataGridProps<TData extends RowData> extends DataGridFeaturePro
   renderDetailPanel?: (ctx: DetailPanelContext<TData>) => ReactNode;
   /** Which rows can expand. Defaults to every row with `renderDetailPanel`, else rows with sub rows. */
   getRowCanExpand?: (row: Row<TData>) => boolean;
+
+  /* ---------- Mobile card view ---------- */
+  /** Renders each row as a card on narrow viewports (or when `viewMode="card"`). */
+  renderCard?: (ctx: CardViewContext<TData>) => ReactNode;
+  /** Breakpoint below which `renderCard` is active in `'auto'` mode. Accepts a Mantine breakpoint (`'xs'..'xl'`), px number, or CSS length. Default `'sm'`. */
+  cardBreakpoint?: number | string;
+  /** Controls whether the table or `renderCard` view is shown. Default `'auto'` when `renderCard` is supplied. */
+  viewMode?: 'auto' | 'table' | 'card';
 
   /* ---------- Editing ---------- */
   editMode?: EditMode;

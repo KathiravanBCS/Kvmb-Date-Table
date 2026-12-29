@@ -36,7 +36,7 @@ export const employees: Employee[] = [
 export const employeeColumns: ColumnDef<Employee>[] = [
   { accessorKey: 'name', header: 'Name' },
   { accessorKey: 'department', header: 'Department', meta: { filterVariant: 'select' } },
-  { accessorKey: 'salary', header: 'Salary', meta: { filterVariant: 'number' }, aggregationFn: 'sum' },
+  { accessorKey: 'salary', header: 'Salary', meta: { filterVariant: 'number' } },
   { accessorKey: 'startDate', header: 'Start date', meta: { filterVariant: 'date' } },
   { accessorKey: 'active', header: 'Active', meta: { filterVariant: 'boolean' } },
 ];

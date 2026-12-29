@@ -52,12 +52,12 @@ export function resolveExportColumns<TData extends RowData>(
   );
 }
 
-/** Data rows in display order: group rows are skipped, tree data is flattened depth-first. */
+/** Data rows in display order: tree data is flattened depth-first. */
 function leafRows<TData extends RowData>(rows: Row<TData>[]): Row<TData>[] {
   const out: Row<TData>[] = [];
   const visit = (list: Row<TData>[]) => {
     for (const row of list) {
-      if (!row.getIsGrouped()) out.push(row);
+      out.push(row);
       if (row.subRows.length) visit(row.subRows);
     }
   };

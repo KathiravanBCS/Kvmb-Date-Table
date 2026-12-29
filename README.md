@@ -21,7 +21,7 @@ It takes its look from your `MantineProvider` theme (light/dark mode, primary co
 | Selection          | Single/multiple, per-row rules, select page / all filtered, bulk actions, stable ids, Shift ranges, **cell ranges with copy**, open-row highlighting |
 | Columns            | Visibility, resizing (mouse + keyboard), reordering, left/right pinning, locking, width limits, saved layouts, collapsible groups, a docked column panel, link columns |
 | Editing            | Cell or row mode, text/number/select/multi-select/checkbox/date/date-time editors, custom editors, sync + async validation, dirty tracking, optimistic updates with rollback                         |
-| Grouping           | Multi-level groups, counts, aggregated cells, aggregate footer, custom group headers, tree data with expanders, master/detail panels, grouped (row-spanning) column headers                                |
+| Hierarchy          | Tree data with expanders, master/detail panels, grouped (row-spanning) column headers                                                                                                                   |
 | Drag & drop        | Row and column reordering with pointer and keyboard                                                                                                                                                     |
 | Layout             | **External toolbar**: `DataGridRoot` + `DataGridView` let you place the search box, filter chips, filter builder, column manager, density/export menus and selection bar anywhere on the page, and an optional **status bar** under the rows ("Showing 100+ files"), full screen, right-click and row menus |
 | Performance        | Row virtualization, memoized rows (only rows whose inputs changed re-render), loading while scrolling |
@@ -69,7 +69,7 @@ type Employee = { id: string; name: string; department: string; salary: number }
 const columns: ColumnDef<Employee>[] = [
   { accessorKey: 'name', header: 'Name' },
   { accessorKey: 'department', header: 'Department', meta: { filterVariant: 'select' } },
-  { accessorKey: 'salary', header: 'Salary', meta: { filterVariant: 'number' }, aggregationFn: 'sum' },
+  { accessorKey: 'salary', header: 'Salary', meta: { filterVariant: 'number' } },
 ];
 
 export function Employees({ employees }: { employees: Employee[] }) {
@@ -81,7 +81,6 @@ export function Employees({ employees }: { employees: Employee[] }) {
         getRowId={(row) => row.id}
         enableSorting
         enableFiltering
-        enableGrouping
         enableEditing
         enableVirtualization
         enableRowSelection
@@ -96,7 +95,7 @@ export function Employees({ employees }: { employees: Employee[] }) {
 }
 ```
 
-Columns are plain TanStack `ColumnDef`s. Grid options live in the typed `meta` object (`align`, `filterVariant`, `editor`, `validate`, `format`, `locked`, `footerAggregation`, `excelNumberFormat`, …).
+Columns are plain TanStack `ColumnDef`s. Grid options live in the typed `meta` object (`align`, `filterVariant`, `editor`, `validate`, `format`, `locked`, `excelNumberFormat`, …).
 
 ### Server-side data
 
@@ -138,7 +137,7 @@ npm install
 npm run docs:dev        # http://127.0.0.1:5173
 ```
 
-Pages: getting started, column definitions, sorting, advanced filtering, pagination, inline editing, grouping & aggregation, table recipes (master/detail, aging groups, tree financial summary, grouped headers), virtualization, external toolbar & status bar, row selection, column management, drag & drop, CSV & Excel export, server-side data, Mantine themes, state persistence, accessibility, API reference, migration guides and troubleshooting.
+Pages: getting started, column definitions, sorting, advanced filtering, pagination, inline editing, table recipes (master/detail, aging report, tree financial summary, grouped headers), virtualization, external toolbar & status bar, row selection, column management, drag & drop, CSV & Excel export, server-side data, Mantine themes, state persistence, accessibility, API reference, migration guides and troubleshooting.
 
 ## Performance
 

@@ -28,7 +28,11 @@ const tree: Node[] = [
 
 const treeColumns: ColumnDef<Node>[] = [
   { accessorKey: 'name', header: 'Name', footer: () => 'Totals' },
-  { accessorKey: 'amount', header: 'Amount', aggregationFn: 'sum', meta: { footerAggregation: 'roots' } },
+  {
+    accessorKey: 'amount',
+    header: 'Amount',
+    footer: ({ table }) => table.getFilteredRowModel().rows.filter((r) => r.depth === 0).reduce((s, r) => s + r.original.amount, 0),
+  },
 ];
 
 afterEach(() => {
@@ -126,20 +130,11 @@ describe('tree data', () => {
     expect(columnTexts(container, 'name')).toEqual(['Alpha', 'Beta', 'Beta one']);
   });
 
-  it('totals top-level rows with footerAggregation "roots" and leaves by default', () => {
+  it('renders custom footer totals for tree data', () => {
     const { container, rerender } = renderWithMantine(<DataGrid<Node> data={tree} columns={treeColumns} getSubRows={(r) => r.children} />);
     const footer = () => container.querySelector('.mdg-tfoot [aria-colindex="2"]')!.textContent;
     // Roots: Alpha (30) + Beta (6)
     expect(footer()).toContain('36');
-    rerender(
-      <DataGrid<Node>
-        data={tree}
-        columns={[treeColumns[0], { ...treeColumns[1], meta: { footerAggregation: true } }]}
-        getSubRows={(r) => r.children}
-      />,
-    );
-    // Leaves: Alpha one (10) + Alpha two x (20) + Beta one (5)
-    expect(footer()).toContain('35');
     rerender(
       <DataGrid<Node>
         data={[...tree, { id: 'c', name: 'Gamma', amount: 7, children: [{ id: 'c1', name: 'Gamma one', amount: 1 }] }]}
@@ -228,25 +223,5 @@ describe('copy to clipboard', () => {
     renderWithMantine(<DataGrid<Node> apiRef={apiRef} data={tree} columns={treeColumns} getSubRows={(r) => r.children} />);
     const result = await apiRef.current!.copyToClipboard({ includeHeaders: false, columns: ['name'] });
     expect(result.text.split('\n')).toEqual(['Alpha', 'Alpha one', 'Alpha two', 'Alpha two x', 'Beta', 'Beta one']);
-  });
-});
-
-describe('aggregated cells', () => {
-  it('formats group aggregates with formatAggregate, then format', () => {
-    const { container } = renderWithMantine(
-      <DataGrid<Employee>
-        data={employees}
-        columns={[
-          { accessorKey: 'department', header: 'Department' },
-          { accessorKey: 'salary', header: 'Salary', aggregationFn: 'sum', meta: { formatAggregate: (v) => `Σ ${v as number}` } },
-          { id: 'max', accessorFn: (r) => r.salary, header: 'Max', aggregationFn: 'max', meta: { format: (v) => `$${v as number}` } },
-        ]}
-        enableGrouping
-        defaultGrouping={['department']}
-      />,
-    );
-    const engineering = container.querySelector<HTMLElement>('[data-group]')!;
-    expect(within(engineering).getByText('Σ 255000')).toBeInTheDocument();
-    expect(within(engineering).getByText('$135000')).toBeInTheDocument();
   });
 });

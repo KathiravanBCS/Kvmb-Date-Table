@@ -16,7 +16,7 @@ export function selectRowRange<TData extends RowData>(
     row.toggleSelected(selected);
     return;
   }
-  const affected = rows.slice(Math.min(from, to), Math.max(from, to) + 1).filter((r) => !r.getIsGrouped() && r.getCanSelect());
+  const affected = rows.slice(Math.min(from, to), Math.max(from, to) + 1).filter((r) => r.getCanSelect());
   table.setRowSelection((previous) => {
     const next = { ...previous };
     for (const r of affected) {

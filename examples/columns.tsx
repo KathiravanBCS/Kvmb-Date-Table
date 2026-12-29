@@ -1,4 +1,4 @@
-import { Badge, Group, Text } from '@mantine/core';
+import { Badge, Group } from '@mantine/core';
 import type { ColumnDef } from '@tanstack/react-table';
 import { DEPARTMENTS, SKILLS, currency, type Employee } from './data';
 
@@ -23,16 +23,8 @@ export const employeeColumns: ColumnDef<Employee>[] = [
     accessorKey: 'salary',
     header: 'Salary',
     size: 130,
-    aggregationFn: 'mean',
-    aggregatedCell: ({ getValue }) => (
-      <Text size="sm" fw={600}>
-        {currency.format(getValue<number>())}
-      </Text>
-    ),
     meta: {
       filterVariant: 'number',
-      footerAggregation: true,
-      formatAggregate: (v) => currency.format(v as number),
       format: (v) => currency.format(v as number),
       excelNumberFormat: '"$"#,##0',
       validate: async (v) => {

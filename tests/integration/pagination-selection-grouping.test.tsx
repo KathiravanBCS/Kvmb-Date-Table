@@ -1,10 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef } from 'react';
-import type { ColumnDef } from '@tanstack/react-table';
-import { DataGrid, aggregationFns, type DataGridApi } from '../../src';
-import { columnTexts, employeeColumns, employees, makeRows, renderWithMantine, type Employee } from '../utils';
+import { DataGrid } from '../../src';
+import { columnTexts, employeeColumns, employees, makeRows, renderWithMantine } from '../utils';
 
 describe('pagination', () => {
   it('paginates client-side with page navigation and page size', async () => {
@@ -134,77 +132,5 @@ describe('row selection', () => {
     const selected = screen.getAllByRole('row').filter((r) => r.getAttribute('aria-selected') === 'true');
     expect(selected).toHaveLength(1);
     expect(selected[0]).toHaveTextContent('Carol');
-  });
-});
-
-describe('grouping & aggregation', () => {
-  const columns: ColumnDef<Employee>[] = [
-    { accessorKey: 'department', header: 'Department' },
-    { accessorKey: 'name', header: 'Name', aggregationFn: 'count', aggregatedCell: ({ getValue }) => `${getValue()} people` },
-    {
-      accessorKey: 'salary',
-      header: 'Salary',
-      aggregationFn: aggregationFns.avg,
-      aggregatedCell: ({ getValue }) => `avg ${Math.round(getValue() as number)}`,
-    },
-    { accessorKey: 'active', header: 'Active' },
-  ];
-
-  it('groups rows with counts, aggregates and expand/collapse', async () => {
-    const user = userEvent.setup();
-    const { container } = renderWithMantine(
-      <DataGrid data={employees} columns={columns} enableGrouping defaultGrouping={['department']} />,
-    );
-    const groupRows = container.querySelectorAll('.mdg-group-row');
-    expect(groupRows).toHaveLength(3);
-    expect(groupRows[0]).toHaveTextContent('Engineering(2)');
-    expect(groupRows[0]).toHaveTextContent('2 people');
-    expect(groupRows[0]).toHaveTextContent('avg 127500');
-    expect(groupRows[0]).toHaveAttribute('aria-expanded', 'false');
-    await user.click(within(groupRows[0] as HTMLElement).getByRole('button', { name: 'Expand group' }));
-    expect(columnTexts(container, 'name')).toContain('Alice');
-    await user.click(screen.getByRole('button', { name: 'Expand all' }));
-    expect(container.querySelectorAll('.mdg-tbody .mdg-tr:not(.mdg-group-row)')).toHaveLength(5);
-    await user.click(screen.getByRole('button', { name: 'Collapse all' }));
-    expect(container.querySelectorAll('.mdg-tbody .mdg-tr:not(.mdg-group-row)')).toHaveLength(0);
-  });
-
-  it('groups by multiple columns (nested) and via the column menu', async () => {
-    const user = userEvent.setup();
-    const onGrouping = vi.fn();
-    const { container } = renderWithMantine(<DataGrid data={employees} columns={columns} enableGrouping onGroupingChange={onGrouping} />);
-    await user.click(screen.getByRole('button', { name: 'Column actions: Department' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Group by this column' }));
-    expect(onGrouping).toHaveBeenLastCalledWith(['department']);
-    await user.click(screen.getByRole('button', { name: 'Column actions: Active' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Group by this column' }));
-    expect(onGrouping).toHaveBeenLastCalledWith(['department', 'active']);
-    await user.click(screen.getByRole('button', { name: 'Expand all' }));
-    const nested = container.querySelectorAll('.mdg-group-row[aria-level="2"]');
-    expect(nested.length).toBeGreaterThan(0);
-    await user.click(screen.getByRole('button', { name: 'Remove grouping: Department' }));
-    expect(onGrouping).toHaveBeenLastCalledWith(['active']);
-  });
-
-  it('renders custom group headers', () => {
-    renderWithMantine(
-      <DataGrid
-        data={employees}
-        columns={columns}
-        enableGrouping
-        defaultGrouping={['department']}
-        renderGroupHeader={({ value, count }) => <span data-testid="gh">{`${String(value)} – ${count}`}</span>}
-      />,
-    );
-    expect(screen.getAllByTestId('gh').map((n) => n.textContent)).toEqual(['Engineering – 2', 'Sales – 2', 'Marketing – 1']);
-  });
-
-  it('exposes the API for selection and grouping-aware export', () => {
-    const api = createRef<DataGridApi<Employee>>();
-    renderWithMantine(
-      <DataGrid data={employees} columns={columns} enableGrouping enableRowSelection defaultGrouping={['department']} apiRef={api} />,
-    );
-    expect(api.current!.exportCsv({ download: false }).rowCount).toBe(5);
-    api.current!.selectAllFiltered();
   });
 });

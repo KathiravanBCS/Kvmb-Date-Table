@@ -12,7 +12,6 @@ function ActionsHeader() {
 
 function ActionsCell<TData extends RowData>({ row, table }: CellContext<TData, unknown>) {
   const { editing, labels, props } = useStableDataGridContext<TData>();
-  if (row.getIsGrouped()) return null;
   const isEditing = props.editMode === 'row' && editing.active?.rowId === row.id;
   const save = editing.saveStates[row.id];
   const draft = editing.drafts[row.id];
@@ -107,7 +106,6 @@ export function createActionsColumn<TData extends RowData>({ edit, menu }: { edi
     enableResizing: false,
     enableColumnFilter: false,
     enableGlobalFilter: false,
-    enableGrouping: false,
     enablePinning: false,
     meta: { align: 'center', exportable: false, editable: false, locked: true },
   };

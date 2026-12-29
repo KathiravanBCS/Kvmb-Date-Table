@@ -1,5 +1,5 @@
-import { Alert, List, Table, Text } from '@mantine/core';
-import { CodeBlock, Demo, Kbd, Page, Section } from '../components/Doc';
+import { Code, List, Table, Text } from '@mantine/core';
+import { Callout, CodeBlock, Demo, Kbd, Page, Section } from '../components/Doc';
 
 import ColumnsDemo from '../../../examples/demos/ColumnsDemo';
 import columnsCode from '../../../examples/demos/ColumnsDemo.tsx?raw';
@@ -11,8 +11,6 @@ import PaginationDemo from '../../../examples/demos/PaginationDemo';
 import paginationCode from '../../../examples/demos/PaginationDemo.tsx?raw';
 import EditingDemo from '../../../examples/demos/EditingDemo';
 import editingCode from '../../../examples/demos/EditingDemo.tsx?raw';
-import GroupingDemo from '../../../examples/demos/GroupingDemo';
-import groupingCode from '../../../examples/demos/GroupingDemo.tsx?raw';
 import VirtualizationDemo from '../../../examples/demos/VirtualizationDemo';
 import virtualizationCode from '../../../examples/demos/VirtualizationDemo.tsx?raw';
 import SelectionDemo from '../../../examples/demos/SelectionDemo';
@@ -38,6 +36,13 @@ import infiniteScrollCode from '../../../examples/demos/InfiniteScrollDemo.tsx?r
 import PersistenceDemo from '../../../examples/demos/PersistenceDemo';
 import persistenceCode from '../../../examples/demos/PersistenceDemo.tsx?raw';
 import columnsSharedCode from '../../../examples/columns.tsx?raw';
+import dataSharedCode from '../../../examples/data.ts?raw';
+
+const sharedDataTabs = (name: string, code: string) => [
+  { name, code },
+  { name: 'columns.tsx', code: columnsSharedCode },
+  { name: 'data.ts', code: dataSharedCode },
+];
 
 export function ColumnsPage() {
   return (
@@ -45,10 +50,28 @@ export function ColumnsPage() {
       title="Column definitions"
       intro="Columns are standard TanStack Table column definitions. Grid-specific behaviour is configured through the typed meta object."
     >
-      <Demo component={ColumnsDemo} code={columnsCode} />
+      <Demo
+        component={ColumnsDemo}
+        code={columnsCode}
+        title="Column definitions"
+        description="Typed accessors, formatting, alignment, pinning, and nested keys."
+        files={[
+          { name: 'ColumnsDemo.tsx', code: columnsCode },
+          { name: 'data.ts', code: dataSharedCode },
+        ]}
+      />
       <Section title="Column meta reference">
-        <Table withTableBorder striped fz="sm">
-          <Table.Tbody>
+        <div className="docs-table-wrap">
+          <Table.ScrollContainer minWidth={680}>
+            <Table striped highlightOnHover verticalSpacing={8} horizontalSpacing="md" fz="sm">
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th w={220}>Property</Table.Th>
+                  <Table.Th w={260}>Type</Table.Th>
+                  <Table.Th>Description</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
             {[
               ['align', "'left' | 'center' | 'right'", 'Header/cell alignment (number filters default to right).'],
               [
@@ -79,11 +102,6 @@ export function ColumnsPage() {
                 "'expanded' | 'collapsed' | 'always'",
                 "On a column in a collapsible group: when it is shown. Default 'expanded'; use 'collapsed' for a summary column.",
               ],
-              [
-                'footerAggregation / formatAggregate',
-                "boolean | 'leaves' | 'roots' / (value) => ReactNode",
-                "Show the aggregationFn result over the filtered rows in the footer ('roots': top-level rows only, for tree data).",
-              ],
               ['exportValue / exportHeader / exportable / excelNumberFormat / excel', '…', 'See Export.'],
             ].map(([k, t, d]) => (
               <Table.Tr key={k}>
@@ -96,21 +114,20 @@ export function ColumnsPage() {
                 <Table.Td>{d}</Table.Td>
               </Table.Tr>
             ))}
-          </Table.Tbody>
-        </Table>
+              </Table.Tbody>
+            </Table>
+          </Table.ScrollContainer>
+        </div>
         <Text size="sm">
           Standard TanStack options work as usual, including <code>size</code>, <code>minSize</code>, <code>maxSize</code>,{' '}
           <code>enableSorting</code>, <code>enableHiding</code>, <code>enableResizing</code>, <code>enablePinning</code>,{' '}
-          <code>enableGrouping</code>, <code>enableColumnFilter</code>, <code>enableGlobalFilter</code>, <code>sortingFn</code>,{' '}
-          <code>aggregationFn</code>, <code>aggregatedCell</code>, <code>footer</code> and column groups (<code>columns: [...]</code>).
+          <code>enableColumnFilter</code>, <code>enableGlobalFilter</code>, <code>sortingFn</code>, <code>footer</code> and column groups (
+          <code>columns: [...]</code>).
         </Text>
         <Text size="sm">
           Nested <code>accessorKey</code>s such as <code>'location.city'</code> are supported. The column id becomes{' '}
           <code>location_city</code>.
         </Text>
-      </Section>
-      <Section title="Shared column set used by the demos">
-        <CodeBlock code={columnsSharedCode} />
       </Section>
     </Page>
   );
@@ -119,7 +136,13 @@ export function ColumnsPage() {
 export function SortingPage() {
   return (
     <Page title="Sorting" intro="Single and multi-column sorting, controlled or uncontrolled, client- or server-side.">
-      <Demo component={SortingDemo} code={sortingCode} />
+      <Demo
+        component={SortingDemo}
+        code={sortingCode}
+        title="Single & multi-column sorting"
+        description="Click a header to sort, Shift+click to add a secondary sort."
+        files={sharedDataTabs('SortingDemo.tsx', sortingCode)}
+      />
       <List size="sm">
         <List.Item>
           Click a header to cycle ascending → descending → unsorted. <Kbd>Shift</Kbd>+click (or <Kbd>Shift</Kbd>+<Kbd>Enter</Kbd>) adds a
@@ -152,7 +175,13 @@ export function FilteringPage() {
       title="Advanced filtering"
       intro="Global search, per-column quick filters, a visual AND/OR filter builder with nested groups, filter chips and saved presets, all driven by one serializable filter model."
     >
-      <Demo component={FilteringDemo} code={filteringCode} />
+      <Demo
+        component={FilteringDemo}
+        code={filteringCode}
+        title="Advanced filtering & presets"
+        description="Search globally, filter inline per column, or open the AND/OR filter builder."
+        files={sharedDataTabs('FilteringDemo.tsx', filteringCode)}
+      />
       <Section title="The filter model">
         <CodeBlock
           code={`type FilterNode = FilterCondition | FilterGroup;
@@ -173,8 +202,15 @@ interface FilterCondition {
         </Text>
       </Section>
       <Section title="Operators">
-        <Table withTableBorder fz="sm">
-          <Table.Tbody>
+        <div className="docs-table-wrap">
+          <Table striped highlightOnHover verticalSpacing={8} horizontalSpacing="md" fz="sm">
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th w={200}>Variant</Table.Th>
+                <Table.Th>Operators</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
             <Table.Tr>
               <Table.Td>text</Table.Td>
               <Table.Td>contains, notContains, equals, notEquals, startsWith, endsWith</Table.Td>
@@ -205,8 +241,9 @@ interface FilterCondition {
               <Table.Td>all</Table.Td>
               <Table.Td>isEmpty, isNotEmpty</Table.Td>
             </Table.Tr>
-          </Table.Tbody>
-        </Table>
+            </Table.Tbody>
+          </Table>
+        </div>
         <Text size="sm">
           Add custom operators with the <code>filterOperators</code> prop. Each one is a <code>FilterOperatorDefinition</code> with an id, a
           label, the variants it applies to, its input kind and a predicate. Predicates are ordinary functions: no <code>eval</code> or
@@ -243,7 +280,13 @@ const rows = applyFilterModel(data, model, createOperatorRegistry(), (row, field
 export function PaginationPage() {
   return (
     <Page title="Pagination" intro="Client-side or server-side pagination with page navigation, a page-size selector and row counts.">
-      <Demo component={PaginationDemo} code={paginationCode} />
+      <Demo
+        component={PaginationDemo}
+        code={paginationCode}
+        title="Pagination"
+        description="Switch pages, change page sizes, and inspect filtered row counts."
+        files={sharedDataTabs('PaginationDemo.tsx', paginationCode)}
+      />
       <List size="sm">
         <List.Item>
           <code>enablePagination</code> shows the pager. Control it with <code>pagination</code> / <code>onPaginationChange</code>, or set
@@ -268,7 +311,13 @@ export function EditingPage() {
       title="Inline editing"
       intro="Cell or full-row editing with built-in Mantine editors, sync and async validation, dirty tracking and optimistic updates with rollback."
     >
-      <Demo component={EditingDemo} code={editingCode} />
+      <Demo
+        component={EditingDemo}
+        code={editingCode}
+        title="Inline editing"
+        description="Double-click a cell to edit with validation and optimistic rollback."
+        files={sharedDataTabs('EditingDemo.tsx', editingCode)}
+      />
       <Section title="API">
         <CodeBlock
           code={`<DataGrid
@@ -286,8 +335,15 @@ export function EditingPage() {
   onEditError={(error, row) => notifications.show({ message: String(error) })}
 />`}
         />
-        <Table withTableBorder fz="sm">
-          <Table.Tbody>
+        <div className="docs-table-wrap">
+          <Table striped highlightOnHover verticalSpacing={8} horizontalSpacing="md" fz="sm">
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th w={180}>Area</Table.Th>
+                <Table.Th>Details</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
             <Table.Tr>
               <Table.Td>Built-in editors</Table.Td>
               <Table.Td>
@@ -329,8 +385,9 @@ export function EditingPage() {
                 <code>apiRef.current.startEditing(rowId, columnId?)</code>, <code>commitEditing()</code>, <code>cancelEditing()</code>.
               </Table.Td>
             </Table.Tr>
-          </Table.Tbody>
-        </Table>
+            </Table.Tbody>
+          </Table>
+        </div>
       </Section>
       <Section title="Saving, failures and stale data">
         <List size="sm">
@@ -360,49 +417,16 @@ export function EditingPage() {
   );
 }
 
-export function GroupingPage() {
-  return (
-    <Page
-      title="Grouping & aggregation"
-      intro="Group by one or many columns with expandable groups, counts, aggregated cells and aggregate footers."
-    >
-      <Demo component={GroupingDemo} code={groupingCode} />
-      <List size="sm">
-        <List.Item>
-          Users can group from the column menu ("Group by this column") and remove groups with the chips in the toolbar. Control grouping
-          with <code>grouping</code> / <code>onGroupingChange</code>.
-        </List.Item>
-        <List.Item>Groups are sorted by the active sorting, and grouped columns move to the front.</List.Item>
-        <List.Item>
-          Aggregations use <code>aggregationFn</code>:{' '}
-          <code>'sum' | 'mean' | 'min' | 'max' | 'count' | 'uniqueCount' | 'median' | 'extent'</code>, the exported{' '}
-          <code>aggregationFns</code> helpers (<code>aggregationFns.avg</code>, …), or any custom{' '}
-          <code>(columnId, leafRows, childRows) =&gt; value</code> function.
-        </List.Item>
-        <List.Item>
-          Render aggregated values in group rows with <code>aggregatedCell</code>, and in the footer with{' '}
-          <code>meta.footerAggregation</code> (computed over all filtered rows).
-        </List.Item>
-        <List.Item>
-          Custom group rows: <code>renderGroupHeader=&#123;(&#123; row, columnId, value, count &#125;) =&gt; …&#125;</code>.
-        </List.Item>
-      </List>
-      <Alert variant="light" title="Client-side vs server-provided groups">
-        <Text size="sm">
-          Client-side grouping groups the rows already loaded into the grid. If your server returns groups, pass hierarchical data with{' '}
-          <code>getSubRows</code> and <code>manualGrouping</code>. The grid then renders the tree as it is, without regrouping it, with
-          expanders in the first column. See <a href="#/recipes">Table recipes</a> for master/detail rows, tree data and grouped column
-          headers.
-        </Text>
-      </Alert>
-    </Page>
-  );
-}
-
 export function VirtualizationPage() {
   return (
     <Page title="Virtualization" intro="Row virtualization with TanStack Virtual keeps the DOM small, even with 100,000 rows.">
-      <Demo component={VirtualizationDemo} code={virtualizationCode} />
+      <Demo
+        component={VirtualizationDemo}
+        code={virtualizationCode}
+        title="Virtualized 100k rows"
+        description="Scroll smoothly while keeping only visible rows in the DOM."
+        files={sharedDataTabs('VirtualizationDemo.tsx', virtualizationCode)}
+      />
       <List size="sm">
         <List.Item>
           Set <code>enableVirtualization</code> and a <code>height</code> or <code>maxHeight</code>. Only visible rows plus{' '}
@@ -413,8 +437,7 @@ export function VirtualizationPage() {
           <code>wrapText</code> to measure each row instead.
         </List.Item>
         <List.Item>
-          Selection, editing, keyboard navigation (rows scroll into view), sticky headers, pinned columns and grouping all work with
-          virtualization.
+          Selection, editing, keyboard navigation (rows scroll into view), sticky headers and pinned columns all work with virtualization.
         </List.Item>
         <List.Item>
           Rows are memoized, so a row re-renders only when its data, selection, focus, edit state or the column layout changes.
@@ -436,7 +459,13 @@ export function ExternalToolbarPage() {
       title="External toolbar & status bar"
       intro="Render the search box, filter chips and the other toolbar controls anywhere on the page, and keep the table card clean."
     >
-      <Demo component={ExternalToolbarDemo} code={externalToolbarCode} />
+      <Demo
+        component={ExternalToolbarDemo}
+        code={externalToolbarCode}
+        title="Composed external toolbar"
+        description="Place search, filter chips, and controls anywhere using DataGridRoot + DataGridView."
+        fileName="ExternalToolbarDemo.tsx"
+      />
       <Section title="How it works">
         <List size="sm">
           <List.Item>
@@ -496,7 +525,13 @@ export function ExternalToolbarPage() {
 export function SelectionPage() {
   return (
     <Page title="Row selection" intro="Checkbox or radio selection with bulk actions, per-row rules and stable row ids.">
-      <Demo component={SelectionDemo} code={selectionCode} />
+      <Demo
+        component={SelectionDemo}
+        code={selectionCode}
+        title="Row selection & bulk actions"
+        description="Use Shift+click for ranges and toggle bulk toolbar actions."
+        files={sharedDataTabs('SelectionDemo.tsx', selectionCode)}
+      />
       <List size="sm">
         <List.Item>
           <code>enableRowSelection</code> takes <code>true</code> or <code>(row) =&gt; boolean</code> to disable individual rows. Use{' '}
@@ -522,14 +557,12 @@ export function SelectionPage() {
           the whole column.
         </List.Item>
       </List>
-      <Alert variant="light" title="Selection with paginated or server data">
-        <Text size="sm">
-          Selection is stored as <code>{'{ [rowId]: true }'}</code>, so it survives sorting, filtering and page changes as long as row ids
-          are stable (use <code>getRowId</code>). In server mode, ids of rows on other pages stay selected, but{' '}
-          <code>getSelectedRows()</code> can only return rows that are currently loaded. Keep your own id-to-row map if you need the full
-          objects. "Select all filtered" only covers loaded rows. Use your API to act on "all rows matching this query".
-        </Text>
-      </Alert>
+      <Callout title="Selection with paginated or server data" tone="info">
+        Selection is stored as <Code>{'{ [rowId]: true }'}</Code>, so it survives sorting, filtering, and page changes as long as row ids
+        are stable (use <Code>getRowId</Code>). In server mode, ids of rows on other pages stay selected, but{' '}
+        <Code>getSelectedRows()</Code> can only return rows that are currently loaded. Keep your own id-to-row map if you need the full
+        objects. &ldquo;Select all filtered&rdquo; only covers loaded rows; use your API to act on all rows matching a query.
+      </Callout>
     </Page>
   );
 }
@@ -537,7 +570,13 @@ export function SelectionPage() {
 export function ColumnManagementPage() {
   return (
     <Page title="Column management" intro="Visibility, resizing, reordering, pinning, locking and saved layouts.">
-      <Demo component={ColumnManagementDemo} code={columnManagementCode} />
+      <Demo
+        component={ColumnManagementDemo}
+        code={columnManagementCode}
+        title="Column management"
+        description="Resize, reorder, pin left/right, lock, and hide columns."
+        files={sharedDataTabs('ColumnManagementDemo.tsx', columnManagementCode)}
+      />
       <List size="sm">
         <List.Item>
           <b>Visibility:</b> the toolbar "Columns" panel (show/hide all, reset) and the column menu's "Hide column".
@@ -575,7 +614,13 @@ export function SpreadsheetPage() {
       title="Spreadsheet tools"
       intro="Cell ranges with copy, a right-click menu, a filter row, full screen, a docked column panel, collapsible column groups, row menus and links. Each one is off until you turn it on."
     >
-      <Demo component={SpreadsheetDemo} code={spreadsheetCode} />
+      <Demo
+        component={SpreadsheetDemo}
+        code={spreadsheetCode}
+        title="Spreadsheet tools"
+        description="Drag cell ranges, right-click for the context menu, or toggle fullscreen."
+        fileName="SpreadsheetDemo.tsx"
+      />
       <List size="sm">
         <List.Item>
           <b>Cell ranges</b> (<code>enableCellSelection</code>): drag over cells, <Kbd>Shift</Kbd>+click or <Kbd>Shift</Kbd>+arrows to
@@ -635,7 +680,13 @@ formatDate('2024-03-05', 'en-GB');         // 05/03/2024
         />
       </Section>
       <Section title="Load more while scrolling, with an open row">
-        <Demo component={InfiniteScrollDemo} code={infiniteScrollCode} />
+        <Demo
+          component={InfiniteScrollDemo}
+          code={infiniteScrollCode}
+          title="Infinite scroll & active row"
+          description="Load pages as you scroll with arrow-key row navigation."
+          files={sharedDataTabs('InfiniteScrollDemo.tsx', infiniteScrollCode)}
+        />
         <List size="sm">
           <List.Item>
             <code>onLoadMore</code> is called once per page when the end comes within <code>loadMoreThreshold</code> px. Set{' '}
@@ -655,15 +706,21 @@ formatDate('2024-03-05', 'en-GB');         // 05/03/2024
 export function DragDropPage() {
   return (
     <Page title="Drag & drop" intro="Row and column reordering with dnd-kit, including keyboard drag and drop.">
-      <Demo component={DragDropDemo} code={dragDropCode} />
+      <Demo
+        component={DragDropDemo}
+        code={dragDropCode}
+        title="Row drag & drop"
+        description="Drag row handles with mouse or keyboard (Space, Arrows, Space)."
+        files={sharedDataTabs('DragDropDemo.tsx', dragDropCode)}
+      />
       <List size="sm">
         <List.Item>
           Rows: set <code>enableRowDragging</code> and handle{' '}
           <code>onRowReorder(&#123; rowId, fromIndex, toIndex, reorderedData &#125;)</code>. The grid never changes your data itself.
         </List.Item>
         <List.Item>
-          Use <code>canDragRow</code> to restrict which rows can be dragged. Dragging is turned off while the grid is sorted, grouped or
-          editing, because the visual order then differs from the data order.
+          Use <code>canDragRow</code> to restrict which rows can be dragged. Dragging is turned off while the grid is sorted or editing,
+          because the visual order then differs from the data order.
         </List.Item>
         <List.Item>Drags only start from the handle, so clicks used for selection or editing never start a drag.</List.Item>
         <List.Item>
@@ -684,7 +741,13 @@ export function ExportPage() {
       title="CSV & Excel export"
       intro="Lightweight CSV export in the core, and an Excel (.xlsx) exporter in a separate entry point that loads ExcelJS on demand."
     >
-      <Demo component={ExportDemo} code={exportCode} />
+      <Demo
+        component={ExportDemo}
+        code={exportCode}
+        title="CSV & Excel export"
+        description="Download filtered, selected, or all rows as CSV or styled .xlsx."
+        files={sharedDataTabs('ExportDemo.tsx', exportCode)}
+      />
       <Section title="CSV">
         <CodeBlock
           code={`import { exportToCsv } from '@kvmb/react-data-grid'; // or apiRef.current.exportCsv(options)
@@ -741,12 +804,10 @@ await exportToExcel(api.table, {
           </List.Item>
         </List>
       </Section>
-      <Alert variant="light" color="yellow" title="Server-side data">
-        <Text size="sm">
-          Exports only include rows that are loaded in the grid. To export a full server-side dataset, fetch it first or use a dedicated
-          export endpoint on your server.
-        </Text>
-      </Alert>
+      <Callout title="Server-side data" tone="warning">
+        Exports only include rows that are loaded in the grid. To export a full server-side dataset, fetch it first or use a dedicated
+        export endpoint on your server.
+      </Callout>
     </Page>
   );
 }
@@ -757,7 +818,13 @@ export function ServerSidePage() {
       title="Server-side integration"
       intro="Manual pagination, sorting and filtering for REST, GraphQL or NestJS backends, with no fetch library required."
     >
-      <Demo component={ServerSideDemo} code={serverCode} />
+      <Demo
+        component={ServerSideDemo}
+        code={serverCode}
+        title="Server-side query demo"
+        description="Simulated API with debounced search, pagination, sorting, and cancellation."
+        files={sharedDataTabs('ServerSideDemo.tsx', serverCode)}
+      />
       <List size="sm">
         <List.Item>
           Turn on <code>manualPagination</code>, <code>manualSorting</code> and <code>manualFiltering</code>, pass <code>rowCount</code>,
@@ -799,7 +866,13 @@ export function ThemingPage() {
       title="Dynamic Mantine themes"
       intro="The grid uses only Mantine CSS variables, so color scheme, primary color, fonts, radius and spacing come from your theme and update live."
     >
-      <Demo component={ThemeDemo} code={themeCode} />
+      <Demo
+        component={ThemeDemo}
+        code={themeCode}
+        title="Dynamic Mantine theme playground"
+        description="Switch primary colors, font family, radius, and density live."
+        files={sharedDataTabs('ThemeDemo.tsx', themeCode)}
+      />
       <Section title="Customisation layers">
         <List size="sm">
           <List.Item>
@@ -812,8 +885,8 @@ export function ThemingPage() {
           <List.Item>
             <b>Styles API:</b> the <code>classNames</code> and <code>styles</code> props target{' '}
             <code>
-              root, toolbar, scrollArea, table, header, headerRow, headerCell, filterRow, body, row, cell, groupRow, footer, footerCell,
-              pagination, emptyState, errorState
+              root, toolbar, scrollArea, table, header, headerRow, headerCell, filterRow, body, row, cell, footer, footerCell, pagination,
+              emptyState, errorState
             </code>
             . Static classes such as <code>mantine-DataGrid-cell</code> are added too.
           </List.Item>
@@ -852,7 +925,13 @@ export function ThemingPage() {
 export function PersistencePage() {
   return (
     <Page title="State persistence" intro="Save and restore grid state in localStorage, sessionStorage or your own storage.">
-      <Demo component={PersistenceDemo} code={persistenceCode} />
+      <Demo
+        component={PersistenceDemo}
+        code={persistenceCode}
+        title="State persistence"
+        description="Changes to sorting, columns, and density persist across reloads."
+        files={sharedDataTabs('PersistenceDemo.tsx', persistenceCode)}
+      />
       <CodeBlock
         code={`persistState={{
   key: 'orders-grid',                 // unique per grid
@@ -873,8 +952,15 @@ export function AccessibilityPage() {
   return (
     <Page title="Accessibility" intro="The grid follows the WAI-ARIA grid and treegrid patterns.">
       <Section title="Keyboard">
-        <Table withTableBorder fz="sm">
-          <Table.Tbody>
+        <div className="docs-table-wrap">
+          <Table striped highlightOnHover verticalSpacing={8} horizontalSpacing="md" fz="sm">
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th w={260}>Shortcut</Table.Th>
+                <Table.Th>Action</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
             {[
               ['Tab', 'Moves focus into the grid (one tab stop, roving tabindex)'],
               ['← → ↑ ↓', 'Move between cells, including the header row'],
@@ -886,7 +972,7 @@ export function AccessibilityPage() {
               ['Alt+← / Alt+→ on header', 'Resize the column'],
               ['Enter / F2 / typing', 'Edit the cell'],
               ['Esc', 'Cancel editing'],
-              ['Space', 'Toggle row selection; on group rows, expand/collapse'],
+              ['Space', 'Toggle row selection; on tree rows, expand/collapse'],
               ['Ctrl/⌘+A', 'Select all rows, or all cells with enableCellSelection'],
               ['Shift+arrows', 'Extend the cell range (enableCellSelection)'],
               ['Ctrl/⌘+C', 'Copy the selected cells, or the row with enableRowNavigation'],
@@ -902,18 +988,19 @@ export function AccessibilityPage() {
                 <Table.Td>{d}</Table.Td>
               </Table.Tr>
             ))}
-          </Table.Tbody>
-        </Table>
+            </Table.Tbody>
+          </Table>
+        </div>
       </Section>
       <Section title="Semantics">
         <List size="sm">
           <List.Item>
-            The grid uses <code>role="grid"</code> (<code>treegrid</code> when grouped) with <code>aria-rowcount</code>,{' '}
+            The grid uses <code>role="grid"</code> (<code>treegrid</code> for tree data) with <code>aria-rowcount</code>,{' '}
             <code>aria-colcount</code>, <code>aria-rowindex</code> and <code>aria-colindex</code>. Indices stay correct under pagination and
             virtualization.
           </List.Item>
           <List.Item>
-            Headers expose <code>aria-sort</code>, rows expose <code>aria-selected</code>, and group rows expose <code>aria-expanded</code>{' '}
+            Headers expose <code>aria-sort</code>, rows expose <code>aria-selected</code>, and tree rows expose <code>aria-expanded</code>{' '}
             and <code>aria-level</code>. The grid sets <code>aria-busy</code> while loading.
           </List.Item>
           <List.Item>Sort changes and filtered row counts are announced in a polite live region.</List.Item>

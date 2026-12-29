@@ -8,7 +8,7 @@ export interface ExpanderProps<TData extends RowData> {
   collapseLabel: string;
 }
 
-/** Chevron button that toggles a row (group, tree node or detail panel). */
+/** Chevron button that toggles a row (tree node or detail panel). */
 export function Expander<TData extends RowData>({ row, expandLabel, collapseLabel }: ExpanderProps<TData>) {
   const expanded = row.getIsExpanded();
   return (
@@ -34,5 +34,5 @@ export function Expander<TData extends RowData>({ row, expandLabel, collapseLabe
 
 /** A row opens a detail panel (rather than showing sub rows) when it has none. */
 export function hasDetailToggle<TData extends RowData>(row: Row<TData>): boolean {
-  return !row.getIsGrouped() && row.subRows.length === 0 && row.getCanExpand();
+  return row.subRows.length === 0 && row.getCanExpand();
 }

@@ -16,7 +16,7 @@ export default defineConfig({
       { find: /^@kvmb\/react-data-grid$/, replacement: src('../src/index.ts') },
     ],
   },
-  server: { port: 5173, host: '127.0.0.1' },
-  preview: { port: 4173, host: '127.0.0.1' },
+  server: { port: 3000, host: '0.0.0.0', allowedHosts: true },
+  preview: { port: 3000, host: '0.0.0.0', allowedHosts: true },
   build: { outDir: src('./dist'), emptyOutDir: true, chunkSizeWarningLimit: 2000 },
 });

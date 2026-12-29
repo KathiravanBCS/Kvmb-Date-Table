@@ -113,11 +113,19 @@ describe('DataGrid rendering', () => {
     expect(container.querySelector<HTMLElement>('.mdg-th')!.style.letterSpacing).toBe('1px');
   });
 
-  it('renders a footer with aggregations and custom footers', () => {
+  it('renders a footer with custom footers', () => {
     const columns: ColumnDef<Employee>[] = [
       { accessorKey: 'name', header: 'Name', footer: () => 'Totals' },
-      { accessorKey: 'salary', header: 'Salary', aggregationFn: 'sum', meta: { footerAggregation: true } },
-      { accessorKey: 'department', header: 'Dept', aggregationFn: 'uniqueCount', meta: { footerAggregation: true } },
+      {
+        accessorKey: 'salary',
+        header: 'Salary',
+        footer: ({ table }) => `Sum: ${table.getFilteredRowModel().rows.reduce((s, r) => s + r.original.salary, 0).toLocaleString()}`,
+      },
+      {
+        accessorKey: 'department',
+        header: 'Dept',
+        footer: ({ table }) => `Unique: ${new Set(table.getFilteredRowModel().rows.map((r) => r.original.department)).size}`,
+      },
     ];
     const { container } = renderWithMantine(<DataGrid data={employees} columns={columns} />);
     const footer = container.querySelector('.mdg-footer-row')!;

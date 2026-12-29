@@ -33,15 +33,15 @@ const columns: ColumnDef<PartnerNode>[] = [
     accessorKey: 'customers',
     header: 'Customers',
     size: 130,
-    aggregationFn: 'sum',
-    meta: { align: 'right', footerAggregation: 'roots' },
+    meta: { align: 'right' },
+    footer: ({ table }) => table.getFilteredRowModel().rows.filter((r) => r.depth === 0).reduce((s, r) => s + (r.original.customers ?? 0), 0),
   },
   {
     accessorKey: 'proposals',
     header: 'Proposals',
     size: 130,
-    aggregationFn: 'sum',
-    meta: { align: 'right', footerAggregation: 'roots' },
+    meta: { align: 'right' },
+    footer: ({ table }) => table.getFilteredRowModel().rows.filter((r) => r.depth === 0).reduce((s, r) => s + (r.original.proposals ?? 0), 0),
   },
   {
     id: 'amount',
@@ -51,24 +51,24 @@ const columns: ColumnDef<PartnerNode>[] = [
         accessorKey: currency,
         header: currency,
         size: 120,
-        aggregationFn: 'sum',
+        meta: { align: 'right', format: (v) => (v ? inr(v) : '–') },
         // Parent rows already hold the sum of their children: total the top level only.
-        meta: { align: 'right', format: (v) => (v ? inr(v) : '–'), footerAggregation: 'roots', formatAggregate: inr },
+        footer: ({ table }) =>
+          inr(table.getFilteredRowModel().rows.filter((r) => r.depth === 0).reduce((s, r) => s + (r.original[currency] ?? 0), 0)),
       })),
       {
         accessorKey: 'totalInr',
         header: 'Total (INR)',
         size: 150,
-        aggregationFn: 'sum',
         meta: {
           align: 'right',
           format: inr,
-          footerAggregation: 'roots',
-          formatAggregate: inr,
           cellStyle: highlight,
           headerStyle: { ...highlight, color: tone('orange') },
           footerStyle: highlight,
         },
+        footer: ({ table }) =>
+          inr(table.getFilteredRowModel().rows.filter((r) => r.depth === 0).reduce((s, r) => s + r.original.totalInr, 0)),
       },
     ],
   },
@@ -99,7 +99,6 @@ export default function PartnerSummaryDemo() {
         />
       }
       showFooter
-      labels={{ aggregateLabels: {} }}
       height={480}
       aria-label="Partner financial summary"
     />

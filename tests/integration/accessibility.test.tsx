@@ -32,7 +32,6 @@ describe('accessibility (axe-core)', () => {
         enableColumnPinning
         enableColumnOrdering
         enableRowDragging
-        enableGrouping
         enableEditing
         enableExport
         defaultFilterModel={model}
@@ -43,19 +42,7 @@ describe('accessibility (axe-core)', () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it('grouped, empty, loading and error states have no violations', async () => {
-    const grouped = renderWithMantine(
-      <DataGrid
-        aria-label="Grouped"
-        data={employees}
-        columns={employeeColumns}
-        enableGrouping
-        defaultGrouping={['department']}
-        showFooter
-      />,
-    );
-    expect(await violations(grouped.container)).toEqual([]);
-    grouped.unmount();
+  it('empty, loading and error states have no violations', async () => {
     const empty = renderWithMantine(<DataGrid aria-label="Empty" data={[]} columns={employeeColumns} />);
     expect(await violations(empty.container)).toEqual([]);
     empty.unmount();

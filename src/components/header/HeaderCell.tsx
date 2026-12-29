@@ -10,7 +10,6 @@ import {
   IconEyeOff,
   IconFilter,
   IconFilterFilled,
-  IconLayoutList,
   IconPinned,
   IconPinnedOff,
   IconX,
@@ -77,9 +76,8 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
   const canFilter = isLeaf && features.filtering && !!column.accessorFn && column.columnDef.enableColumnFilter !== false && !internal;
   const filtered = canFilter && flattenConditions(filterModel).some((c) => c.field === column.id);
   const canPin = isLeaf && features.pinning && column.getCanPin() && !internal;
-  const canGroup = isLeaf && features.grouping && column.getCanGroup() && !internal;
   const canHide = isLeaf && features.hiding && column.getCanHide() && !column.columnDef.meta?.locked && !internal;
-  const showMenu = isLeaf && !internal && (sortable || canPin || canGroup || canHide);
+  const showMenu = isLeaf && !internal && (sortable || canPin || canHide);
   const label = getColumnLabel(column);
   const collapsibleGroup = !header.isPlaceholder && header.subHeaders.length > 0 && !!column.columnDef.meta?.collapsible;
   const groupCollapsed = collapsibleGroup && !!ctx.collapsedColumnGroups[column.id];
@@ -278,14 +276,6 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
                         {labels.unpin}
                       </Menu.Item>
                     )}
-                  </>
-                )}
-                {canGroup && (
-                  <>
-                    <Menu.Divider />
-                    <Menu.Item leftSection={<IconLayoutList size={14} />} onClick={() => column.toggleGrouping()}>
-                      {column.getIsGrouped() ? labels.ungroup : labels.groupBy}
-                    </Menu.Item>
                   </>
                 )}
                 {canHide && (

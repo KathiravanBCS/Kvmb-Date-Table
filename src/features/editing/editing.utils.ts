@@ -21,7 +21,7 @@ export function isCellEditable<TData extends RowData>(
   column: Column<TData, unknown>,
   isRowEditable?: (row: TData) => boolean,
 ): boolean {
-  if (row.getIsGrouped() || !isColumnEditable(column)) return false;
+  if (!isColumnEditable(column)) return false;
   if (isRowEditable && !isRowEditable(row.original)) return false;
   const editable = column.columnDef.meta?.editable;
   return typeof editable === 'function' ? editable(row.original) : true;

@@ -9,18 +9,20 @@ const title = (s: ProposalStatus) => s.toUpperCase();
 
 function numberColumn(status: ProposalStatus, kind: 'Count' | 'Amount'): ColumnDef<MonthStatusRow> {
   const tint = color[status];
+  const key = `${status}${kind}` as const;
   return {
-    accessorKey: `${status}${kind}`,
+    accessorKey: key,
     header: title(status),
     size: kind === 'Count' ? 76 : 120,
-    aggregationFn: 'sum',
     meta: {
       align: 'right',
       format: kind === 'Amount' ? inr : undefined,
-      formatAggregate: kind === 'Amount' ? inr : undefined,
-      footerAggregation: true,
       cellStyle: tint ? { color: tone(tint), fontWeight: 600 } : undefined,
       footerStyle: tint ? { color: tone(tint) } : undefined,
+    },
+    footer: ({ table }) => {
+      const total = table.getFilteredRowModel().rows.reduce((sum, r) => sum + Number(r.original[key] ?? 0), 0);
+      return kind === 'Amount' ? inr(total) : total;
     },
   };
 }
@@ -43,8 +45,6 @@ export default function StatusByMonthDemo() {
       enableHiding={false}
       enableToolbar={false}
       showFooter
-      // Totals are plain sums, so hide the "Sum:" prefix in the footer.
-      labels={{ aggregateLabels: {} }}
       aria-label="Proposal status by financial-year month"
     />
   );

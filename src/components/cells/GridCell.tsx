@@ -63,23 +63,6 @@ export function GridCell<TData extends RowData>(props: GridCellProps<TData>) {
         onExit={(reason) => props.onEditorExit(rowIndex, colIndex, reason)}
       />
     );
-  } else if (cell.getIsGrouped()) {
-    content = (
-      <span className="mdg-group-cell" style={{ paddingInlineStart: `calc(${row.depth} * var(--dg-group-indent))` }}>
-        <Expander row={row} expandLabel={labels.expandGroup} collapseLabel={labels.collapseGroup} />
-        <span className="mdg-cell-text">{flexRender(column.columnDef.cell, cell.getContext())}</span>
-        <span className="mdg-group-count">
-          (
-          {row
-            .getLeafRows()
-            .filter((r) => !r.getIsGrouped())
-            .length.toLocaleString(props.locale)}
-          )
-        </span>
-      </span>
-    );
-  } else if (cell.getIsAggregated() && row.getIsGrouped()) {
-    content = flexRender(column.columnDef.aggregatedCell ?? column.columnDef.cell, cell.getContext());
   } else if (cell.getIsPlaceholder()) {
     content = null;
   } else if (props.treeCell) {

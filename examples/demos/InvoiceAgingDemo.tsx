@@ -1,17 +1,34 @@
 import { useMemo } from 'react';
-import { Badge, Group, Paper, SimpleGrid, Text } from '@mantine/core';
+import { Badge, Paper, SimpleGrid, Text } from '@mantine/core';
 import type { ColumnDef } from '@tanstack/react-table';
 import { DataGrid } from '@kvmb/react-data-grid';
 import { AGING_BUCKETS, generateInvoices, inr, tone, type AgingBucket, type Invoice } from '../recipes';
 
 const invoices = generateInvoices();
 
+const bucketColor: Record<AgingBucket, string> = {
+  'Less than 15 days': 'green',
+  '15 – 30 days': 'yellow',
+  '31 – 60 days': 'orange',
+  'Greater than 60 days': 'red',
+};
+
 const columns: ColumnDef<Invoice>[] = [
   {
     accessorKey: 'bucket',
     header: 'Aging',
-    // Groups follow the bucket order rather than the alphabet.
+    size: 180,
+    // Keep rows sorted by aging bucket order rather than alphabetically.
     sortingFn: (a, b) => AGING_BUCKETS.indexOf(a.original.bucket) - AGING_BUCKETS.indexOf(b.original.bucket),
+    cell: ({ getValue }) => {
+      const bucket = getValue<AgingBucket>();
+      return (
+        <Badge size="sm" variant="light" color={bucketColor[bucket]}>
+          {bucket}
+        </Badge>
+      );
+    },
+    footer: () => 'Total',
   },
   { accessorKey: 'number', header: 'Invoice', size: 150 },
   { accessorKey: 'customer', header: 'Customer', size: 170 },
@@ -21,29 +38,21 @@ const columns: ColumnDef<Invoice>[] = [
     accessorKey: 'daysOverdue',
     header: 'Days late',
     size: 120,
-    aggregationFn: 'max',
     meta: { align: 'right' },
     cell: ({ getValue }) => {
       const days = getValue<number>();
       return <span style={{ color: days > 60 ? tone('red') : undefined, fontWeight: days > 60 ? 600 : undefined }}>{days}</span>;
     },
   },
-  { accessorKey: 'amount', header: 'Amount', size: 130, aggregationFn: 'sum', meta: { align: 'right', format: inr } },
+  { accessorKey: 'amount', header: 'Amount', size: 130, meta: { align: 'right', format: inr } },
   {
     accessorKey: 'outstanding',
     header: 'Outstanding',
     size: 150,
-    aggregationFn: 'sum',
-    meta: { align: 'right', format: inr, footerAggregation: true, formatAggregate: inr },
+    meta: { align: 'right', format: inr },
+    footer: ({ table }) => inr(table.getFilteredRowModel().rows.reduce((sum, r) => sum + r.original.outstanding, 0)),
   },
 ];
-
-const bucketColor: Record<AgingBucket, string> = {
-  'Less than 15 days': 'green',
-  '15 – 30 days': 'yellow',
-  '31 – 60 days': 'orange',
-  'Greater than 60 days': 'red',
-};
 
 function StatCard({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
@@ -86,29 +95,10 @@ export default function InvoiceAgingDemo() {
         data={invoices}
         columns={columns}
         getRowId={(r) => r.id}
-        enableGrouping
         enableExport
         enableFiltering
-        defaultGrouping={['bucket']}
         defaultSorting={[{ id: 'bucket', desc: false }]}
-        // The bucket is shown in the group header, so hide its column.
-        defaultColumnVisibility={{ bucket: false }}
-        defaultExpanded
-        renderGroupHeader={({ row, value, count }) => (
-          <Group justify="space-between" w="100%" wrap="nowrap">
-            <Group gap="xs">
-              <Text fw={600} size="sm">
-                {String(value)}
-              </Text>
-              <Badge size="sm" variant="light" color={bucketColor[value as AgingBucket]}>
-                {count}
-              </Badge>
-            </Group>
-            <Text size="sm" fw={600}>
-              ₹ {inr(row.getValue('outstanding'))}
-            </Text>
-          </Group>
-        )}
+        showFooter
         height={460}
         aria-label="Invoice outstanding by aging"
       />

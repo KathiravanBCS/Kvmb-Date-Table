@@ -51,9 +51,6 @@ export interface DataGridLabels {
   pinLeft: string;
   pinRight: string;
   unpin: string;
-  groupBy: string;
-  ungroup: string;
-  groupedBy: string;
   columnActions: string;
   filterColumn: string;
   clearColumnFilter: string;
@@ -69,8 +66,6 @@ export interface DataGridLabels {
   previousPage: string;
   nextPage: string;
   lastPage: string;
-  expandGroup: string;
-  collapseGroup: string;
   expandAll: string;
   collapseAll: string;
   expandRow: string;
@@ -110,7 +105,6 @@ export interface DataGridLabels {
   loadingMore: string;
   valueMin: string;
   valueMax: string;
-  aggregateLabels: Record<string, string>;
 }
 
 /** English labels with numbers formatted for `locale` (browser default when omitted). */
@@ -166,9 +160,6 @@ export const createDefaultLabels = (locale?: string): DataGridLabels => ({
   pinLeft: 'Pin to left',
   pinRight: 'Pin to right',
   unpin: 'Unpin',
-  groupBy: 'Group by this column',
-  ungroup: 'Remove grouping',
-  groupedBy: 'Grouped by',
   columnActions: 'Column actions',
   filterColumn: 'Filter column',
   clearColumnFilter: 'Clear filter',
@@ -184,8 +175,6 @@ export const createDefaultLabels = (locale?: string): DataGridLabels => ({
   previousPage: 'Previous page',
   nextPage: 'Next page',
   lastPage: 'Last page',
-  expandGroup: 'Expand group',
-  collapseGroup: 'Collapse group',
   expandAll: 'Expand all',
   collapseAll: 'Collapse all',
   expandRow: 'Expand row',
@@ -225,15 +214,6 @@ export const createDefaultLabels = (locale?: string): DataGridLabels => ({
   loadingMore: 'Loading more rows…',
   valueMin: 'Min',
   valueMax: 'Max',
-  aggregateLabels: {
-    sum: 'Sum',
-    mean: 'Avg',
-    min: 'Min',
-    max: 'Max',
-    count: 'Count',
-    uniqueCount: 'Unique',
-    median: 'Median',
-  },
 });
 
 export const defaultLabels: DataGridLabels = createDefaultLabels();

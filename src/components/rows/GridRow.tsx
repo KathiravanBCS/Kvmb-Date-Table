@@ -15,7 +15,6 @@ export interface RowHandlers<TData extends RowData> {
   onRowDoubleClick: (row: Row<TData>, event: MouseEvent<HTMLDivElement>) => void;
   onTabNavigate: (rowIndex: number, colIndex: number, direction: 1 | -1) => void;
   onEditorExit: (rowIndex: number, colIndex: number, reason: 'commit' | 'cancel') => void;
-  renderGroupHeader?: (row: Row<TData>) => ReactNode;
   renderDetailPanel?: (row: Row<TData>) => ReactNode;
   getRowClassName?: (row: Row<TData>) => string | undefined;
   getRowStyle?: (row: Row<TData>) => CSSProperties | undefined;
@@ -52,7 +51,7 @@ export interface GridRowProps<TData extends RowData> {
   labels: DataGridLabels;
   locale?: string;
   handlers: RowHandlers<TData>;
-  classNames: { row: string; cell: string; groupRow: string };
+  classNames: { row: string; cell: string };
   styles: { row?: CSSProperties; cell?: CSSProperties };
   measureRef?: (element: HTMLElement | null) => void;
   dataIndex?: number;
@@ -60,7 +59,7 @@ export interface GridRowProps<TData extends RowData> {
   dragDisabled: boolean;
   /** Bumped when consumer-provided rendering inputs (columns, renderers) change. */
   renderVersion: number;
-  /** Grid is a treegrid (grouping / sub rows): expose aria-level / aria-expanded. */
+  /** Grid is a treegrid (`getSubRows`): expose aria-level / aria-expanded. */
   tree: boolean;
   /** Column showing the tree expander for `getSubRows` data. */
   treeColumnId?: string;
@@ -76,7 +75,6 @@ function RowInner<TData extends RowData>(
   const { row, rowIndex, layout, fill, focusedCol, editing, labels, handlers, classNames, styles, editState, saveState, activeEditColumn } =
     props;
   const cellsById = row._getAllCellsByColumnId();
-  const isGroup = row.getIsGrouped();
   const selectedCells = props.selectedCells ? new Set(props.selectedCells.split(',').map(Number)) : undefined;
   const rowEditing = activeEditColumn !== undefined;
 
@@ -88,7 +86,6 @@ function RowInner<TData extends RowData>(
   };
 
   const firstDraftCol = editState ? layout.findIndex((l) => l.id in editState.draft) : -1;
-  const customGroup = isGroup && handlers.renderGroupHeader ? handlers.renderGroupHeader(row) : null;
 
   const rowElement = (
     <div
@@ -96,81 +93,65 @@ function RowInner<TData extends RowData>(
       role="row"
       aria-rowindex={props.ariaRowIndex}
       aria-selected={row.getCanSelect() ? props.selected : undefined}
-      aria-expanded={props.tree && (isGroup || row.getCanExpand()) ? props.expanded : undefined}
+      aria-expanded={props.tree && row.getCanExpand() ? props.expanded : undefined}
       aria-level={props.tree ? row.depth + 1 : undefined}
       data-index={detailPanels ? undefined : props.dataIndex}
       data-row-id={row.id}
       data-selected={props.selected || undefined}
       aria-current={props.active ? 'true' : undefined}
       data-active={props.active || undefined}
-      data-group={isGroup || undefined}
       data-striped={props.striped || undefined}
       data-editing={rowEditing || undefined}
       data-saving={saveState?.status === 'saving' || undefined}
       data-save-error={saveState?.status === 'error' || undefined}
       data-dragging={props.dragBindings?.isDragging || undefined}
-      className={clsx(isGroup ? classNames.groupRow : classNames.row, handlers.getRowClassName?.(row))}
+      className={clsx(classNames.row, handlers.getRowClassName?.(row))}
       style={{ ...styles.row, ...handlers.getRowStyle?.(row), ...props.dragStyle }}
       onClick={(e) => handlers.onRowClick(row, e)}
       onDoubleClick={(e) => handlers.onRowDoubleClick(row, e)}
     >
-      {customGroup ? (
-        <div
-          role="gridcell"
-          aria-colindex={1}
-          aria-colspan={layout.length}
-          tabIndex={focusedCol >= 0 ? 0 : -1}
-          data-row-index={rowIndex}
-          data-col-index={0}
-          className={clsx(classNames.cell, 'mdg-group-header-cell')}
-          style={{ flex: '1 0 auto', paddingInlineStart: `calc(${row.depth} * var(--dg-group-indent) + var(--dg-cell-px))` }}
-        >
-          {customGroup}
-        </div>
-      ) : (
-        layout.map((item, colIndex) => {
-          const cell = cellsById[item.id];
-          if (!cell) return null;
-          const editable = editing.enabled && !isGroup && editing.isCellEditable(row, item.id);
-          const editingCell =
-            rowEditing && editable && (editing.mode === 'row' || activeEditColumn === item.id) && !!editState && item.id in editState.draft;
-          return (
-            <GridCell
-              key={item.id}
-              cell={cell}
-              layout={item}
-              fill={fill}
-              rowIndex={rowIndex}
-              colIndex={colIndex}
-              focused={focusedCol === colIndex}
-              editingCell={editingCell}
-              draftValue={editState?.draft[item.id]}
-              hasDraft={!!editState && item.id in editState.draft}
-              error={editState?.errors[item.id] ?? (editingCell && colIndex === firstDraftCol ? (editState?.errors._row ?? null) : null)}
-              pending={!!editState?.validating || saveState?.status === 'saving'}
-              autoFocusEditor={editing.mode === 'cell' || (activeEditColumn ? activeEditColumn === item.id : colIndex === firstDraftCol)}
-              saveState={saveState}
-              editable={editable}
-              editing={editing}
-              labels={labels}
-              locale={props.locale}
-              wrap={props.wrap}
-              cellSelected={selectedCells?.has(colIndex)}
-              treeCell={item.id === props.treeColumnId}
-              className={classNames.cell}
-              style={styles.cell}
-              onTabNavigate={handlers.onTabNavigate}
-              onEditorExit={handlers.onEditorExit}
-            />
-          );
-        })
-      )}
+      {layout.map((item, colIndex) => {
+        const cell = cellsById[item.id];
+        if (!cell) return null;
+        const editable = editing.enabled && editing.isCellEditable(row, item.id);
+        const editingCell =
+          rowEditing && editable && (editing.mode === 'row' || activeEditColumn === item.id) && !!editState && item.id in editState.draft;
+        return (
+          <GridCell
+            key={item.id}
+            cell={cell}
+            layout={item}
+            fill={fill}
+            rowIndex={rowIndex}
+            colIndex={colIndex}
+            focused={focusedCol === colIndex}
+            editingCell={editingCell}
+            draftValue={editState?.draft[item.id]}
+            hasDraft={!!editState && item.id in editState.draft}
+            error={editState?.errors[item.id] ?? (editingCell && colIndex === firstDraftCol ? (editState?.errors._row ?? null) : null)}
+            pending={!!editState?.validating || saveState?.status === 'saving'}
+            autoFocusEditor={editing.mode === 'cell' || (activeEditColumn ? activeEditColumn === item.id : colIndex === firstDraftCol)}
+            saveState={saveState}
+            editable={editable}
+            editing={editing}
+            labels={labels}
+            locale={props.locale}
+            wrap={props.wrap}
+            cellSelected={selectedCells?.has(colIndex)}
+            treeCell={item.id === props.treeColumnId}
+            className={classNames.cell}
+            style={styles.cell}
+            onTabNavigate={handlers.onTabNavigate}
+            onEditorExit={handlers.onEditorExit}
+          />
+        );
+      })}
     </div>
   );
 
   let element = rowElement;
   if (detailPanels) {
-    const open = props.expanded && !isGroup && row.subRows.length === 0;
+    const open = props.expanded && row.subRows.length === 0;
     element = (
       <div role="presentation" className="mdg-row-wrap" ref={props.measureRef} data-index={props.dataIndex}>
         {rowElement}
@@ -194,7 +175,7 @@ function RowInner<TData extends RowData>(
 type SortableBindings = NonNullable<React.ContextType<typeof DragHandleContext>>;
 
 function SortableRow<TData extends RowData>(props: GridRowProps<TData>) {
-  const disabled = props.dragDisabled || props.row.getIsGrouped() || props.handlers.canDragRow?.(props.row) === false;
+  const disabled = props.dragDisabled || props.handlers.canDragRow?.(props.row) === false;
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: props.row.id,
     data: { type: 'row' },

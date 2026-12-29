@@ -156,27 +156,17 @@ describe('keyboard navigation', () => {
     expect(container.querySelectorAll('[role="grid"] [tabindex="0"]')).toHaveLength(1);
   });
 
-  it('toggles selection with Space and groups with Enter', async () => {
+  it('toggles selection with Space and selects all with Ctrl+A', async () => {
     const user = userEvent.setup();
     const onSelection = vi.fn();
     const { container } = renderWithMantine(
-      <DataGrid data={employees} columns={employeeColumns} enableRowSelection onRowSelectionChange={onSelection} enableGrouping />,
+      <DataGrid data={employees} columns={employeeColumns} enableRowSelection onRowSelectionChange={onSelection} />,
     );
     cellAt(container, 1, 2).focus();
     await user.keyboard(' ');
     expect(onSelection).toHaveBeenLastCalledWith({ '2': true });
     await user.keyboard('{Control>}a{/Control}');
     expect(Object.keys(onSelection.mock.lastCall![0])).toHaveLength(5);
-  });
-
-  it('expands groups with Enter', async () => {
-    const user = userEvent.setup();
-    const { container } = renderWithMantine(
-      <DataGrid data={employees} columns={employeeColumns} enableGrouping defaultGrouping={['department']} />,
-    );
-    cellAt(container, 0, 0).focus();
-    await user.keyboard('{Enter}');
-    expect(container.querySelector('.mdg-group-row')).toHaveAttribute('aria-expanded', 'true');
   });
 });
 
@@ -228,12 +218,12 @@ describe('virtualization', () => {
         height={300}
         enableRowSelection
         onRowSelectionChange={onSelection}
-        globalFilter="Person 1999"
+        globalFilter="Person 1997"
       />,
     );
-    expect(columnTexts(container, 'name')).toEqual(['Person 1999']);
+    expect(columnTexts(container, 'name')).toEqual(['Person 1997']);
     await userEvent.setup().click(screen.getAllByRole('checkbox', { name: 'Select row' })[0]);
-    expect(onSelection).toHaveBeenLastCalledWith({ '1999': true });
+    expect(onSelection).toHaveBeenLastCalledWith({ '1997': true });
   });
 
   it('warns and renders everything when no height is given', () => {
