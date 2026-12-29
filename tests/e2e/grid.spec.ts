@@ -202,3 +202,26 @@ test('table recipes: detail panels, tree rows, spanning headers and copy to clip
   expect(text.split('\n')[0]).toBe('Aging\tInvoice\tCustomer\tInvoiced\tDue\tDays late\tAmount\tOutstanding');
   expect(text.trim().split('\n')).toHaveLength(37);
 });
+
+test('opening a column filter keeps the page where it is', async ({ page }) => {
+  await openPage(page, 'filtering');
+  for (const [column, label] of [
+    ['name', 'Name'],
+    ['salary', 'Salary'],
+    ['department', 'Department'],
+  ]) {
+    const button = grid(page).locator(`[data-dg-filter-button="${column}"]`);
+    await button.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before).toBeGreaterThan(0);
+    await button.click();
+    const dialog = page.getByRole('dialog', { name: new RegExp(`: ${label}$`) });
+    await expect(dialog).toBeVisible();
+    // Text and number filters start in the value field; lists start on the operator.
+    const focused = column === 'department' ? 'Operator' : 'Value';
+    await expect(dialog.getByRole('textbox', { name: new RegExp(`^${focused}`) })).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    await button.click();
+    await expect(dialog).toBeHidden();
+  }
+});

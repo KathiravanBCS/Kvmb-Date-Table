@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { Group, MultiSelect, NumberInput, Select, TextInput } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
 import type { FilterOption, FilterValue, FilterValueInputKind } from '../../features/filtering/filter.types';
@@ -37,6 +38,15 @@ export function FilterValueInput({
   dropdownClassName,
   withinPortal = true,
 }: FilterValueInputProps) {
+  // The native `autoFocus` scrolls the page to the input. A popover mounts at the top of the
+  // document before it is placed, so that would jump to the top. `data-autofocus` tells the
+  // popover's focus trap to keep the focus here.
+  const focusRef = useCallback(
+    (node: HTMLInputElement | null) => {
+      if (autoFocus) node?.focus({ preventScroll: true });
+    },
+    [autoFocus],
+  );
   const range = Array.isArray(value) ? value : [null, null];
   const data = options as FilterOption[];
   switch (kind) {
@@ -51,7 +61,8 @@ export function FilterValueInput({
           placeholder={placeholder}
           value={typeof value === 'number' ? value : ''}
           onChange={(v) => onChange(toNum(v))}
-          autoFocus={autoFocus}
+          ref={focusRef}
+          data-autofocus={autoFocus || undefined}
         />
       );
     case 'numberRange':
@@ -64,7 +75,8 @@ export function FilterValueInput({
             placeholder={minLabel}
             value={typeof range[0] === 'number' ? range[0] : ''}
             onChange={(v) => onChange([toNum(v), (range[1] as number | null) ?? null])}
-            autoFocus={autoFocus}
+            ref={focusRef}
+            data-autofocus={autoFocus || undefined}
           />
           <NumberInput
             size="xs"
@@ -141,7 +153,8 @@ export function FilterValueInput({
           placeholder={placeholder}
           value={value === null || value === undefined ? '' : String(value)}
           onChange={(e) => onChange(e.currentTarget.value)}
-          autoFocus={autoFocus}
+          ref={focusRef}
+          data-autofocus={autoFocus || undefined}
         />
       );
   }
