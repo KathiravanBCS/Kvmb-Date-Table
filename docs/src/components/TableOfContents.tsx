@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Box, Button, Group, Text, UnstyledButton } from '@mantine/core';
 import { IconArrowUp, IconList } from '@tabler/icons-react';
 
@@ -18,6 +18,8 @@ export function TableOfContents({ pageKey }: { pageKey: string }) {
   const [items, setItems] = useState<TocItem[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const [showTop, setShowTop] = useState(false);
+  /** Heading the reader clicked; it stays highlighted until they scroll by themselves. */
+  const pinned = useRef<string | null>(null);
 
   useEffect(() => {
     const headings = Array.from(document.querySelectorAll<HTMLElement>('main [data-toc]'));
@@ -25,22 +27,72 @@ export function TableOfContents({ pageKey }: { pageKey: string }) {
 
     const update = () => {
       setShowTop(window.scrollY > 360);
-      let current: string | null = headings[0]?.id ?? null;
-      for (const h of headings) {
-        if (h.getBoundingClientRect().top - HEADER_OFFSET <= 8) current = h.id;
+      if (pinned.current) {
+        setActive(pinned.current);
+        return;
       }
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && headings.length) {
-        current = headings[headings.length - 1].id;
+      // A section is active once its heading passes a line just under the sticky header.
+      // The last few headings of a page often can never scroll up to that line, which used
+      // to make the highlight jump straight to the final item. So over the last half screen
+      // of scrolling, the sections still below the line share that distance evenly: each
+      // short closing section gets its turn, in order, and the final one lights up at the
+      // very bottom of the page.
+      const line = HEADER_OFFSET + 8;
+      const y = window.scrollY;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const reachAt = headings.map((h) => h.getBoundingClientRect().top + y - line);
+      const indexAt = (pos: number) => {
+        let index = 0;
+        reachAt.forEach((at, i) => {
+          if (at <= pos) index = i;
+        });
+        return index;
+      };
+
+      let index = indexAt(y);
+      const tailStart = Math.max(0, maxScroll - window.innerHeight / 2);
+      if (headings.length && reachAt[reachAt.length - 1] > maxScroll && y > tailStart) {
+        const first = indexAt(tailStart);
+        const share = headings.length - first;
+        const span = maxScroll - tailStart;
+        const step = span > 0 ? Math.floor(((y - tailStart) / span) * share) : share;
+        index = Math.max(index, Math.min(headings.length - 1, first + step));
       }
+      const current = headings[index]?.id ?? null;
       setActive(current);
     };
 
+    // A click pins its heading. Only the reader's own scrolling (wheel, touch, keys,
+    // dragging the scrollbar) releases it, not the smooth scroll the click started.
+    const release = () => {
+      if (pinned.current) {
+        pinned.current = null;
+        update();
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) release();
+    };
+    const onPointer = (e: PointerEvent) => {
+      // A press on the page scrollbar lands on the root element.
+      if (e.target === document.documentElement) release();
+    };
+
+    pinned.current = null;
     update();
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
+    window.addEventListener('wheel', release, { passive: true });
+    window.addEventListener('touchstart', release, { passive: true });
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onPointer);
     return () => {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
+      window.removeEventListener('wheel', release);
+      window.removeEventListener('touchstart', release);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onPointer);
     };
   }, [pageKey]);
 
@@ -49,6 +101,8 @@ export function TableOfContents({ pageKey }: { pageKey: string }) {
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
+    pinned.current = id;
+    setActive(id);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({
       top: el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET + 8,
@@ -58,6 +112,7 @@ export function TableOfContents({ pageKey }: { pageKey: string }) {
   };
 
   const scrollTop = () => {
+    pinned.current = null;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   };
