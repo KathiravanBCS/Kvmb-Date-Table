@@ -134,8 +134,8 @@ export function GettingStartedPage() {
 
       <Section title="Quick start" id="quick-start">
         <Text size="sm" c="dimmed">
-          Columns are standard TanStack <Code>ColumnDef</Code> definitions. Grid-specific options live inside the typed{' '}
-          <Code>meta</Code> object and respond instantly to light and dark Mantine themes.
+          Columns are standard TanStack <Code>ColumnDef</Code> definitions. Grid-specific options live inside the typed <Code>meta</Code>{' '}
+          object and respond instantly to light and dark Mantine themes.
         </Text>
         <Demo
           component={BasicDemo}
@@ -273,8 +273,8 @@ import '@kvmb/react-data-grid/styles.css';`}
         />
         <List size="sm" spacing={6}>
           <List.Item>
-            Always pass <Code>getRowId</Code> when your rows have an id. Selection, editing, and drag-and-drop rely on stable row ids
-            across data refreshes.
+            Always pass <Code>getRowId</Code> when your rows have an id. Selection, editing, and drag-and-drop rely on stable row ids across
+            data refreshes.
           </List.Item>
           <List.Item>
             <Code>height</Code> (or <Code>maxHeight</Code>) gives the grid its own scroll area. Sticky headers and row virtualization both

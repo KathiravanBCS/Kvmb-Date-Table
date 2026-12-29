@@ -24,9 +24,7 @@ export function useExpansion(defaultFilter = 'OPEN'): UseExpansionReturn {
 
   const toggleRow = useCallback(
     (key: string, filter?: string) => {
-      setExpanded((current) =>
-        current?.key === key ? null : { key, filter: filter ?? defaultFilter },
-      );
+      setExpanded((current) => (current?.key === key ? null : { key, filter: filter ?? defaultFilter }));
     },
     [defaultFilter],
   );
@@ -43,10 +41,7 @@ export function useExpansion(defaultFilter = 'OPEN'): UseExpansionReturn {
     setExpanded(null);
   }, []);
 
-  const isOpen = useCallback(
-    (key: string) => expanded?.key === key,
-    [expanded],
-  );
+  const isOpen = useCallback((key: string) => expanded?.key === key, [expanded]);
 
   return { expanded, toggleRow, openCell, setFilter, collapse, isOpen };
 }

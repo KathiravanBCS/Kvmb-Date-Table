@@ -72,48 +72,48 @@ export function ColumnsPage() {
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
-            {[
-              ['align', "'left' | 'center' | 'right'", 'Header/cell alignment (number filters default to right).'],
-              [
-                'filterVariant',
-                "'text' | 'number' | 'percent' | 'date' | 'boolean' | 'select' | 'multiSelect'",
-                'Chooses filter operators and inputs, the default editor and Excel date handling.',
-              ],
-              [
-                'filterOptions / editorOptions',
-                '{ value, label }[]',
-                'Options for select-like filters and editors. Derived from the data when omitted.',
-              ],
-              ['filterPlaceholder', 'string', "Placeholder of the column's filter input."],
-              ['format', '(value, row) => ReactNode', 'Formats values when no cell renderer is given.'],
-              ['cellClassName / cellStyle', 'string | (cell) => …', 'Conditional cell styling.'],
-              [
-                'headerClassName / headerStyle / footerClassName / footerStyle',
-                'string / CSSProperties',
-                'Header and footer cell styling.',
-              ],
-              ['wrap', 'boolean', 'Wrap text in this column (combine with dynamicRowHeight).'],
-              ['editable / editor / validate / setValue / parseValue', '…', 'See Inline editing.'],
-              ['locked', 'boolean', 'The column cannot be hidden or reordered.'],
-              ['pinned', "'left' | 'right'", 'Initial pinning side. defaultColumnPinning and saved state win over it.'],
-              ['collapsible / defaultCollapsed', 'boolean', 'On a column group: adds a collapse button to the group header.'],
-              [
-                'visibleWhen',
-                "'expanded' | 'collapsed' | 'always'",
-                "On a column in a collapsible group: when it is shown. Default 'expanded'; use 'collapsed' for a summary column.",
-              ],
-              ['exportValue / exportHeader / exportable / excelNumberFormat / excel', '…', 'See Export.'],
-            ].map(([k, t, d]) => (
-              <Table.Tr key={k}>
-                <Table.Td>
-                  <code>{k}</code>
-                </Table.Td>
-                <Table.Td>
-                  <code>{t}</code>
-                </Table.Td>
-                <Table.Td>{d}</Table.Td>
-              </Table.Tr>
-            ))}
+                {[
+                  ['align', "'left' | 'center' | 'right'", 'Header/cell alignment (number filters default to right).'],
+                  [
+                    'filterVariant',
+                    "'text' | 'number' | 'percent' | 'date' | 'boolean' | 'select' | 'multiSelect'",
+                    'Chooses filter operators and inputs, the default editor and Excel date handling.',
+                  ],
+                  [
+                    'filterOptions / editorOptions',
+                    '{ value, label }[]',
+                    'Options for select-like filters and editors. Derived from the data when omitted.',
+                  ],
+                  ['filterPlaceholder', 'string', "Placeholder of the column's filter input."],
+                  ['format', '(value, row) => ReactNode', 'Formats values when no cell renderer is given.'],
+                  ['cellClassName / cellStyle', 'string | (cell) => …', 'Conditional cell styling.'],
+                  [
+                    'headerClassName / headerStyle / footerClassName / footerStyle',
+                    'string / CSSProperties',
+                    'Header and footer cell styling.',
+                  ],
+                  ['wrap', 'boolean', 'Wrap text in this column (combine with dynamicRowHeight).'],
+                  ['editable / editor / validate / setValue / parseValue', '…', 'See Inline editing.'],
+                  ['locked', 'boolean', 'The column cannot be hidden or reordered.'],
+                  ['pinned', "'left' | 'right'", 'Initial pinning side. defaultColumnPinning and saved state win over it.'],
+                  ['collapsible / defaultCollapsed', 'boolean', 'On a column group: adds a collapse button to the group header.'],
+                  [
+                    'visibleWhen',
+                    "'expanded' | 'collapsed' | 'always'",
+                    "On a column in a collapsible group: when it is shown. Default 'expanded'; use 'collapsed' for a summary column.",
+                  ],
+                  ['exportValue / exportHeader / exportable / excelNumberFormat / excel', '…', 'See Export.'],
+                ].map(([k, t, d]) => (
+                  <Table.Tr key={k}>
+                    <Table.Td>
+                      <code>{k}</code>
+                    </Table.Td>
+                    <Table.Td>
+                      <code>{t}</code>
+                    </Table.Td>
+                    <Table.Td>{d}</Table.Td>
+                  </Table.Tr>
+                ))}
               </Table.Tbody>
             </Table>
           </Table.ScrollContainer>
@@ -211,36 +211,36 @@ interface FilterCondition {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-            <Table.Tr>
-              <Table.Td>text</Table.Td>
-              <Table.Td>contains, notContains, equals, notEquals, startsWith, endsWith</Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Td>number / percent</Table.Td>
-              <Table.Td>eq, neq, gt, gte, lt, lte, between</Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Td>date</Table.Td>
-              <Table.Td>on, notOn, before, after, onOrBefore, onOrAfter, dateBetween</Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Td>date, relative to today</Table.Td>
-              <Table.Td>
-                today, yesterday, last7Days, last30Days, thisMonth, lastMonth, thisQuarter, lastQuarter, yearToDate (no value needed)
-              </Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Td>boolean</Table.Td>
-              <Table.Td>isTrue, isFalse</Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Td>select / multiSelect</Table.Td>
-              <Table.Td>in, notIn</Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Td>all</Table.Td>
-              <Table.Td>isEmpty, isNotEmpty</Table.Td>
-            </Table.Tr>
+              <Table.Tr>
+                <Table.Td>text</Table.Td>
+                <Table.Td>contains, notContains, equals, notEquals, startsWith, endsWith</Table.Td>
+              </Table.Tr>
+              <Table.Tr>
+                <Table.Td>number / percent</Table.Td>
+                <Table.Td>eq, neq, gt, gte, lt, lte, between</Table.Td>
+              </Table.Tr>
+              <Table.Tr>
+                <Table.Td>date</Table.Td>
+                <Table.Td>on, notOn, before, after, onOrBefore, onOrAfter, dateBetween</Table.Td>
+              </Table.Tr>
+              <Table.Tr>
+                <Table.Td>date, relative to today</Table.Td>
+                <Table.Td>
+                  today, yesterday, last7Days, last30Days, thisMonth, lastMonth, thisQuarter, lastQuarter, yearToDate (no value needed)
+                </Table.Td>
+              </Table.Tr>
+              <Table.Tr>
+                <Table.Td>boolean</Table.Td>
+                <Table.Td>isTrue, isFalse</Table.Td>
+              </Table.Tr>
+              <Table.Tr>
+                <Table.Td>select / multiSelect</Table.Td>
+                <Table.Td>in, notIn</Table.Td>
+              </Table.Tr>
+              <Table.Tr>
+                <Table.Td>all</Table.Td>
+                <Table.Td>isEmpty, isNotEmpty</Table.Td>
+              </Table.Tr>
             </Table.Tbody>
           </Table>
         </div>
@@ -344,47 +344,47 @@ export function EditingPage() {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-            <Table.Tr>
-              <Table.Td>Built-in editors</Table.Td>
-              <Table.Td>
-                <code>text</code>, <code>number</code>, <code>select</code>, <code>multiSelect</code>, <code>checkbox</code>,{' '}
-                <code>date</code>, <code>datetime</code>. The default is derived from <code>filterVariant</code>.
-              </Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Td>Custom editors</Table.Td>
-              <Table.Td>
-                <code>meta.editor: MyEditor</code> receives <code>CellEditorProps</code> (<code>value</code>, <code>onChange</code>,{' '}
-                <code>onCommit</code>, <code>onCancel</code>, <code>error</code>, <code>pending</code>, …).
-              </Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Td>Validation</Table.Td>
-              <Table.Td>
-                <code>meta.validate(value, row)</code> (sync or async, returns a message or null) and the grid-level{' '}
-                <code>validateRow</code>.
-              </Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Td>Writing values</Table.Td>
-              <Table.Td>
-                <code>accessorKey</code> columns, including nested paths, are written immutably. <code>accessorFn</code> columns need{' '}
-                <code>meta.setValue</code>, otherwise they are read-only.
-              </Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Td>Keyboard</Table.Td>
-              <Table.Td>
-                <Kbd>Enter</Kbd>/<Kbd>F2</Kbd> or typing starts editing; <Kbd>Enter</Kbd> commits; <Kbd>Esc</Kbd> cancels; <Kbd>Tab</Kbd>/
-                <Kbd>Shift+Tab</Kbd> commit and move (cell mode). Clicking outside commits.
-              </Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Td>Programmatic</Table.Td>
-              <Table.Td>
-                <code>apiRef.current.startEditing(rowId, columnId?)</code>, <code>commitEditing()</code>, <code>cancelEditing()</code>.
-              </Table.Td>
-            </Table.Tr>
+              <Table.Tr>
+                <Table.Td>Built-in editors</Table.Td>
+                <Table.Td>
+                  <code>text</code>, <code>number</code>, <code>select</code>, <code>multiSelect</code>, <code>checkbox</code>,{' '}
+                  <code>date</code>, <code>datetime</code>. The default is derived from <code>filterVariant</code>.
+                </Table.Td>
+              </Table.Tr>
+              <Table.Tr>
+                <Table.Td>Custom editors</Table.Td>
+                <Table.Td>
+                  <code>meta.editor: MyEditor</code> receives <code>CellEditorProps</code> (<code>value</code>, <code>onChange</code>,{' '}
+                  <code>onCommit</code>, <code>onCancel</code>, <code>error</code>, <code>pending</code>, …).
+                </Table.Td>
+              </Table.Tr>
+              <Table.Tr>
+                <Table.Td>Validation</Table.Td>
+                <Table.Td>
+                  <code>meta.validate(value, row)</code> (sync or async, returns a message or null) and the grid-level{' '}
+                  <code>validateRow</code>.
+                </Table.Td>
+              </Table.Tr>
+              <Table.Tr>
+                <Table.Td>Writing values</Table.Td>
+                <Table.Td>
+                  <code>accessorKey</code> columns, including nested paths, are written immutably. <code>accessorFn</code> columns need{' '}
+                  <code>meta.setValue</code>, otherwise they are read-only.
+                </Table.Td>
+              </Table.Tr>
+              <Table.Tr>
+                <Table.Td>Keyboard</Table.Td>
+                <Table.Td>
+                  <Kbd>Enter</Kbd>/<Kbd>F2</Kbd> or typing starts editing; <Kbd>Enter</Kbd> commits; <Kbd>Esc</Kbd> cancels; <Kbd>Tab</Kbd>/
+                  <Kbd>Shift+Tab</Kbd> commit and move (cell mode). Clicking outside commits.
+                </Table.Td>
+              </Table.Tr>
+              <Table.Tr>
+                <Table.Td>Programmatic</Table.Td>
+                <Table.Td>
+                  <code>apiRef.current.startEditing(rowId, columnId?)</code>, <code>commitEditing()</code>, <code>cancelEditing()</code>.
+                </Table.Td>
+              </Table.Tr>
             </Table.Tbody>
           </Table>
         </div>
@@ -559,9 +559,9 @@ export function SelectionPage() {
       </List>
       <Callout title="Selection with paginated or server data" tone="info">
         Selection is stored as <Code>{'{ [rowId]: true }'}</Code>, so it survives sorting, filtering, and page changes as long as row ids
-        are stable (use <Code>getRowId</Code>). In server mode, ids of rows on other pages stay selected, but{' '}
-        <Code>getSelectedRows()</Code> can only return rows that are currently loaded. Keep your own id-to-row map if you need the full
-        objects. &ldquo;Select all filtered&rdquo; only covers loaded rows; use your API to act on all rows matching a query.
+        are stable (use <Code>getRowId</Code>). In server mode, ids of rows on other pages stay selected, but <Code>getSelectedRows()</Code>{' '}
+        can only return rows that are currently loaded. Keep your own id-to-row map if you need the full objects. &ldquo;Select all
+        filtered&rdquo; only covers loaded rows; use your API to act on all rows matching a query.
       </Callout>
     </Page>
   );
@@ -961,33 +961,33 @@ export function AccessibilityPage() {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-            {[
-              ['Tab', 'Moves focus into the grid (one tab stop, roving tabindex)'],
-              ['← → ↑ ↓', 'Move between cells, including the header row'],
-              ['Home / End', 'First / last cell in the row'],
-              ['Ctrl+Home / Ctrl+End', 'First / last cell in the grid'],
-              ['Page Up / Page Down', 'Move by one viewport of rows'],
-              ['Enter / Space on header', 'Sort (Shift adds to a multi-sort)'],
-              ['Alt+↓ on header', 'Open the column menu'],
-              ['Alt+← / Alt+→ on header', 'Resize the column'],
-              ['Enter / F2 / typing', 'Edit the cell'],
-              ['Esc', 'Cancel editing'],
-              ['Space', 'Toggle row selection; on tree rows, expand/collapse'],
-              ['Ctrl/⌘+A', 'Select all rows, or all cells with enableCellSelection'],
-              ['Shift+arrows', 'Extend the cell range (enableCellSelection)'],
-              ['Ctrl/⌘+C', 'Copy the selected cells, or the row with enableRowNavigation'],
-              ['Menu key / Shift+F10', 'Open the cell menu (enableContextMenu)'],
-              ['Enter on a row', 'Open the row (enableRowNavigation with onActiveRowChange)'],
-              ['Esc in full screen', 'Leave full screen'],
-              ['Space, arrows, Space on drag handle', 'Keyboard drag and drop'],
-            ].map(([k, d]) => (
-              <Table.Tr key={k}>
-                <Table.Td>
-                  <Kbd>{k}</Kbd>
-                </Table.Td>
-                <Table.Td>{d}</Table.Td>
-              </Table.Tr>
-            ))}
+              {[
+                ['Tab', 'Moves focus into the grid (one tab stop, roving tabindex)'],
+                ['← → ↑ ↓', 'Move between cells, including the header row'],
+                ['Home / End', 'First / last cell in the row'],
+                ['Ctrl+Home / Ctrl+End', 'First / last cell in the grid'],
+                ['Page Up / Page Down', 'Move by one viewport of rows'],
+                ['Enter / Space on header', 'Sort (Shift adds to a multi-sort)'],
+                ['Alt+↓ on header', 'Open the column menu'],
+                ['Alt+← / Alt+→ on header', 'Resize the column'],
+                ['Enter / F2 / typing', 'Edit the cell'],
+                ['Esc', 'Cancel editing'],
+                ['Space', 'Toggle row selection; on tree rows, expand/collapse'],
+                ['Ctrl/⌘+A', 'Select all rows, or all cells with enableCellSelection'],
+                ['Shift+arrows', 'Extend the cell range (enableCellSelection)'],
+                ['Ctrl/⌘+C', 'Copy the selected cells, or the row with enableRowNavigation'],
+                ['Menu key / Shift+F10', 'Open the cell menu (enableContextMenu)'],
+                ['Enter on a row', 'Open the row (enableRowNavigation with onActiveRowChange)'],
+                ['Esc in full screen', 'Leave full screen'],
+                ['Space, arrows, Space on drag handle', 'Keyboard drag and drop'],
+              ].map(([k, d]) => (
+                <Table.Tr key={k}>
+                  <Table.Td>
+                    <Kbd>{k}</Kbd>
+                  </Table.Td>
+                  <Table.Td>{d}</Table.Td>
+                </Table.Tr>
+              ))}
             </Table.Tbody>
           </Table>
         </div>

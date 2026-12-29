@@ -2,12 +2,7 @@ import './core/column-meta';
 
 // Component & hooks
 export { DataGrid } from './core/DataGrid';
-export type {
-  DataGridFactory,
-  DataGridRollupProps,
-  DataGridStandardProps,
-  DataGridTableVariantProps,
-} from './core/DataGrid';
+export type { DataGridFactory, DataGridRollupProps, DataGridStandardProps, DataGridTableVariantProps } from './core/DataGrid';
 export { DataGridRoot } from './core/DataGridRoot';
 export type { DataGridRootProps } from './core/DataGridRoot';
 export { DataGridView } from './core/DataGridView';
@@ -158,13 +153,7 @@ export type { ExcelExportOptions, ExcelExportResult } from './export/excel';
 export type { ExportColumnScope, ExportRowScope } from './export/shared';
 
 // Generic 3-layer grouped RollupTable (server-shaped rows, table/cards, expansion hook)
-export {
-  RollupTable,
-  RollupRowToggle,
-  RollupCountCell,
-  RollupLateBadge,
-  RollupFilterChips,
-} from './rollup/RollupTable';
+export { RollupTable, RollupRowToggle, RollupCountCell, RollupLateBadge, RollupFilterChips } from './rollup/RollupTable';
 export type {
   RollupChildColumn,
   RollupTableProps,

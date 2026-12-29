@@ -212,7 +212,13 @@ describe('Layer 2: RollupTable component', () => {
             open: false,
             cells: [
               <RollupRowToggle key="t" label="Books" open={false} onClick={() => onToggle('empty-cat')} ariaLabel="Expand Books" />,
-              <RollupCountCell key="p" value={0} max={6} ariaLabel="Books: 0 pending" onClick={() => onCellClick('empty-cat', 'pending')} />,
+              <RollupCountCell
+                key="p"
+                value={0}
+                max={6}
+                ariaLabel="Books: 0 pending"
+                onClick={() => onCellClick('empty-cat', 'pending')}
+              />,
               <RollupLateBadge key="l" count={0} />,
             ],
             card: <div>Books card</div>,
@@ -298,24 +304,10 @@ describe('Layer 2: RollupTable component', () => {
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
 
-    rerender(
-      <RollupTable
-        label="Orders rollup"
-        columns={[{ key: 'cat', label: 'Category' }]}
-        rows={[]}
-        loading
-        skeletonRows={3}
-      />,
-    );
+    rerender(<RollupTable label="Orders rollup" columns={[{ key: 'cat', label: 'Category' }]} rows={[]} loading skeletonRows={3} />);
     expect(screen.getByLabelText('Loading Orders rollup')).toBeInTheDocument();
 
-    rerender(
-      <RollupTable
-        label="Orders rollup"
-        columns={[{ key: 'cat', label: 'Category' }]}
-        rows={[]}
-      />,
-    );
+    rerender(<RollupTable label="Orders rollup" columns={[{ key: 'cat', label: 'Category' }]} rows={[]} />);
     expect(screen.getByText('No grouped data yet')).toBeInTheDocument();
   });
 
@@ -386,7 +378,13 @@ describe('Layer 2: RollupTable component', () => {
         data={sampleOrders}
         columns={[
           { id: 'id', header: 'ID', accessor: 'id', filter: 'text' },
-          { id: 'amount', header: 'Amount', accessor: 'amount', filter: 'number', totals: (rows) => rows.reduce((s, r) => s + r.amount, 0) },
+          {
+            id: 'amount',
+            header: 'Amount',
+            accessor: 'amount',
+            filter: 'number',
+            totals: (rows) => rows.reduce((s, r) => s + r.amount, 0),
+          },
         ]}
       />,
     );

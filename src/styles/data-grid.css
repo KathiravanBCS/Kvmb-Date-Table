@@ -876,7 +876,9 @@
   border: 1px solid var(--dg-border-color);
   border-radius: var(--dg-radius);
   background: var(--dg-bg);
-  transition: background-color 120ms ease, border-color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
 }
 
 .mdg-card[data-clickable] {
@@ -1060,7 +1062,9 @@
   background: rgba(var(--rollup-heat-rgb), calc(var(--rollup-heat, 0) * 0.24 + 0.04));
   color: var(--rollup-text);
   border: 1px solid transparent;
-  transition: border-color 120ms ease, background-color 120ms ease;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
 }
 
 .mdg-rollup-count-btn[data-zero] {
@@ -1122,4 +1126,3 @@
 .mdg-rollup-showing {
   font-variant-numeric: tabular-nums;
 }
-

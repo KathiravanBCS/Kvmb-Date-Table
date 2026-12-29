@@ -31,7 +31,11 @@ const treeColumns: ColumnDef<Node>[] = [
   {
     accessorKey: 'amount',
     header: 'Amount',
-    footer: ({ table }) => table.getFilteredRowModel().rows.filter((r) => r.depth === 0).reduce((s, r) => s + r.original.amount, 0),
+    footer: ({ table }) =>
+      table
+        .getFilteredRowModel()
+        .rows.filter((r) => r.depth === 0)
+        .reduce((s, r) => s + r.original.amount, 0),
   },
 ];
 

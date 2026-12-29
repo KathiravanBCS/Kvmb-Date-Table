@@ -1,18 +1,5 @@
 import { Fragment, useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
-import {
-  ActionIcon,
-  Badge,
-  Box,
-  Button,
-  Group,
-  Paper,
-  SimpleGrid,
-  Skeleton,
-  Stack,
-  Table,
-  Text,
-  UnstyledButton,
-} from '@mantine/core';
+import { ActionIcon, Badge, Box, Button, Group, Paper, SimpleGrid, Skeleton, Stack, Table, Text, UnstyledButton } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
 import {
   IconAlertCircle,
@@ -240,8 +227,7 @@ export function RollupTable<TChild = unknown>({
         ? buildViewAllRoute(group, activeFilter)
         : buildRollupRoute(group.route.split('?')[0] || group.route, group.id, activeFilter);
 
-      const hasExpandablePanel =
-        chipCounts.length > 0 || !!childColumns?.length || !!renderChildren || group.children.length > 0;
+      const hasExpandablePanel = chipCounts.length > 0 || !!childColumns?.length || !!renderChildren || group.children.length > 0;
 
       const panel = hasExpandablePanel ? (
         <Stack gap="xs">
@@ -438,9 +424,7 @@ export function RollupTable<TChild = unknown>({
     }
 
     if (!footerNote && data.overlapping) {
-      footerNote =
-        overlapNote ??
-        `Footer counts unique ${noun}. Group rows may sum higher when records belong to more than one group.`;
+      footerNote = overlapNote ?? `Footer counts unique ${noun}. Group rows may sum higher when records belong to more than one group.`;
     }
   }
 
@@ -450,16 +434,12 @@ export function RollupTable<TChild = unknown>({
     onExportCsv ??
     (data && exportCsv
       ? () =>
-          exportRollupCsv(
-            data,
-            typeof exportCsv === 'string' ? exportCsv : 'rollup-summary.csv',
-            {
-              categoryLabel: typeof entityLabel === 'string' ? entityLabel : 'Group',
-              totalLabel: typeof totalLabel === 'string' ? totalLabel : 'Total',
-              lateLabel: typeof lateLabel === 'string' ? lateLabel : 'Late',
-              amountLabel: typeof amountLabel === 'string' ? amountLabel : 'Amount',
-            },
-          )
+          exportRollupCsv(data, typeof exportCsv === 'string' ? exportCsv : 'rollup-summary.csv', {
+            categoryLabel: typeof entityLabel === 'string' ? entityLabel : 'Group',
+            totalLabel: typeof totalLabel === 'string' ? totalLabel : 'Total',
+            lateLabel: typeof lateLabel === 'string' ? lateLabel : 'Late',
+            amountLabel: typeof amountLabel === 'string' ? amountLabel : 'Amount',
+          })
       : undefined);
 
   // Before ResizeObserver reports a non-zero width (e.g. SSR or jsdom), stay in table mode unless forced.
@@ -612,12 +592,7 @@ export function RollupTable<TChild = unknown>({
               <thead>
                 <tr>
                   {columns.map((col) => (
-                    <th
-                      key={col.key}
-                      scope="col"
-                      data-align={col.align ?? 'left'}
-                      style={{ width: col.width }}
-                    >
+                    <th key={col.key} scope="col" data-align={col.align ?? 'left'} style={{ width: col.width }}>
                       {col.label}
                     </th>
                   ))}
@@ -691,21 +666,8 @@ export interface RollupRowToggleProps {
 /** First-column label + chevron toggle button with `aria-expanded`. */
 export function RollupRowToggle({ label, open, onClick, ariaLabel }: RollupRowToggleProps) {
   return (
-    <UnstyledButton
-      type="button"
-      className="mdg-rollup-row-toggle"
-      aria-expanded={open}
-      aria-label={ariaLabel}
-      onClick={onClick}
-    >
-      <ActionIcon
-        component="span"
-        size="xs"
-        variant="subtle"
-        color="gray"
-        tabIndex={-1}
-        aria-hidden
-      >
+    <UnstyledButton type="button" className="mdg-rollup-row-toggle" aria-expanded={open} aria-label={ariaLabel} onClick={onClick}>
+      <ActionIcon component="span" size="xs" variant="subtle" color="gray" tabIndex={-1} aria-hidden>
         {open ? <IconChevronDown size={14} /> : <IconChevronRight size={14} />}
       </ActionIcon>
       <span className="mdg-rollup-row-label">{label}</span>
@@ -727,19 +689,9 @@ export interface RollupCountCellProps {
  * Clickable count button with heat-map tint (`value / max`), dimmed zero state,
  * and `aria-pressed` / `aria-expanded` semantics.
  */
-export function RollupCountCell({
-  value,
-  max,
-  active = false,
-  expanded = false,
-  onClick,
-  ariaLabel,
-}: RollupCountCellProps) {
+export function RollupCountCell({ value, max, active = false, expanded = false, onClick, ariaLabel }: RollupCountCellProps) {
   const ratio = max > 0 && value > 0 ? Math.min(1, value / max) : 0;
-  const style =
-    ratio > 0
-      ? ({ '--rollup-heat': ratio.toFixed(3) } as CSSProperties)
-      : undefined;
+  const style = ratio > 0 ? ({ '--rollup-heat': ratio.toFixed(3) } as CSSProperties) : undefined;
 
   return (
     <UnstyledButton
@@ -807,14 +759,7 @@ export interface RollupFilterChipsProps {
 }
 
 /** Accessible filter chip bar displaying server-computed per-chip counts and "Showing X of Y". */
-export function RollupFilterChips({
-  chips,
-  activeFilter,
-  onChange,
-  shownCount,
-  totalCount,
-  noun = 'records',
-}: RollupFilterChipsProps) {
+export function RollupFilterChips({ chips, activeFilter, onChange, shownCount, totalCount, noun = 'records' }: RollupFilterChipsProps) {
   return (
     <Group justify="space-between" align="center" gap="xs" wrap="wrap" className="mdg-rollup-chips-bar">
       <Group gap={6} wrap="wrap" role="group" aria-label="Filter expanded records">

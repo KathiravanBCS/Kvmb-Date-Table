@@ -65,8 +65,8 @@ export function RollupTablePage() {
 
       <Section title="Interactive preview">
         <Text size="sm" c="dimmed">
-          Click any count cell to expand that row pre-filtered to that status, expand an order to see line items, switch between{' '}
-          <b>Auto</b>, <b>Table</b>, and <b>Cards</b>, or test <b>Loading</b>, <b>Error</b>, and <b>Empty</b> states.
+          Click any count cell to expand that row pre-filtered to that status, expand an order to see line items, switch between <b>Auto</b>
+          , <b>Table</b>, and <b>Cards</b>, or test <b>Loading</b>, <b>Error</b>, and <b>Empty</b> states.
         </Text>
         <Demo
           component={RollupTableDemo}
@@ -90,8 +90,12 @@ export function RollupTablePage() {
             <Table.Tbody>
               {keyProps.map(([prop, type, desc]) => (
                 <Table.Tr key={prop}>
-                  <Table.Td><Code>{prop}</Code></Table.Td>
-                  <Table.Td ff="monospace" c="dimmed">{type}</Table.Td>
+                  <Table.Td>
+                    <Code>{prop}</Code>
+                  </Table.Td>
+                  <Table.Td ff="monospace" c="dimmed">
+                    {type}
+                  </Table.Td>
                   <Table.Td>{desc}</Table.Td>
                 </Table.Tr>
               ))}

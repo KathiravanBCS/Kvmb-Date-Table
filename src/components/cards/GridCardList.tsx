@@ -54,13 +54,7 @@ export function GridCardList<TData extends RowData>({
             <div className="mdg-state-cell">{props.renderError(props.error)}</div>
           </div>
         ) : (
-          <ErrorState
-            error={props.error}
-            labels={labels}
-            onRetry={props.onRetry}
-            className={errorClassName}
-            style={errorStyle}
-          />
+          <ErrorState error={props.error} labels={labels} onRetry={props.onRetry} className={errorClassName} style={errorStyle} />
         )}
       </div>
     );
@@ -91,12 +85,7 @@ export function GridCardList<TData extends RowData>({
             <div className="mdg-state-cell">{props.renderEmpty({ filtered: preFilteredCount > 0 })}</div>
           </div>
         ) : (
-          <EmptyState
-            filtered={preFilteredCount > 0}
-            labels={labels}
-            className={emptyClassName}
-            style={emptyStyle}
-          />
+          <EmptyState filtered={preFilteredCount > 0} labels={labels} className={emptyClassName} style={emptyStyle} />
         )}
       </div>
     );

@@ -21,9 +21,8 @@ export function RecipesPage() {
     >
       <Section title="Master / detail: resource workload">
         <Text size="sm" c="dimmed">
-          <Code>renderDetailPanel</Code> adds an expand column and renders any content in a full-width panel below the row. Here each
-          panel holds an engagement card with a nested task grid. Over-allocated people are highlighted with{' '}
-          <Code>meta.cellStyle</Code>.
+          <Code>renderDetailPanel</Code> adds an expand column and renders any content in a full-width panel below the row. Here each panel
+          holds an engagement card with a nested task grid. Over-allocated people are highlighted with <Code>meta.cellStyle</Code>.
         </Text>
         <Demo
           component={ResourceWorkloadDemo}

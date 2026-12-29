@@ -34,14 +34,22 @@ const columns: ColumnDef<PartnerNode>[] = [
     header: 'Customers',
     size: 130,
     meta: { align: 'right' },
-    footer: ({ table }) => table.getFilteredRowModel().rows.filter((r) => r.depth === 0).reduce((s, r) => s + (r.original.customers ?? 0), 0),
+    footer: ({ table }) =>
+      table
+        .getFilteredRowModel()
+        .rows.filter((r) => r.depth === 0)
+        .reduce((s, r) => s + (r.original.customers ?? 0), 0),
   },
   {
     accessorKey: 'proposals',
     header: 'Proposals',
     size: 130,
     meta: { align: 'right' },
-    footer: ({ table }) => table.getFilteredRowModel().rows.filter((r) => r.depth === 0).reduce((s, r) => s + (r.original.proposals ?? 0), 0),
+    footer: ({ table }) =>
+      table
+        .getFilteredRowModel()
+        .rows.filter((r) => r.depth === 0)
+        .reduce((s, r) => s + (r.original.proposals ?? 0), 0),
   },
   {
     id: 'amount',
@@ -54,7 +62,12 @@ const columns: ColumnDef<PartnerNode>[] = [
         meta: { align: 'right', format: (v) => (v ? inr(v) : '–') },
         // Parent rows already hold the sum of their children: total the top level only.
         footer: ({ table }) =>
-          inr(table.getFilteredRowModel().rows.filter((r) => r.depth === 0).reduce((s, r) => s + (r.original[currency] ?? 0), 0)),
+          inr(
+            table
+              .getFilteredRowModel()
+              .rows.filter((r) => r.depth === 0)
+              .reduce((s, r) => s + (r.original[currency] ?? 0), 0),
+          ),
       })),
       {
         accessorKey: 'totalInr',
@@ -68,7 +81,12 @@ const columns: ColumnDef<PartnerNode>[] = [
           footerStyle: highlight,
         },
         footer: ({ table }) =>
-          inr(table.getFilteredRowModel().rows.filter((r) => r.depth === 0).reduce((s, r) => s + r.original.totalInr, 0)),
+          inr(
+            table
+              .getFilteredRowModel()
+              .rows.filter((r) => r.depth === 0)
+              .reduce((s, r) => s + r.original.totalInr, 0),
+          ),
       },
     ],
   },

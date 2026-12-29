@@ -169,15 +169,7 @@ export function Section({ title, children, id }: { title: string; children: Reac
   );
 }
 
-export function Callout({
-  title,
-  tone = 'info',
-  children,
-}: {
-  title: string;
-  tone?: 'info' | 'warning' | 'neutral';
-  children: ReactNode;
-}) {
+export function Callout({ title, tone = 'info', children }: { title: string; tone?: 'info' | 'warning' | 'neutral'; children: ReactNode }) {
   const Icon = tone === 'warning' ? IconAlertTriangle : IconInfoCircle;
   const iconColor = tone === 'warning' ? 'var(--mantine-color-yellow-7)' : 'var(--docs-accent-text)';
 
@@ -529,7 +521,15 @@ export function PropsTable({ rows, searchable }: { rows: PropRow[]; searchable?:
                     <Table.Td>
                       <Code fz="xs">{r.type}</Code>
                     </Table.Td>
-                    <Table.Td>{r.default ? <Code fz="xs">{r.default}</Code> : <Text size="xs" c="dimmed">–</Text>}</Table.Td>
+                    <Table.Td>
+                      {r.default ? (
+                        <Code fz="xs">{r.default}</Code>
+                      ) : (
+                        <Text size="xs" c="dimmed">
+                          –
+                        </Text>
+                      )}
+                    </Table.Td>
                     <Table.Td>{r.description}</Table.Td>
                   </Table.Tr>
                 ))

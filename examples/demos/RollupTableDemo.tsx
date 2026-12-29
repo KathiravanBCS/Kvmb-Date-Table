@@ -1,12 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Badge, Group, SegmentedControl, Stack, Text } from '@mantine/core';
-import {
-  DataGrid,
-  buildGroupedRollup,
-  buildRollupRoute,
-  type RollupChildColumn,
-  type RollupGroupColumn,
-} from '@kvmb/react-data-grid';
+import { DataGrid, buildGroupedRollup, buildRollupRoute, type RollupChildColumn, type RollupGroupColumn } from '@kvmb/react-data-grid';
 
 type OrderStatus = 'pending' | 'packed' | 'shipped' | 'delivered';
 
@@ -232,13 +226,24 @@ const SAMPLE_ORDERS: OrderRecord[] = [
 const formatInr = (value: number) => `₹${value.toLocaleString('en-IN')}`;
 
 const childColumns: RollupChildColumn<OrderRecord>[] = [
-  { key: 'id', label: 'Order', render: (o) => <Text size="xs" fw={600} ff="monospace">{o.id}</Text> },
+  {
+    key: 'id',
+    label: 'Order',
+    render: (o) => (
+      <Text size="xs" fw={600} ff="monospace">
+        {o.id}
+      </Text>
+    ),
+  },
   {
     key: 'customer',
     label: 'Customer',
     render: (o) => (
       <Text size="xs">
-        {o.customer} <Text span c="dimmed">· {o.city}</Text>
+        {o.customer}{' '}
+        <Text span c="dimmed">
+          · {o.city}
+        </Text>
       </Text>
     ),
   },
@@ -247,13 +252,36 @@ const childColumns: RollupChildColumn<OrderRecord>[] = [
     label: 'Status',
     render: (o) => (
       <Group gap={6}>
-        <Badge size="xs" variant="light" color={STATUS_COLOR[o.status]}>{o.status}</Badge>
-        {o.isLate && <Badge size="xs" variant="filled" color="red">Late</Badge>}
+        <Badge size="xs" variant="light" color={STATUS_COLOR[o.status]}>
+          {o.status}
+        </Badge>
+        {o.isLate && (
+          <Badge size="xs" variant="filled" color="red">
+            Late
+          </Badge>
+        )}
       </Group>
     ),
   },
-  { key: 'dueDate', label: 'Due date', render: (o) => <Text size="xs" ff="monospace">{o.dueDate}</Text> },
-  { key: 'amount', label: 'Amount', align: 'right', render: (o) => <Text size="xs" fw={500}>{formatInr(o.amount)}</Text> },
+  {
+    key: 'dueDate',
+    label: 'Due date',
+    render: (o) => (
+      <Text size="xs" ff="monospace">
+        {o.dueDate}
+      </Text>
+    ),
+  },
+  {
+    key: 'amount',
+    label: 'Amount',
+    align: 'right',
+    render: (o) => (
+      <Text size="xs" fw={500}>
+        {formatInr(o.amount)}
+      </Text>
+    ),
+  },
 ];
 
 export default function RollupTableDemo() {
@@ -326,13 +354,20 @@ export default function RollupTableDemo() {
         childColumns={childColumns}
         renderChildDetail={(order) => (
           <Stack gap={4} pl="md" py={4}>
-            <Text size="xs" fw={600} c="dimmed">Line items ({order.items.length})</Text>
+            <Text size="xs" fw={600} c="dimmed">
+              Line items ({order.items.length})
+            </Text>
             {order.items.map((item) => (
               <Group key={item.sku} justify="space-between" gap="xs">
                 <Text size="xs">
-                  <Text span ff="monospace" c="dimmed">{item.sku}</Text> {item.name} × {item.qty}
+                  <Text span ff="monospace" c="dimmed">
+                    {item.sku}
+                  </Text>{' '}
+                  {item.name} × {item.qty}
                 </Text>
-                <Text size="xs" ff="monospace">{formatInr(item.qty * item.price)}</Text>
+                <Text size="xs" ff="monospace">
+                  {formatInr(item.qty * item.price)}
+                </Text>
               </Group>
             ))}
           </Stack>
@@ -342,7 +377,10 @@ export default function RollupTableDemo() {
 
       {lastRoute && (
         <Text size="xs" c="dimmed">
-          Would navigate to: <Badge size="xs" variant="light">{lastRoute}</Badge>
+          Would navigate to:{' '}
+          <Badge size="xs" variant="light">
+            {lastRoute}
+          </Badge>
         </Text>
       )}
     </Stack>

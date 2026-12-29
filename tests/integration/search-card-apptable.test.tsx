@@ -19,11 +19,7 @@ describe('multi-term global search', () => {
   });
 
   it('ignores columns marked enableGlobalFilter: false', () => {
-    const columns = [
-      employeeColumns[0],
-      { ...employeeColumns[1], enableGlobalFilter: false },
-      employeeColumns[2],
-    ];
+    const columns = [employeeColumns[0], { ...employeeColumns[1], enableGlobalFilter: false }, employeeColumns[2]];
     const { container } = renderWithMantine(
       <DataGrid data={employees} columns={columns} enableFiltering globalFilter="alice engineering" />,
     );
@@ -132,9 +128,7 @@ describe('AppTable wrapper', () => {
   ];
 
   it('supports noun empty state, truncation warning, report serial column, and totals', () => {
-    const { rerender } = renderWithMantine(
-      <AppTable<Employee> noun="orders" columns={columns} rows={[]} />,
-    );
+    const { rerender } = renderWithMantine(<AppTable<Employee> noun="orders" columns={columns} rows={[]} />);
     expect(screen.getByText('No orders yet')).toBeInTheDocument();
 
     rerender(
@@ -166,8 +160,6 @@ describe('AppTable wrapper', () => {
         }}
       />,
     );
-    expect(onChange).toHaveBeenCalledWith(
-      expect.objectContaining({ page: 2, pageSize: 10, sort: [], search: '' }),
-    );
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ page: 2, pageSize: 10, sort: [], search: '' }));
   });
 });

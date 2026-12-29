@@ -1,10 +1,4 @@
-import type {
-  RollupChipCount,
-  RollupGroupColumn,
-  RollupGroupRow,
-  RollupResult,
-  RollupTotals,
-} from './rollup.types';
+import type { RollupChipCount, RollupGroupColumn, RollupGroupRow, RollupResult, RollupTotals } from './rollup.types';
 
 export interface RollupGroupRef {
   id: string | number;
@@ -143,9 +137,7 @@ export function buildGroupedRollup<TRecord>(
     }
   }
 
-  const sortedBuckets = Array.from(buckets.values()).sort(
-    (a, b) => b.total - a.total || b.late - a.late || a.label.localeCompare(b.label),
-  );
+  const sortedBuckets = Array.from(buckets.values()).sort((a, b) => b.total - a.total || b.late - a.late || a.label.localeCompare(b.label));
 
   const visibleBuckets = sortedBuckets.slice(0, Math.max(0, topN));
   const hiddenGroups = Math.max(0, sortedBuckets.length - visibleBuckets.length);
@@ -209,28 +201,13 @@ export function rollupToCsv<TChild>(
   result: RollupResult<TChild>,
   options: { categoryLabel?: string; totalLabel?: string; lateLabel?: string; amountLabel?: string } = {},
 ): string {
-  const {
-    categoryLabel = 'Group',
-    totalLabel = 'Total',
-    lateLabel = 'Late',
-    amountLabel = 'Amount',
-  } = options;
+  const { categoryLabel = 'Group', totalLabel = 'Total', lateLabel = 'Late', amountLabel = 'Amount' } = options;
 
   const header = [categoryLabel, totalLabel, ...result.groups.map((g) => g.label), lateLabel, amountLabel];
   const lines = [header.map(csvEscape).join(',')];
 
   for (const row of result.rows) {
-    lines.push(
-      [
-        row.label,
-        row.total,
-        ...result.groups.map((g) => row.byGroup[g.key] ?? 0),
-        row.late,
-        row.amount,
-      ]
-        .map(csvEscape)
-        .join(','),
-    );
+    lines.push([row.label, row.total, ...result.groups.map((g) => row.byGroup[g.key] ?? 0), row.late, row.amount].map(csvEscape).join(','));
   }
 
   if (result.footer) {

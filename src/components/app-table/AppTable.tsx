@@ -1,15 +1,7 @@
 import { useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Alert, Button, Paper, SimpleGrid, Stack, Text } from '@mantine/core';
 import { IconAlertTriangle, IconDatabaseOff, IconFilterOff } from '@tabler/icons-react';
-import type {
-  CellContext,
-  ColumnDef,
-  Row,
-  RowData,
-  RowSelectionState,
-  SortingState,
-  Table,
-} from '@tanstack/react-table';
+import type { CellContext, ColumnDef, Row, RowData, RowSelectionState, SortingState, Table } from '@tanstack/react-table';
 import { DataGridRoot } from '../../core/DataGridRoot';
 import { DataGridViewInner } from '../../core/DataGridView';
 import type { ColumnAlign } from '../../core/column-meta';
@@ -89,13 +81,7 @@ export interface AppTableServerMode {
   sort?: SortingState;
   filters?: FilterGroup;
   search?: string;
-  onChange: (next: {
-    page: number;
-    pageSize: number;
-    sort: SortingState;
-    filters: FilterGroup;
-    search: string;
-  }) => void;
+  onChange: (next: { page: number; pageSize: number; sort: SortingState; filters: FilterGroup; search: string }) => void;
 }
 
 export interface AppTableSelectionConfig<TData extends RowData> {
@@ -169,10 +155,7 @@ const filterMap: Record<AppTableFilterKind, FilterVariant> = {
   date: 'date',
 };
 
-function toColumnDefs<TData extends RowData>(
-  columns: AppTableColumn<TData>[],
-  variant: AppTableVariant,
-): ColumnDef<TData, unknown>[] {
+function toColumnDefs<TData extends RowData>(columns: AppTableColumn<TData>[], variant: AppTableVariant): ColumnDef<TData, unknown>[] {
   const defs: ColumnDef<TData, unknown>[] = [];
 
   if (variant === 'report') {
@@ -231,7 +214,11 @@ function toColumnDefs<TData extends RowData>(
         col.footer !== undefined
           ? ({ table }) => (typeof col.footer === 'function' ? col.footer(table) : col.footer)
           : col.totals
-            ? ({ table }) => col.totals!(table.getFilteredRowModel().rows.map((r) => r.original), table)
+            ? ({ table }) =>
+                col.totals!(
+                  table.getFilteredRowModel().rows.map((r) => r.original),
+                  table,
+                )
             : undefined,
     };
 
@@ -308,7 +295,15 @@ export function AppTable<TData extends RowData>({
       tableKey
         ? {
             key: `app-table:${tableKey}`,
-            include: ['sorting', 'filterModel', 'globalFilter', 'columnVisibility', 'columnSizing', 'columnOrder', 'columnPinning'] as const,
+            include: [
+              'sorting',
+              'filterModel',
+              'globalFilter',
+              'columnVisibility',
+              'columnSizing',
+              'columnOrder',
+              'columnPinning',
+            ] as const,
           }
         : undefined,
     [tableKey],
@@ -325,8 +320,7 @@ export function AppTable<TData extends RowData>({
     });
   };
 
-  const showTruncationBanner =
-    !server && truncatedLimit !== undefined && totalAvailable !== undefined && totalAvailable > truncatedLimit;
+  const showTruncationBanner = !server && truncatedLimit !== undefined && totalAvailable !== undefined && totalAvailable > truncatedLimit;
 
   const exportOptions = typeof exportProp === 'object' ? exportProp : undefined;
   const enableExport = !!exportProp;
@@ -406,9 +400,7 @@ export function AppTable<TData extends RowData>({
         rowActions={mappedActions}
         getRowStyle={rowStyle ? (row) => rowStyle(row.original) : undefined}
         onRowClick={onRowClick ? (row) => onRowClick(row.original) : undefined}
-        enableRowSelection={
-          selection ? (selection.canSelect ? (row) => selection.canSelect!(row.original) : true) : false
-        }
+        enableRowSelection={selection ? (selection.canSelect ? (row) => selection.canSelect!(row.original) : true) : false}
         selectionMode={selection?.mode ?? 'multiple'}
         selectOnRowClick={selection?.selectOnRowClick}
         rowSelection={selection?.rowSelection}

@@ -137,7 +137,9 @@ body {
   flex-shrink: 0;
   padding-block: 4px;
   border-bottom: 2px solid transparent;
-  transition: color 150ms ease, border-color 150ms ease;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
 }
 
 .docs-top-link:hover {
@@ -163,7 +165,10 @@ body {
   background: var(--docs-surface);
   color: var(--docs-text-muted);
   font-size: 0.8125rem;
-  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease,
+    background-color 150ms ease;
 }
 
 .docs-search-trigger:hover {
@@ -314,7 +319,9 @@ body {
 .docs-anchor-btn {
   opacity: 0;
   color: var(--docs-text-muted);
-  transition: opacity 150ms ease, color 150ms ease;
+  transition:
+    opacity 150ms ease,
+    color 150ms ease;
 }
 
 .docs-section-heading:hover .docs-anchor-btn,
@@ -390,7 +397,10 @@ body {
   background: var(--docs-bg);
   text-decoration: none;
   color: var(--mantine-color-text);
-  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 150ms ease;
 }
 
 .docs-card-link:hover {
@@ -475,7 +485,9 @@ body {
   font-size: 0.855rem;
   padding: 6px 10px;
   color: var(--docs-text-muted);
-  transition: background-color 140ms ease, color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 .docs-nav-link:hover {
@@ -534,7 +546,9 @@ body {
   color: var(--docs-text-muted);
   line-height: 1.45;
   text-align: left;
-  transition: color 140ms ease, border-color 140ms ease;
+  transition:
+    color 140ms ease,
+    border-color 140ms ease;
 }
 
 .docs-toc-link:hover {
@@ -622,7 +636,9 @@ body {
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 120ms ease, background-color 120ms ease;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease;
 }
 
 .docs-demo-file-tab:hover {
@@ -742,7 +758,9 @@ body {
   border-radius: var(--mantine-radius-md);
   text-decoration: none;
   color: var(--mantine-color-text);
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
 }
 
 .docs-pager-link:hover {

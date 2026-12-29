@@ -119,7 +119,11 @@ describe('DataGrid rendering', () => {
       {
         accessorKey: 'salary',
         header: 'Salary',
-        footer: ({ table }) => `Sum: ${table.getFilteredRowModel().rows.reduce((s, r) => s + r.original.salary, 0).toLocaleString()}`,
+        footer: ({ table }) =>
+          `Sum: ${table
+            .getFilteredRowModel()
+            .rows.reduce((s, r) => s + r.original.salary, 0)
+            .toLocaleString()}`,
       },
       {
         accessorKey: 'department',

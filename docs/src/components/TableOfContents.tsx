@@ -86,15 +86,7 @@ export function TableOfContents({ pageKey }: { pageKey: string }) {
       </div>
 
       {showTop && (
-        <Button
-          variant="subtle"
-          color="gray"
-          size="xs"
-          mt="md"
-          leftSection={<IconArrowUp size={13} />}
-          onClick={scrollTop}
-          px={6}
-        >
+        <Button variant="subtle" color="gray" size="xs" mt="md" leftSection={<IconArrowUp size={13} />} onClick={scrollTop} px={6}>
           Back to top
         </Button>
       )}

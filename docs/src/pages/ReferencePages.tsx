@@ -98,7 +98,12 @@ const coreProps: PropRow[] = [
 
 const featureProps: PropRow[] = [
   { name: 'enableSorting / enableMultiSort', type: 'boolean', default: 'true', category: 'Filtering', description: 'Sorting.' },
-  { name: 'sorting / defaultSorting / onSortingChange / manualSorting', type: 'SortingState', category: 'Filtering', description: 'Sorting state.' },
+  {
+    name: 'sorting / defaultSorting / onSortingChange / manualSorting',
+    type: 'SortingState',
+    category: 'Filtering',
+    description: 'Sorting state.',
+  },
   {
     name: 'enableFiltering',
     type: 'boolean',
@@ -223,8 +228,18 @@ const featureProps: PropRow[] = [
   { name: 'enableRowDragging / onRowReorder / canDragRow', type: '…', category: 'Data', description: 'Row drag and drop.' },
   { name: 'enableVirtualization / overscan', type: 'boolean / number', default: '8', category: 'Data', description: 'Row virtualization.' },
   { name: 'enableExport / onExportError', type: 'boolean', category: 'Tools', description: 'Export menu in the toolbar.' },
-  { name: 'exportOptions', type: '{ filename?, csv?, excel? }', category: 'Tools', description: 'Defaults for toolbar and context menu exports.' },
-  { name: 'enableToolbar / enableDensityToggle / renderToolbar / toolbarActions', type: '…', category: 'Tools', description: 'Toolbar customisation.' },
+  {
+    name: 'exportOptions',
+    type: '{ filename?, csv?, excel? }',
+    category: 'Tools',
+    description: 'Defaults for toolbar and context menu exports.',
+  },
+  {
+    name: 'enableToolbar / enableDensityToggle / renderToolbar / toolbarActions',
+    type: '…',
+    category: 'Tools',
+    description: 'Toolbar customisation.',
+  },
   {
     name: 'statusBar',
     type: 'boolean | { left?, right? } | (ctx) => ReactNode',
@@ -252,7 +267,12 @@ const featureProps: PropRow[] = [
     category: 'Filtering',
     description: 'Filter inputs below the header; chips.',
   },
-  { name: 'enableFullscreen / onFullscreenChange', type: 'boolean / (fullscreen) => void', category: 'Tools', description: 'Fill the browser window.' },
+  {
+    name: 'enableFullscreen / onFullscreenChange',
+    type: 'boolean / (fullscreen) => void',
+    category: 'Tools',
+    description: 'Fill the browser window.',
+  },
   {
     name: 'onLoadMore / hasMore / loadingMore / loadMoreThreshold',
     type: '() => void / boolean / boolean / number',
@@ -267,7 +287,13 @@ const featureProps: PropRow[] = [
     description: 'Move by row with the keyboard and highlight the open row.',
   },
   { name: 'rowActions', type: 'RowAction[]', category: 'Tools', description: 'Entries of the "⋯" menu at the end of each row.' },
-  { name: 'locale', type: 'string', default: 'browser', category: 'Tools', description: "BCP 47 tag for numbers, dates and labels, e.g. 'en-IN'." },
+  {
+    name: 'locale',
+    type: 'string',
+    default: 'browser',
+    category: 'Tools',
+    description: "BCP 47 tag for numbers, dates and labels, e.g. 'en-IN'.",
+  },
   {
     name: 'onQueryChange',
     type: '(query: DataGridQuery) => void',
@@ -352,9 +378,9 @@ export function ApiPage() {
           <List.Item>
             <b>Filtering:</b> <Code>createFilterGroup</Code>, <Code>createFilterCondition</Code>, <Code>addFilterNode</Code>,{' '}
             <Code>updateFilterNode</Code>, <Code>removeFilterNode</Code>, <Code>pruneFilterModel</Code>, <Code>flattenConditions</Code>,{' '}
-            <Code>getActiveConditions</Code>, <Code>isConditionActive</Code>, <Code>evaluateFilterNode</Code>,{' '}
-            <Code>applyFilterModel</Code>, <Code>createOperatorRegistry</Code>, <Code>builtInFilterOperators</Code>,{' '}
-            <Code>getOperatorsForVariant</Code>, <Code>defaultOperatorByVariant</Code>, <Code>EMPTY_FILTER_MODEL</Code>.
+            <Code>getActiveConditions</Code>, <Code>isConditionActive</Code>, <Code>evaluateFilterNode</Code>, <Code>applyFilterModel</Code>
+            , <Code>createOperatorRegistry</Code>, <Code>builtInFilterOperators</Code>, <Code>getOperatorsForVariant</Code>,{' '}
+            <Code>defaultOperatorByVariant</Code>, <Code>EMPTY_FILTER_MODEL</Code>.
           </List.Item>
           <List.Item>
             <b>Editors:</b> <Code>TextEditor</Code>, <Code>NumberEditor</Code>, <Code>SelectEditor</Code>, <Code>MultiSelectEditor</Code>,{' '}
@@ -376,8 +402,8 @@ export function ApiPage() {
             <Code>createDefaultLabels</Code>.
           </List.Item>
           <List.Item>
-            <b>Misc:</b> <Code>defaultLabels</Code>, and all public types (<Code>DataGridProps</Code>,{' '}
-            <Code>DataGridColumnMeta</Code>, <Code>FilterGroup</Code>, <Code>CellEditorProps</Code>, <Code>RowUpdateHandler</Code>, …).
+            <b>Misc:</b> <Code>defaultLabels</Code>, and all public types (<Code>DataGridProps</Code>, <Code>DataGridColumnMeta</Code>,{' '}
+            <Code>FilterGroup</Code>, <Code>CellEditorProps</Code>, <Code>RowUpdateHandler</Code>, …).
           </List.Item>
         </List>
       </Section>
