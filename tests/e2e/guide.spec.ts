@@ -139,3 +139,35 @@ test('scrolling to the end loads more rows', async ({ page }) => {
   await playground.locator('.mdg-scroll').evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
   await expect(table).toHaveAttribute('aria-rowcount', '41');
 });
+
+test('"On this page" keeps the clicked heading highlighted, even near the page end', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await openPage(page, 'footer-totals');
+  const toc = page.getByRole('navigation', { name: 'Table of contents' });
+  const labels = await toc.locator('.docs-toc-link').allTextContents();
+  expect(labels.length).toBeGreaterThan(2);
+
+  for (const label of labels) {
+    await toc.getByRole('button', { name: label, exact: true }).click();
+    await page.waitForTimeout(900);
+    await expect(toc.locator('.docs-toc-link[data-active]')).toHaveText(label);
+  }
+
+  // Scrolling by hand from the top walks through every section in order.
+  await openPage(page, 'footer-totals');
+  const seen: string[] = [];
+  for (let i = 0; i < 600; i++) {
+    const done = await page.evaluate(async () => {
+      window.scrollBy(0, 20);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
+    });
+    const active = await toc.locator('.docs-toc-link[data-active]').textContent();
+    if (active && seen[seen.length - 1] !== active) seen.push(active);
+    if (done) break;
+  }
+  await page.waitForTimeout(100);
+  const last = await toc.locator('.docs-toc-link[data-active]').textContent();
+  if (last && seen[seen.length - 1] !== last) seen.push(last);
+  expect(seen).toEqual(labels);
+});
