@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="KVMB data table">
+  <rect width="48" height="48" rx="11" fill="#1d4ed8" />
+  <g fill="#fff">
+    <rect x="9.25" y="9" width="8" height="8.67" rx="2" />
+    <rect x="9.25" y="19.67" width="8" height="8.66" rx="2" />
+    <rect x="9.25" y="30.33" width="8" height="8.67" rx="2" />
+    <path d="M19.75 23 29.75 9h9l-10 14z" />
+  </g>
+  <path fill="#ffc53d" d="M19.75 25h9l10 14h-9z" />
+</svg>

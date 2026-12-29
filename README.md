@@ -1,3 +1,5 @@
+<img src="docs/public/logo.svg" alt="KVMB data table logo" width="96" height="96" />
+
 # @kvmb/react-data-grid
 
 [![CI](https://github.com/KathiravanBCS/kvmb-data-table/actions/workflows/ci.yml/badge.svg)](https://github.com/KathiravanBCS/kvmb-data-table/actions/workflows/ci.yml)

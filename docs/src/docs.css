@@ -104,14 +104,9 @@ body {
 }
 
 .docs-brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
-  background: var(--mantine-color-blue-filled);
-  color: #ffffff;
   flex-shrink: 0;
 }
 
