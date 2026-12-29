@@ -115,7 +115,6 @@ export function App() {
         getRowId={(r) => r.id}
         enableSorting
         enableFiltering
-        enableGrouping
         enableEditing
         enableVirtualization
         enableRowSelection

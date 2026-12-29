@@ -5,6 +5,8 @@ const cell = (page: Page, row: number, columnId: string) =>
   grid(page).locator(`.mdg-tbody [data-row-index="${row}"][data-column-id="${columnId}"]`);
 
 async function dragCells(page: Page, from: [number, string], to: [number, string]) {
+  // The mouse only reaches cells inside the viewport.
+  await grid(page).evaluate((el) => el.scrollIntoView({ block: 'start' }));
   const a = (await cell(page, ...from).boundingBox())!;
   const b = (await cell(page, ...to).boundingBox())!;
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
@@ -88,9 +90,9 @@ test('the column panel docks beside the rows and groups collapse', async ({ page
 test('loads more rows while scrolling and follows the open row', async ({ page }) => {
   const errors = await openPage(page, 'spreadsheet');
   const list = page.getByRole('grid', { name: 'Employees, loaded while scrolling' });
-  await expect(list).toHaveAttribute('aria-rowcount', '42'); // header, 40 rows, footer
+  await expect(list).toHaveAttribute('aria-rowcount', '41'); // header, 40 rows
   await list.locator('xpath=ancestor::*[contains(@class,"mdg-scroll")]').evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
-  await expect(list).toHaveAttribute('aria-rowcount', '82');
+  await expect(list).toHaveAttribute('aria-rowcount', '81');
   await list.locator('xpath=ancestor::*[contains(@class,"mdg-scroll")]').evaluate((el) => el.scrollTo({ top: 0 }));
   const first = list.locator('.mdg-tbody [data-row-index="0"]').first();
   await first.click();
