@@ -26,6 +26,7 @@ Everything below is opt-in; existing grids behave as before unless noted under C
 - `textarea` editor, and `moveDownOnEnter` to continue in the cell below.
 - Export: `groupHeaders` (CSV, clipboard, Excel), Excel `title` lines, `meta.excel` (width, alignment, wrapping, header colors, footer formulas), and `exportOptions` for exports started from the toolbar or context menu.
 - `filterRow` styles name and `--dg-cell-selected-bg`, `--dg-active-row-bg`, `--dg-active-row-color` variables.
+- Documentation: a step-by-step guide from the first table to a complete one. Every concept has its own page with an explanation, controls that change a live table, and the matching code.
 
 ### Changed
 

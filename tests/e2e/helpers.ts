@@ -8,12 +8,19 @@ export async function openPage(page: Page, slug: string) {
   });
   await page.goto(`/#/${slug}`);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // Tests use the complete example, which follows the guide.
+  if (await demo(page).count()) await demo(page).evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
   return errors;
 }
 
-/** First grid (or treegrid) on the page. */
+/** The page's complete example. Guides put playgrounds above it. */
+export function demo(page: Page) {
+  return page.locator('.docs-demo:not(.docs-playground)').first();
+}
+
+/** First grid (or treegrid) of the complete example. */
 export function grid(page: Page) {
-  return page.locator('[role="grid"], [role="treegrid"]').first();
+  return demo(page).locator('[role="grid"], [role="treegrid"]').first();
 }
 
 export async function bodyColumn(page: Page, columnId: string) {

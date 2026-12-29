@@ -22,6 +22,24 @@ import { ApiPage, MigrationPage, TroubleshootingPage } from './pages/ReferencePa
 import { RecipesPage } from './pages/RecipesPage';
 import { AppTablePage } from './pages/AppTablePage';
 import { RollupTablePage } from './pages/RollupTablePage';
+import { firstTable, howItWorks, rowHeight, rowIds, tableHeight, tableProperties, tableStates } from './pages/guide/basics';
+import {
+  cellStyles,
+  columnGroups,
+  columnOrdering,
+  columnPinning,
+  columnResizing,
+  columnVisibility,
+  customCells,
+  defaultColumns,
+  footerTotals,
+  formatValues,
+} from './pages/guide/columns';
+import { customOperators, filterModel, search } from './pages/guide/data';
+import { activeRow, expandingRows, nestedTables, rowActions, rowClicks, rowStyling, treeData } from './pages/guide/rows';
+import { cellSelection, contextMenu, editors, validation } from './pages/guide/editing';
+import { fullscreen, localization, statusBar, toolbar } from './pages/guide/tools';
+import { asyncData, complexExample, controlledState, gridApi, infiniteScroll, mobileCards, stylesApi } from './pages/guide/advanced';
 
 export interface PageEntry {
   slug: string;
@@ -37,206 +55,231 @@ export interface NavSection {
   pages: PageEntry[];
 }
 
+type Entry = Omit<PageEntry, 'section'>;
+
+const section = (label: string, pages: Entry[]): NavSection => ({ label, pages: pages.map((page) => ({ ...page, section: label })) });
+
+/** From the first table to complex use. The order is also the order of the previous/next links. */
 export const docSections: NavSection[] = [
-  {
-    label: 'Introduction',
-    pages: [
-      {
-        slug: 'getting-started',
-        label: 'Getting started',
-        section: 'Introduction',
-        description: 'Install @kvmb/react-data-grid, import styles, and render your first interactive grid.',
-        keywords: ['install', 'setup', 'npm', 'pnpm', 'yarn', 'bun', 'quickstart', 'requirements', 'css'],
-        component: GettingStartedPage,
-      },
-    ],
-  },
-  {
-    label: 'Features',
-    pages: [
-      {
-        slug: 'columns',
-        label: 'Column definitions',
-        section: 'Features',
-        description: 'Configure typed TanStack columns, formatting, alignment, pinning, and group headers.',
-        keywords: ['meta', 'accessorKey', 'format', 'align', 'collapsible', 'locked', 'footer'],
-        component: ColumnsPage,
-      },
-      {
-        slug: 'sorting',
-        label: 'Sorting',
-        section: 'Features',
-        description: 'Single and multi-column sorting with shift-click, custom comparators, and server mode.',
-        keywords: ['sort', 'multiSort', 'defaultSorting', 'sortingFn', 'manualSorting', 'aria-sort'],
-        component: SortingPage,
-      },
-      {
-        slug: 'filtering',
-        label: 'Advanced filtering',
-        section: 'Features',
-        description: 'Global search, quick filters, filter row, nested AND/OR builder, chips, and presets.',
-        keywords: ['filterModel', 'filterRow', 'search', 'operators', 'percent', 'relative dates', 'presets'],
-        component: FilteringPage,
-      },
-      {
-        slug: 'pagination',
-        label: 'Pagination',
-        section: 'Features',
-        description: 'Client-side and server-side pagination with page sizes and row counts.',
-        keywords: ['page', 'pageSize', 'manualPagination', 'rowCount', 'pager'],
-        component: PaginationPage,
-      },
-      {
-        slug: 'editing',
-        label: 'Inline editing',
-        section: 'Features',
-        description: 'Cell or row editing with Mantine editors, async validation, and optimistic rollback.',
-        keywords: ['editMode', 'editTrigger', 'onRowUpdate', 'validateRow', 'optimistic', 'textarea'],
-        component: EditingPage,
-      },
-      {
-        slug: 'recipes',
-        label: 'Table recipes',
-        section: 'Features',
-        description: 'Master/detail panels, invoice aging, partner trees, and monthly status summaries.',
-        keywords: ['master detail', 'renderDetailPanel', 'expand', 'nested grid', 'clipboard', 'report'],
-        component: RecipesPage,
-      },
-      {
-        slug: 'app-table',
-        label: 'Presets & mobile cards',
-        section: 'Features',
-        description: 'Use DataGrid variant="list | simple | report" for multi-term search, mobile cards, server mode, and totals.',
-        keywords: ['variant', 'list', 'simple', 'report', 'renderCard', 'cardView', 'mobile', 'multi-term', 'tableKey'],
-        component: AppTablePage,
-      },
-      {
-        slug: 'rollup-table',
-        label: 'Grouped rollup variant',
-        section: 'Features',
-        description: 'Use DataGrid variant="rollup" for heat-tinted count cells, expandable panels, filter chips, and mobile cards.',
-        keywords: ['variant', 'rollup', 'useExpansion', 'buildGroupedRollup', 'heat tint', 'cardsBelow', 'late'],
-        component: RollupTablePage,
-      },
-      {
-        slug: 'virtualization',
-        label: 'Virtualization',
-        section: 'Features',
-        description: 'Render 100,000+ rows smoothly with TanStack Virtual and dynamic row measurement.',
-        keywords: ['virtual', 'overscan', 'rowHeight', 'dynamicRowHeight', 'performance', 'scrollToRow'],
-        component: VirtualizationPage,
-      },
-      {
-        slug: 'external-toolbar',
-        label: 'External toolbar & status bar',
-        section: 'Features',
-        description: 'Compose DataGridRoot, DataGridView, and toolbar controls anywhere on your page.',
-        keywords: ['DataGridRoot', 'DataGridView', 'GlobalSearch', 'FilterChips', 'statusBar', 'headless'],
-        component: ExternalToolbarPage,
-      },
-      {
-        slug: 'selection',
-        label: 'Row selection',
-        section: 'Features',
-        description: 'Checkbox and radio row selection with shift-range, bulk actions, and stable ids.',
-        keywords: ['checkbox', 'radio', 'selectionMode', 'selectAllScope', 'renderBulkActions', 'getRowId'],
-        component: SelectionPage,
-      },
-      {
-        slug: 'column-management',
-        label: 'Column management',
-        section: 'Features',
-        description: 'Hide, resize, reorder, pin, lock, and save column layouts across sessions.',
-        keywords: ['resize', 'pin', 'reorder', 'hide', 'visibility', 'layoutMode', 'ColumnManager'],
-        component: ColumnManagementPage,
-      },
-      {
-        slug: 'spreadsheet',
-        label: 'Spreadsheet tools',
-        section: 'Features',
-        description: 'Cell range selection, context menu, fullscreen, docked column panel, and infinite scroll.',
-        keywords: ['cell selection', 'context menu', 'fullscreen', 'rowActions', 'onLoadMore', 'locale'],
-        component: SpreadsheetPage,
-      },
-      {
-        slug: 'drag-and-drop',
-        label: 'Drag & drop',
-        section: 'Features',
-        description: 'Pointer and keyboard row reordering powered by dnd-kit with auto-scrolling.',
-        keywords: ['dnd-kit', 'onRowReorder', 'canDragRow', 'handle', 'keyboard drag'],
-        component: DragDropPage,
-      },
-      {
-        slug: 'export',
-        label: 'CSV & Excel export',
-        section: 'Features',
-        description: 'Built-in CSV export and lazy-loaded ExcelJS workbooks with styling and formulas.',
-        keywords: ['csv', 'excel', 'xlsx', 'exceljs', 'clipboard', 'exportOptions', 'multi-sheet'],
-        component: ExportPage,
-      },
-      {
-        slug: 'server-side',
-        label: 'Server-side data',
-        section: 'Features',
-        description: 'Connect REST, GraphQL, or NestJS APIs using manual modes and query serialization.',
-        keywords: ['api', 'rest', 'graphql', 'nestjs', 'onQueryChange', 'toServerQuery', 'AbortController'],
-        component: ServerSidePage,
-      },
-      {
-        slug: 'theming',
-        label: 'Mantine themes',
-        section: 'Features',
-        description: 'Dynamic light/dark color schemes, Styles API selectors, density, and CSS variables.',
-        keywords: ['theme', 'dark mode', 'css variables', 'classNames', 'styles', 'density'],
-        component: ThemingPage,
-      },
-      {
-        slug: 'persistence',
-        label: 'State persistence',
-        section: 'Features',
-        description: 'Persist sorting, sizing, pinning, density, and filter presets in storage.',
-        keywords: ['localStorage', 'sessionStorage', 'persistState', 'version', 'restore'],
-        component: PersistencePage,
-      },
-      {
-        slug: 'accessibility',
-        label: 'Accessibility',
-        section: 'Features',
-        description: 'WAI-ARIA grid/treegrid semantics, keyboard shortcuts, and screen reader announcements.',
-        keywords: ['a11y', 'wcag', 'keyboard', 'shortcuts', 'aria', 'axe', 'reduced motion'],
-        component: AccessibilityPage,
-      },
-    ],
-  },
-  {
-    label: 'Reference',
-    pages: [
-      {
-        slug: 'api',
-        label: 'API reference',
-        section: 'Reference',
-        description: 'Searchable props reference, imperative DataGridApi methods, and package exports.',
-        keywords: ['props', 'apiRef', 'exports', 'hooks', 'DataGridProps', 'types'],
-        component: ApiPage,
-      },
-      {
-        slug: 'migration',
-        label: 'Migration guides',
-        section: 'Reference',
-        description: 'Upgrade smoothly from TanStack Table + Mantine Table or mantine-react-table.',
-        keywords: ['upgrade', 'mantine-react-table', 'tanstack', 'changelog', 'semver'],
-        component: MigrationPage,
-      },
-      {
-        slug: 'troubleshooting',
-        label: 'Troubleshooting',
-        section: 'Reference',
-        description: 'Quick fixes for styles, virtualization height, editing, ExcelJS, and Next.js SSR.',
-        keywords: ['error', 'bug', 'fix', 'nextjs', 'exceljs', 'styles missing', 'row id'],
-        component: TroubleshootingPage,
-      },
-    ],
-  },
+  section('Start here', [
+    {
+      slug: 'getting-started',
+      label: 'Getting started',
+      description: 'Install @kvmb/react-data-grid, import styles, and render your first interactive grid.',
+      keywords: ['install', 'setup', 'npm', 'pnpm', 'yarn', 'bun', 'quickstart', 'requirements', 'css'],
+      component: GettingStartedPage,
+    },
+    firstTable,
+    howItWorks,
+  ]),
+  section('Basics', [tableProperties, rowHeight, tableHeight, rowIds, tableStates]),
+  section('Columns', [
+    {
+      slug: 'columns',
+      label: 'Columns',
+      description: 'What a column is and which settings it has.',
+      keywords: ['meta', 'accessorKey', 'format', 'align', 'collapsible', 'locked', 'footer'],
+      component: ColumnsPage,
+    },
+    customCells,
+    formatValues,
+    defaultColumns,
+    cellStyles,
+    columnGroups,
+    footerTotals,
+    columnVisibility,
+    columnResizing,
+    columnOrdering,
+    columnPinning,
+    {
+      slug: 'column-management',
+      label: 'All column tools together',
+      description: 'Hide, resize, move and fix columns in one table.',
+      keywords: ['resize', 'pin', 'reorder', 'hide', 'visibility', 'layoutMode', 'ColumnManager'],
+      component: ColumnManagementPage,
+    },
+  ]),
+  section('Working with data', [
+    {
+      slug: 'sorting',
+      label: 'Sorting',
+      description: 'Single and multi-column sorting with shift-click, custom comparators, and server mode.',
+      keywords: ['sort', 'multiSort', 'defaultSorting', 'sortingFn', 'manualSorting', 'aria-sort'],
+      component: SortingPage,
+    },
+    search,
+    {
+      slug: 'filtering',
+      label: 'Filtering',
+      description: 'Filter row, header filters, and and/or rules, for text, numbers, dates and lists.',
+      keywords: ['filterModel', 'filterRow', 'search', 'operators', 'percent', 'relative dates', 'presets'],
+      component: FilteringPage,
+    },
+    filterModel,
+    customOperators,
+    {
+      slug: 'pagination',
+      label: 'Pagination',
+      description: 'Client-side and server-side pagination with page sizes and row counts.',
+      keywords: ['page', 'pageSize', 'manualPagination', 'rowCount', 'pager'],
+      component: PaginationPage,
+    },
+  ]),
+  section('Rows', [
+    {
+      slug: 'selection',
+      label: 'Selecting rows',
+      description: 'Tick one or many rows and act on them.',
+      keywords: ['checkbox', 'radio', 'selectionMode', 'selectAllScope', 'renderBulkActions', 'getRowId'],
+      component: SelectionPage,
+    },
+    rowClicks,
+    activeRow,
+    rowActions,
+    rowStyling,
+    expandingRows,
+    nestedTables,
+    treeData,
+    {
+      slug: 'drag-and-drop',
+      label: 'Dragging rows',
+      description: 'Let people move rows into a new order.',
+      keywords: ['dnd-kit', 'onRowReorder', 'canDragRow', 'handle', 'keyboard drag'],
+      component: DragDropPage,
+    },
+  ]),
+  section('Editing and cells', [
+    {
+      slug: 'editing',
+      label: 'Editing in the table',
+      description: 'Let people change values cell by cell or row by row, and save the result.',
+      keywords: ['editMode', 'editTrigger', 'onRowUpdate', 'validateRow', 'optimistic', 'textarea'],
+      component: EditingPage,
+    },
+    validation,
+    editors,
+    cellSelection,
+    contextMenu,
+    {
+      slug: 'spreadsheet',
+      label: 'Spreadsheet tools',
+      description: 'Cell range selection, context menu, fullscreen, docked column panel, and infinite scroll.',
+      keywords: ['cell selection', 'context menu', 'fullscreen', 'rowActions', 'onLoadMore', 'locale'],
+      component: SpreadsheetPage,
+    },
+  ]),
+  section('Toolbar and tools', [
+    toolbar,
+    statusBar,
+    fullscreen,
+    {
+      slug: 'external-toolbar',
+      label: 'External toolbar & status bar',
+      description: 'Compose DataGridRoot, DataGridView, and toolbar controls anywhere on your page.',
+      keywords: ['DataGridRoot', 'DataGridView', 'GlobalSearch', 'FilterChips', 'statusBar', 'headless'],
+      component: ExternalToolbarPage,
+    },
+    {
+      slug: 'export',
+      label: 'CSV & Excel export',
+      description: 'Built-in CSV export and lazy-loaded ExcelJS workbooks with styling and formulas.',
+      keywords: ['csv', 'excel', 'xlsx', 'exceljs', 'clipboard', 'exportOptions', 'multi-sheet'],
+      component: ExportPage,
+    },
+    localization,
+    {
+      slug: 'persistence',
+      label: 'State persistence',
+      description: 'Persist sorting, sizing, pinning, density, and filter presets in storage.',
+      keywords: ['localStorage', 'sessionStorage', 'persistState', 'version', 'restore'],
+      component: PersistencePage,
+    },
+  ]),
+  section('Large and server data', [
+    asyncData,
+    infiniteScroll,
+    {
+      slug: 'virtualization',
+      label: 'Virtualization',
+      description: 'Show thousands of rows without slowing the browser down.',
+      keywords: ['virtual', 'overscan', 'rowHeight', 'dynamicRowHeight', 'performance', 'scrollToRow'],
+      component: VirtualizationPage,
+    },
+    {
+      slug: 'server-side',
+      label: 'Server-side data',
+      description: 'Connect REST, GraphQL, or NestJS APIs using manual modes and query serialization.',
+      keywords: ['api', 'rest', 'graphql', 'nestjs', 'onQueryChange', 'toServerQuery', 'AbortController'],
+      component: ServerSidePage,
+    },
+  ]),
+  section('Look and feel', [
+    {
+      slug: 'theming',
+      label: 'Mantine themes',
+      description: 'Dynamic light/dark color schemes, Styles API selectors, density, and CSS variables.',
+      keywords: ['theme', 'dark mode', 'css variables', 'classNames', 'styles', 'density'],
+      component: ThemingPage,
+    },
+    stylesApi,
+    mobileCards,
+    {
+      slug: 'accessibility',
+      label: 'Accessibility',
+      description: 'WAI-ARIA grid/treegrid semantics, keyboard shortcuts, and screen reader announcements.',
+      keywords: ['a11y', 'wcag', 'keyboard', 'shortcuts', 'aria', 'axe', 'reduced motion'],
+      component: AccessibilityPage,
+    },
+  ]),
+  section('Advanced', [
+    controlledState,
+    gridApi,
+    {
+      slug: 'app-table',
+      label: 'Presets',
+      description: 'Ready-made list, simple and report tables with less code.',
+      keywords: ['variant', 'list', 'simple', 'report', 'renderCard', 'cardView', 'mobile', 'multi-term', 'tableKey'],
+      component: AppTablePage,
+    },
+    {
+      slug: 'rollup-table',
+      label: 'Grouped rollup',
+      description: 'Summed-up numbers first, the records behind them on request.',
+      keywords: ['variant', 'rollup', 'useExpansion', 'buildGroupedRollup', 'heat tint', 'cardsBelow', 'late'],
+      component: RollupTablePage,
+    },
+    {
+      slug: 'recipes',
+      label: 'Table recipes',
+      description: 'Master/detail panels, invoice aging, partner trees, and monthly status summaries.',
+      keywords: ['master detail', 'renderDetailPanel', 'expand', 'nested grid', 'clipboard', 'report'],
+      component: RecipesPage,
+    },
+    complexExample,
+  ]),
+  section('Reference', [
+    {
+      slug: 'api',
+      label: 'API reference',
+      description: 'Searchable props reference, imperative DataGridApi methods, and package exports.',
+      keywords: ['props', 'apiRef', 'exports', 'hooks', 'DataGridProps', 'types'],
+      component: ApiPage,
+    },
+    {
+      slug: 'migration',
+      label: 'Migration guides',
+      description: 'Upgrade smoothly from TanStack Table + Mantine Table or mantine-react-table.',
+      keywords: ['upgrade', 'mantine-react-table', 'tanstack', 'changelog', 'semver'],
+      component: MigrationPage,
+    },
+    {
+      slug: 'troubleshooting',
+      label: 'Troubleshooting',
+      description: 'Quick fixes for styles, virtualization height, editing, ExcelJS, and Next.js SSR.',
+      keywords: ['error', 'bug', 'fix', 'nextjs', 'exceljs', 'styles missing', 'row id'],
+      component: TroubleshootingPage,
+    },
+  ]),
 ];
 
 export const allPages: PageEntry[] = docSections.flatMap((s) => s.pages);
@@ -285,7 +328,7 @@ export const searchEntries: SearchEntry[] = [
     title: 'filterModel',
     subtitle: 'Serializable JSON tree for AND/OR conditions, ranges, and relative dates',
     group: 'API & Props',
-    slug: 'filtering',
+    slug: 'filter-model',
     keywords: ['prop', 'FilterGroup', 'applyFilterModel'],
   },
   {
@@ -301,7 +344,7 @@ export const searchEntries: SearchEntry[] = [
     title: 'renderDetailPanel',
     subtitle: 'Render expandable full-width master/detail content beneath rows',
     group: 'API & Props',
-    slug: 'recipes',
+    slug: 'expanding-rows',
     keywords: ['prop', 'master detail', 'nested grid', 'expand'],
   },
   {
@@ -333,7 +376,7 @@ export const searchEntries: SearchEntry[] = [
     title: 'renderCard',
     subtitle: 'Switch to a responsive mobile card list below cardBreakpoint with selection and row actions',
     group: 'API & Props',
-    slug: 'app-table',
+    slug: 'mobile-cards',
     keywords: ['prop', 'mobile', 'cardView', 'viewMode', 'cardBreakpoint'],
   },
   {

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { grid, openPage } from './helpers';
+import { demo, grid, openPage } from './helpers';
 
 const cell = (page: Page, row: number, columnId: string) =>
   grid(page).locator(`.mdg-tbody [data-row-index="${row}"][data-column-id="${columnId}"]`);
@@ -52,7 +52,7 @@ test('filter row inputs line up with their columns and stay visible while scroll
   const cellBox = (await cell(page, 0, 'customer').boundingBox())!;
   expect(inputBox.x).toBeGreaterThanOrEqual(cellBox.x);
   expect(inputBox.x + inputBox.width).toBeLessThanOrEqual(cellBox.x + cellBox.width + 1);
-  await page
+  await demo(page)
     .locator('.mdg-scroll')
     .first()
     .evaluate((el) => el.scrollTo({ top: 500 }));
@@ -61,28 +61,30 @@ test('filter row inputs line up with their columns and stay visible while scroll
 
 test('full screen fills the window and Escape leaves it', async ({ page }) => {
   await openPage(page, 'spreadsheet');
-  const root = page.locator('.mdg-root').first();
-  await page.getByRole('button', { name: 'Full screen' }).click();
+  const root = demo(page).locator('.mdg-root').first();
+  await demo(page).getByRole('button', { name: 'Full screen' }).click();
   const viewport = page.viewportSize()!;
   await expect.poll(async () => (await root.boundingBox())!.width).toBe(viewport.width);
   expect((await root.boundingBox())!.height).toBe(viewport.height);
-  expect((await page.locator('.mdg-scroll').first().boundingBox())!.height).toBeGreaterThan(viewport.height * 0.7);
+  expect((await demo(page).locator('.mdg-scroll').first().boundingBox())!.height).toBeGreaterThan(viewport.height * 0.7);
   await page.keyboard.press('Escape');
   await expect(root).not.toHaveAttribute('data-fullscreen');
 });
 
 test('the column panel docks beside the rows and groups collapse', async ({ page }) => {
   await openPage(page, 'spreadsheet');
-  await page.getByRole('button', { name: 'Columns', exact: true }).first().click();
-  const panel = page.getByRole('region', { name: 'Columns' });
+  await demo(page).getByRole('button', { name: 'Columns', exact: true }).first().click();
+  const panel = demo(page).getByRole('region', { name: 'Columns' });
   const panelBox = (await panel.boundingBox())!;
-  const scrollBox = (await page.locator('.mdg-scroll').first().boundingBox())!;
+  const scrollBox = (await demo(page).locator('.mdg-scroll').first().boundingBox())!;
   expect(panelBox.x).toBeGreaterThanOrEqual(scrollBox.x + scrollBox.width - 1);
   await panel.getByRole('textbox', { name: 'Search columns' }).fill('mar');
   await panel.getByRole('checkbox', { name: 'Margin' }).click();
   await expect(cell(page, 0, 'margin')).toHaveCount(0);
   await panel.getByRole('button', { name: 'Close panel' }).click();
-  await page.getByRole('button', { name: /Collapse columns.*Revenue/ }).click();
+  await demo(page)
+    .getByRole('button', { name: /Collapse columns.*Revenue/ })
+    .click();
   await expect(cell(page, 0, 'q1')).toHaveCount(0);
   await expect(cell(page, 0, 'total')).toHaveCount(1);
 });
