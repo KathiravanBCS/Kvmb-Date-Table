@@ -5,7 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-Everything below is opt-in; existing grids behave as before unless noted under Changed.
+## [0.3.0] - 2026-12-30
+
+Everything under Added is opt-in. Read Removed before upgrading: row grouping is gone.
 
 ### Added
 
@@ -27,6 +29,10 @@ Everything below is opt-in; existing grids behave as before unless noted under C
 - `textarea` editor, and `moveDownOnEnter` to continue in the cell below.
 - Export: `groupHeaders` (CSV, clipboard, Excel), Excel `title` lines, `meta.excel` (width, alignment, wrapping, header colors, footer formulas), and `exportOptions` for exports started from the toolbar or context menu.
 - `filterRow` styles name and `--dg-cell-selected-bg`, `--dg-active-row-bg`, `--dg-active-row-color` variables.
+- `variant` prop on `DataGrid`: `"grid"` (the default, unchanged), `"list"`, `"simple"` and `"report"` for flat tables with a short column format, and `"rollup"` for summary tables. New types `DataGridStandardProps`, `DataGridTableVariantProps`, `DataGridRollupProps`.
+- `AppTable`: a ready-made table with shorthand columns (`accessor`, `filter`, `format`, `cell`), query state, empty states, stats and mobile cards.
+- `RollupTable`: a grouped summary table with drill-down rows, heat-tinted count cells, late badges, filter chips, totals, mobile cards and CSV export. Helpers: `buildGroupedRollup`, `buildRollupRoute`, `rollupToCsv`, `exportRollupCsv`, `useExpansion`, `filterRollupChildren`, and `RollupRowToggle`, `RollupCountCell`, `RollupLateBadge`, `RollupFilterChips`.
+- Mobile card view: `renderCard`, `viewMode` (`'auto' | 'table' | 'card'`) and `cardBreakpoint`; new `cardList` and `card` styles names.
 - Documentation: a step-by-step guide from the first table to a complete one. Every concept has its own page with an explanation, controls that change a live table, and the matching code.
 
 ### Changed
@@ -34,8 +40,14 @@ Everything below is opt-in; existing grids behave as before unless noted under C
 - Shift+click on a row checkbox selects the rows in between.
 - The date filter menu lists the relative date conditions, and the column manager shows column groups as a tree.
 
+### Removed
+
+- Row grouping: `enableGrouping`, `grouping`, `defaultGrouping`, `onGroupingChange`, `manualGrouping`, `renderGroupHeader`, `GroupingBar`, the `GroupHeaderContext` type and the `groupRow` styles name. Saved grid state no longer stores grouping. Use `RollupTable` (or `<DataGrid variant="rollup">`) for grouped summaries, or `getSubRows` for tree data.
+- Aggregation: `aggregationFns`, `meta.footerAggregation` and `meta.formatAggregate`. Render totals with a column `footer` instead.
+
 ### Fixed
 
+- The package's repository, issues and CI badge links point to the right GitHub repository.
 - Opening a text or number column filter no longer scrolls the page to the top, and the cursor starts in the value field.
 
 ## [0.2.0] - 2026-11-05

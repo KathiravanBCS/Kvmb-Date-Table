@@ -17,7 +17,7 @@ import { Page, Section } from '../components/Doc';
 import { pagePath } from '../site';
 
 const media = `${import.meta.env.BASE_URL}media/`;
-const REPOSITORY = 'https://github.com/KathiravanBCS/kvmb-data-table';
+const REPOSITORY = 'https://github.com/KathiravanBCS/Kvmb-Date-Table';
 
 const link = (slug: string, text: string) => <a href={pagePath(slug)}>{text}</a>;
 
