@@ -1,19 +1,17 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo-dark.svg" />
-  <img src="docs/public/logo.svg" alt="KVMB" height="56" />
+  <img src="docs/public/logo.svg" alt="KVMB Data Table logo" height="56" />
 </picture>
 
-# @kvmb/react-data-grid
+# KVMB Data Table (`@kvmb/react-data-grid`)
 
 [![CI](https://github.com/KathiravanBCS/Kvmb-Date-Table/actions/workflows/ci.yml/badge.svg)](https://github.com/KathiravanBCS/Kvmb-Date-Table/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@kvmb/react-data-grid.svg)](https://www.npmjs.com/package/@kvmb/react-data-grid)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 ![TypeScript](https://img.shields.io/badge/types-included-3178c6.svg)
 
-An enterprise React data grid for **[Mantine](https://mantine.dev)**, built on **TanStack Table v8**, **TanStack Virtual** and **dnd-kit**.
+**KVMB Data Table**, also called the KVMB React Data Grid, is an enterprise React data grid for **[Mantine](https://mantine.dev)**, built on **TanStack Table v8**, **TanStack Virtual** and **dnd-kit**.
 It takes its look from your `MantineProvider` theme (light/dark mode, primary color, fonts, radius, spacing) and ships strict TypeScript types.
-
-> **Package name:** `@kvmb/react-data-grid` is a working name. Change `name` in `package.json` before publishing if you want a different scope.
 
 **Documentation and live examples:** [kvmb-data-table.kathiravanvittobha.com](https://kvmb-data-table.kathiravanvittobha.com)
 

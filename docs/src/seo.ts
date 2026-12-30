@@ -1,20 +1,24 @@
 import { allPages, type PageEntry } from './docsConfig';
 import { HOME_SLUG, SITE_NAME, SITE_URL } from './site';
 
-const HOME_TITLE = 'KVMB: React data table and data grid for Mantine';
+const HOME_TITLE = 'KVMB Data Table: React Data Grid for Mantine';
 const HOME_DESCRIPTION =
-  'KVMB is a React data table for Mantine with sorting, filtering, inline editing, virtualization and Excel export. Beginner guide, live examples and API reference.';
+  'KVMB Data Table (@kvmb/react-data-grid) is the KVMB React data grid for Mantine: sorting, filtering, inline editing, virtualization and Excel export. Guide, live examples and API.';
+const PRODUCT_NAME = 'KVMB Data Table';
+const PACKAGE_NAME = '@kvmb/react-data-grid';
+const NPM_URL = 'https://www.npmjs.com/package/@kvmb/react-data-grid';
+const LOGO = { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 };
 const REPOSITORY = 'https://github.com/KathiravanBCS/Kvmb-Date-Table';
 
 const absolute = (slug: string) => (slug === HOME_SLUG ? `${SITE_URL}/` : `${SITE_URL}/${slug}`);
 
 export function pageTitle(page: PageEntry): string {
-  return page.slug === HOME_SLUG ? HOME_TITLE : `${page.label} - ${SITE_NAME} React Data Table`;
+  return page.slug === HOME_SLUG ? HOME_TITLE : `${page.label} | ${PRODUCT_NAME} (React Data Grid)`;
 }
 
 export function pageDescription(page: PageEntry): string {
   if (page.slug === HOME_SLUG) return HOME_DESCRIPTION;
-  return `${page.description} Guide and code for the ${SITE_NAME} React data table for Mantine.`;
+  return `${page.description} Guide and code for ${PRODUCT_NAME}, the KVMB React data grid for Mantine (${PACKAGE_NAME}).`;
 }
 
 function structuredData(page: PageEntry): object {
@@ -27,7 +31,9 @@ function structuredData(page: PageEntry): object {
           '@type': 'WebSite',
           '@id': `${SITE_URL}/#website`,
           name: SITE_NAME,
-          alternateName: ['KVMB Data Table', 'KVMB React Data Grid', new URL(SITE_URL).hostname],
+          alternateName: [PRODUCT_NAME, 'KVMB React Data Grid', PACKAGE_NAME, new URL(SITE_URL).hostname],
+          description: HOME_DESCRIPTION,
+          inLanguage: 'en',
           url: `${SITE_URL}/`,
           publisher: organization,
         },
@@ -36,12 +42,18 @@ function structuredData(page: PageEntry): object {
           ...organization,
           name: SITE_NAME,
           url: `${SITE_URL}/`,
-          logo: `${SITE_URL}/icon-512.png`,
-          sameAs: [REPOSITORY, 'https://www.npmjs.com/package/@kvmb/react-data-grid'],
+          logo: LOGO,
+          image: LOGO,
+          sameAs: [REPOSITORY, NPM_URL],
         },
         {
           '@type': 'SoftwareSourceCode',
-          name: '@kvmb/react-data-grid',
+          '@id': `${SITE_URL}/#software`,
+          name: PRODUCT_NAME,
+          alternateName: ['KVMB React Data Grid', PACKAGE_NAME],
+          image: LOGO,
+          sameAs: [REPOSITORY, NPM_URL],
+          keywords: 'KVMB Data Table, KVMB React Data Grid, @kvmb/react-data-grid, React data table, React data grid, Mantine table',
           description: HOME_DESCRIPTION,
           url: `${SITE_URL}/`,
           codeRepository: REPOSITORY,
@@ -83,7 +95,7 @@ export function headTags(page: PageEntry): string {
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="KVMB, React data table for Mantine" />`,
+    `<meta property="og:image:alt" content="KVMB Data Table, React data grid for Mantine" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<script type="application/ld+json">${JSON.stringify(structuredData(page)).replace(/</g, '\\u003c')}</script>`,
   ].join('\n    ');
