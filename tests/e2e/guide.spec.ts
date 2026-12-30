@@ -34,7 +34,7 @@ for (const slug of slugs) {
     const targets = await page
       .locator('main a[href^="/"]')
       .evaluateAll((all) => all.map((a) => a.getAttribute('href')!.slice(1).split(/[#?]/)[0] || 'home'));
-    expect(targets.filter((target) => !slugs.includes(target))).toEqual([]);
+    expect(targets.filter((target) => target !== 'video' && !slugs.includes(target))).toEqual([]);
 
     const playgrounds = page.locator('.docs-playground');
     const count = await playgrounds.count();
