@@ -5,7 +5,7 @@
 
 # @kvmb/react-data-grid
 
-[![CI](https://github.com/KathiravanBCS/kvmb-data-table/actions/workflows/ci.yml/badge.svg)](https://github.com/KathiravanBCS/kvmb-data-table/actions/workflows/ci.yml)
+[![CI](https://github.com/KathiravanBCS/Kvmb-Date-Table/actions/workflows/ci.yml/badge.svg)](https://github.com/KathiravanBCS/Kvmb-Date-Table/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@kvmb/react-data-grid.svg)](https://www.npmjs.com/package/@kvmb/react-data-grid)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 ![TypeScript](https://img.shields.io/badge/types-included-3178c6.svg)

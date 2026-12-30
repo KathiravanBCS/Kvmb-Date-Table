@@ -213,7 +213,7 @@ export function App({ initialSlug }: { initialSlug: string }) {
             <Tooltip label="GitHub repository" withArrow>
               <ActionIcon
                 component="a"
-                href="https://github.com/KathiravanBCS/kvmb-data-table"
+                href="https://github.com/KathiravanBCS/Kvmb-Date-Table"
                 target="_blank"
                 rel="noopener noreferrer"
                 variant="default"
@@ -311,9 +311,9 @@ export function App({ initialSlug }: { initialSlug: string }) {
 
         <div className="docs-nav-footer">
           <Group justify="space-between">
-            <span>v0.2.0 · MIT</span>
+            <span>v0.3.0 · MIT</span>
             <a
-              href="https://github.com/KathiravanBCS/kvmb-data-table"
+              href="https://github.com/KathiravanBCS/Kvmb-Date-Table"
               target="_blank"
               rel="noopener noreferrer"
               style={{ color: 'var(--docs-text-muted)', textDecoration: 'none' }}

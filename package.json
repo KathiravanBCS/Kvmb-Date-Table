@@ -1,7 +1,7 @@
 {
   "name": "@kvmb/react-data-grid",
-  "version": "0.2.0",
-  "description": "Enterprise React data grid for Mantine: sorting, advanced filtering, editing, grouping, virtualization, drag & drop and CSV/Excel export, powered by TanStack Table.",
+  "version": "0.3.0",
+  "description": "Enterprise React data grid for Mantine: sorting, advanced filtering, editing, tree data, summary tables, virtualization, drag & drop and CSV/Excel export, powered by TanStack Table.",
   "keywords": [
     "react",
     "mantine",
@@ -18,11 +18,11 @@
   "author": "Kathiravan <kathiravanvittopa717@gmail.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/KathiravanBCS/kvmb-data-table.git"
+    "url": "git+https://github.com/KathiravanBCS/Kvmb-Date-Table.git"
   },
   "homepage": "https://kvmb-data-table.kathiravanvittobha.com",
   "bugs": {
-    "url": "https://github.com/KathiravanBCS/kvmb-data-table/issues"
+    "url": "https://github.com/KathiravanBCS/Kvmb-Date-Table/issues"
   },
   "type": "module",
   "sideEffects": [
