@@ -34,7 +34,7 @@ function prerender(): Plugin {
           // Unknown addresses: the host answers with this file and status 404.
           await writeFile(
             join(dist, '404.html'),
-            fill('<title>Page not found - KVMB React Data Table</title>\n    <meta name="robots" content="noindex" />', ''),
+            fill('<title>Page not found | KVMB Data Table</title>\n    <meta name="robots" content="noindex" />', ''),
           );
           await writeFile(join(dist, 'robots.txt'), site.robots);
           await writeFile(join(dist, 'sitemap.xml'), site.sitemap);

@@ -158,12 +158,12 @@ export function HomePage() {
           </div>
 
           <Title order={1} className="docs-hero-title">
-            The React data grid <span className="docs-hero-accent">for real business apps</span>
+            KVMB Data Table: <span className="docs-hero-accent">the React data grid for real business apps</span>
           </Title>
 
           <Text className="docs-hero-subtitle">
-            Orders, invoices, employees and reports live in tables. KVMB gives your Mantine app one table with filters, editing, large data,
-            export and dark mode, each turned on with a single property.
+            Orders, invoices, employees and reports live in tables. KVMB Data Table (npm package <code>@kvmb/react-data-grid</code>) gives
+            your Mantine app one table with filters, editing, large data, export and dark mode, each turned on with a single property.
           </Text>
 
           <Actions />
