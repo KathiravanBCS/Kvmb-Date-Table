@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { GettingStartedPage } from './pages/GettingStarted';
 import { HomePage } from './pages/HomePage';
+import { VideoPage } from './pages/VideoPage';
 import {
   AccessibilityPage,
   ColumnManagementPage,
@@ -293,7 +294,17 @@ export const homePage: PageEntry = {
   component: HomePage,
 };
 
-export const allPages: PageEntry[] = [homePage, ...docSections.flatMap((s) => s.pages)];
+/** The watch page for the promo video. Linked from Home, not listed in the menu. */
+export const videoPage: PageEntry = {
+  slug: 'video',
+  label: 'Video tour',
+  section: 'Home',
+  description: 'Watch the 73-second tour of KVMB Data Table and read the transcript.',
+  keywords: ['video', 'tour', 'demo', 'transcript', 'watch'],
+  component: VideoPage,
+};
+
+export const allPages: PageEntry[] = [homePage, videoPage, ...docSections.flatMap((s) => s.pages)];
 
 export function getPageBySlug(slug: string): PageEntry {
   return allPages.find((p) => p.slug === slug) ?? allPages[0];

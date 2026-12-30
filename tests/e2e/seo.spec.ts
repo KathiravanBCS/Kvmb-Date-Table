@@ -59,3 +59,29 @@ test('moving between pages does not reload, and Back returns', async ({ page }) 
   await expect(page.getByRole('heading', { level: 1, name: 'Sorting' })).toBeVisible();
   expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true);
 });
+
+test('the promo video has a watch page Google can index', async ({ page, request }) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain('xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"');
+  expect(sitemap).toContain(`<video:content_loc>${site}/media/kvmb-promo.mp4</video:content_loc>`);
+
+  const html = await (await request.get('/video/')).text();
+  const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)![1]);
+  const video = data['@graph'].find((item: { '@type': string }) => item['@type'] === 'VideoObject');
+  expect(video).toMatchObject({
+    duration: 'PT1M13S',
+    contentUrl: `${site}/media/kvmb-promo.mp4`,
+    thumbnailUrl: [`${site}/media/kvmb-promo-poster.jpg`],
+  });
+  expect(video.uploadDate).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  expect(html).toContain('<video');
+  expect(html).toContain('Transcript');
+
+  const file = await request.head('/media/kvmb-promo.mp4');
+  expect(file.status()).toBe(200);
+  expect(file.headers()['content-type']).toContain('video/mp4');
+
+  await page.goto('/video?t=40');
+  await expect(page.getByRole('heading', { level: 1, name: 'Video tour of KVMB Data Table' })).toBeVisible();
+  await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThanOrEqual(40);
+});

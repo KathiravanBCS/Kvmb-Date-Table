@@ -15,8 +15,9 @@ import {
 import type { ReactNode } from 'react';
 import { Page, Section } from '../components/Doc';
 import { pagePath } from '../site';
+import { promoVideo } from '../video';
+import { PromoVideo } from './VideoPage';
 
-const media = `${import.meta.env.BASE_URL}media/`;
 const REPOSITORY = 'https://github.com/KathiravanBCS/Kvmb-Date-Table';
 
 const link = (slug: string, text: string) => <a href={pagePath(slug)}>{text}</a>;
@@ -168,19 +169,11 @@ export function HomePage() {
 
           <Actions />
 
-          <figure className="docs-home-video">
-            <video
-              controls
-              preload="metadata"
-              playsInline
-              poster={`${media}kvmb-promo-poster.jpg`}
-              aria-label="KVMB data grid tour, 73 seconds"
-            >
-              <source src={`${media}kvmb-promo.mp4`} type="video/mp4" />
-              <track kind="captions" src={`${media}kvmb-promo-captions.vtt`} srcLang="en" label="English" />
-            </video>
-            <figcaption>A 73-second tour of the table. The pictures are the live examples from these docs.</figcaption>
-          </figure>
+          <PromoVideo />
+          <Text size="sm" c="dimmed" mt={-8}>
+            A 73-second tour of the table. The pictures are the live examples from these docs.{' '}
+            {link(promoVideo.slug, 'Watch it with the transcript')}.
+          </Text>
         </Stack>
       </div>
 

@@ -1,5 +1,6 @@
 import { allPages, type PageEntry } from './docsConfig';
 import { HOME_SLUG, SITE_NAME, SITE_URL } from './site';
+import { promoVideo, promoVideoUrls, sitemapVideoTag, videoObject } from './video';
 
 const HOME_TITLE = 'KVMB Data Table: React Data Grid for Mantine';
 const HOME_DESCRIPTION =
@@ -46,6 +47,7 @@ function structuredData(page: PageEntry): object {
           image: LOGO,
           sameAs: [REPOSITORY, NPM_URL],
         },
+        videoObject(),
         {
           '@type': 'SoftwareSourceCode',
           '@id': `${SITE_URL}/#software`,
@@ -65,14 +67,20 @@ function structuredData(page: PageEntry): object {
       ],
     };
   }
-  return {
-    '@context': 'https://schema.org',
+  const breadcrumbs = {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
       { '@type': 'ListItem', position: 2, name: page.label, item: absolute(page.slug) },
     ],
   };
+  if (page.slug === promoVideo.slug) {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [{ ...videoObject(), mainEntityOfPage: absolute(page.slug) }, breadcrumbs],
+    };
+  }
+  return { '@context': 'https://schema.org', ...breadcrumbs };
 }
 
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -82,7 +90,8 @@ export function headTags(page: PageEntry): string {
   const title = escapeHtml(pageTitle(page));
   const description = escapeHtml(pageDescription(page));
   const url = absolute(page.slug);
-  const image = `${SITE_URL}/social-card.png`;
+  const image = page.slug === promoVideo.slug ? promoVideoUrls.thumbnail : `${SITE_URL}/social-card.png`;
+  const imageSize = page.slug === promoVideo.slug ? [promoVideo.width, promoVideo.height] : [1200, 630];
   return [
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,
@@ -93,12 +102,23 @@ export function headTags(page: PageEntry): string {
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:image" content="${image}" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:width" content="${imageSize[0]}" />`,
+    `<meta property="og:image:height" content="${imageSize[1]}" />`,
     `<meta property="og:image:alt" content="KVMB Data Table, React data grid for Mantine" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
+    ...(page.slug === promoVideo.slug ? videoMetaTags() : []),
     `<script type="application/ld+json">${JSON.stringify(structuredData(page)).replace(/</g, '\\u003c')}</script>`,
   ].join('\n    ');
+}
+
+function videoMetaTags(): string[] {
+  return [
+    `<meta property="og:video" content="${promoVideoUrls.content}" />`,
+    `<meta property="og:video:secure_url" content="${promoVideoUrls.content}" />`,
+    `<meta property="og:video:type" content="video/mp4" />`,
+    `<meta property="og:video:width" content="${promoVideo.width}" />`,
+    `<meta property="og:video:height" content="${promoVideo.height}" />`,
+  ];
 }
 
 /** Keeps the head in step while someone moves between pages without a reload. */
@@ -109,8 +129,12 @@ export function updateHead(page: PageEntry) {
 }
 
 export function sitemap(): string {
-  const urls = allPages.map((page) => `  <url><loc>${absolute(page.slug)}</loc></url>`);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+  const urls = allPages.map((page) =>
+    page.slug === promoVideo.slug
+      ? `  <url>\n    <loc>${absolute(page.slug)}</loc>\n${sitemapVideoTag()}\n  </url>`
+      : `  <url><loc>${absolute(page.slug)}</loc></url>`,
+  );
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
 export const robots = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`;

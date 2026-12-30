@@ -435,6 +435,7 @@ body {
 .docs-home-video video {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
   border-radius: var(--mantine-radius-lg);
   border: 1px solid var(--docs-border);
@@ -446,6 +447,25 @@ body {
   margin-top: 10px;
   font-size: 0.8125rem;
   color: var(--docs-text-muted);
+}
+
+.docs-video-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.docs-video-scene {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+
+.docs-video-time {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .docs-home-problems {
